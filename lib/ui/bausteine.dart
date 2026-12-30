@@ -18,11 +18,14 @@ export 'theme.dart';
 
 /// Druckgefühl aller Knöpfe: auf 0,96 verkleinern, beim Loslassen zurückfedern.
 class Druck extends StatefulWidget {
-  const Druck({super.key, required this.child, this.onTap, this.onLong, this.label, this.selected, this.toggled, this.scale = .96, this.hit = HitTestBehavior.opaque});
+  const Druck({super.key, required this.child, this.onTap, this.onLong, this.label, this.selected, this.toggled, this.licht = false, this.scale = .96, this.hit = HitTestBehavior.opaque});
   final Widget child;
   final VoidCallback? onTap, onLong;
   final String? label;
   final bool? selected, toggled;
+
+  /// Ohne eigene Glasfläche: ab iOS 26 wächst der Knopf und leuchtet rund auf.
+  final bool licht;
   final double scale;
   final HitTestBehavior hit;
 
@@ -47,10 +50,10 @@ class _DruckState extends State<Druck> {
           onTap: widget.onTap,
           onLongPress: widget.onLong,
           child: AnimatedScale(
-            scale: _down ? widget.scale : 1,
+            scale: !_down ? 1 : widget.licht && Native.glas ? 1.15 : widget.scale,
             duration: Zeit.von(context, _down ? Zeit.druck : Zeit.feder),
             curve: _down ? Zeit.weich : Zeit.federn,
-            child: widget.child,
+            child: !widget.licht || !Native.glas ? widget.child : AnimatedContainer(duration: Zeit.von(context, Zeit.kurz), decoration: ShapeDecoration(shape: const CircleBorder(), color: Farben.of(context).a(_down ? .16 : 0)), child: widget.child),
           ),
         ),
       );
@@ -178,9 +181,6 @@ class _RandblurState extends State<Randblur> {
   }
 }
 
-/// Glas wächst beim Drücken, flache Flächen geben nach.
-double _druck({bool wide = false}) => Native.glas ? (wide ? 1.02 : 1.05) : (wide ? .98 : .96);
-
 /// Textknopf: Kapsel mit eigenem Kreis fürs Symbol, überall 4 Abstand.
 class Knopf extends StatelessWidget {
   const Knopf(this.text, {super.key, this.icon, this.onTap, this.primary = false, this.wide = false, this.h = 48, this.glas = false, this.busy = false});
@@ -212,18 +212,24 @@ class Knopf extends StatelessWidget {
     final pad = EdgeInsets.only(left: kreis == null ? (small ? 16 : 22) : 4, right: small ? 16 : 22);
     final aus = onTap == null && !busy;
     Widget blass(Widget c) => AnimatedOpacity(opacity: aus ? .4 : 1, duration: Zeit.kurz, child: c);
-    // Glas selbst verträgt keine Deckkraft, dort wird nur die Schrift blass
-    final kern = Container(constraints: BoxConstraints(minHeight: h), padding: pad, child: Native.glas ? blass(inhalt) : inhalt);
+    final kern = Container(constraints: BoxConstraints(minHeight: h), padding: pad, child: inhalt);
     Widget w = glas && !primary
         ? Glas(r: h / 2, child: kern)
         : Griff(
-            r: h / 2, farbe: primary ? f.ink.withValues(alpha: aus ? .3 : 1) : null,
+            r: h / 2,
             flach: primary ? BoxDecoration(color: f.ink, borderRadius: BorderRadius.circular(h / 2)) : _flaeche(f, r: h / 2),
             child: kern,
           );
-    if (!Native.glas) w = blass(w);
+    if (Native.glas) {
+      w = GlasTaste(
+        text, icon: icon, ic: small ? 16 : 20, kreis: kreis == null ? 0 : slot, text: text, groesse: small ? 14 : 16, links: pad.left, rechts: pad.right, abstand: kreis == null ? 0 : 10, mitte: wide,
+        dunkel: glas || f.dark, farbe: primary ? f.ink : null, schriftfarbe: primary ? f.inv : null, busy: busy, onTap: onTap, child: kern,
+      );
+      return h < Mass.tipp ? Padding(padding: EdgeInsets.symmetric(vertical: (Mass.tipp - h) / 2), child: w) : w;
+    }
+    w = blass(w);
     if (h < Mass.tipp) w = Padding(padding: EdgeInsets.symmetric(vertical: (Mass.tipp - h) / 2), child: w);
-    return Druck(onTap: busy ? null : onTap, label: text, scale: _druck(wide: wide), child: w);
+    return Druck(onTap: busy ? null : onTap, label: text, scale: wide ? .98 : .96, child: w);
   }
 }
 
@@ -241,8 +247,11 @@ class Rund extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = Farben.of(context), fg = on || hell ? Farben.okInk : glas ? Farben.weiss : f.ink, g = ic ?? (size <= 40 ? 18 : size >= 70 ? 34 : size >= 50 ? 24 : 21);
-    if (Native.glas && !on && !hell && !leer && onLong == null && size >= 44 && (glas || Glaskopf.da(context))) {
-      final t = GlasTaste(icon, label, size: size, ic: g, dunkel: glas || f.dark, onTap: onTap);
+    if (Native.glas && !leer) {
+      final t = GlasTaste(
+        label, icon: icon, ic: g, dunkel: glas || f.dark, farbe: on ? Farben.ok : hell ? Farben.weiss : null, schriftfarbe: on || hell ? Farben.okInk : null, gewaehlt: on, onTap: onTap, onLong: onLong,
+        child: SizedBox.square(dimension: size),
+      );
       return size >= Mass.tipp ? t : SizedBox.square(dimension: Mass.tipp, child: Center(child: t));
     }
     final kind = SizedBox.square(
@@ -258,8 +267,6 @@ class Rund extends StatelessWidget {
     final Widget w;
     if (glas && !on) {
       w = Glas(r: size / 2, child: kind);
-    } else if (Native.glas && !leer) {
-      w = Griff(r: size / 2, dunkel: glas || f.dark, flach: const BoxDecoration(), farbe: on ? Farben.ok : hell ? Farben.weiss : null, child: kind);
     } else {
       w = AnimatedContainer(
         duration: Zeit.von(context, Zeit.kurz),
@@ -273,7 +280,7 @@ class Rund extends StatelessWidget {
         child: kind,
       );
     }
-    return Druck(onTap: onTap, onLong: onLong, label: label, scale: _druck(), child: size >= Mass.tipp ? w : SizedBox.square(dimension: Mass.tipp, child: Center(child: w)));
+    return Druck(onTap: onTap, onLong: onLong, label: label, licht: true, child: size >= Mass.tipp ? w : SizedBox.square(dimension: Mass.tipp, child: Center(child: w)));
   }
 }
 
@@ -286,15 +293,16 @@ class Chip2 extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = Farben.of(context);
+    final kern = Container(height: 36, padding: const EdgeInsets.symmetric(horizontal: 16), alignment: Alignment.center, child: Text(text, style: disp(15, w: FontWeight.w500, line: 20, color: sel ? Farben.okInk : f.ink)));
+    const rand = EdgeInsets.symmetric(vertical: 6);
+    if (Native.glas) {
+      return Padding(padding: rand, child: GlasTaste(
+        text, text: text, groesse: 15, w: FontWeight.w500, links: 16, rechts: 16, dunkel: f.dark, farbe: sel ? Farben.ok : null, schriftfarbe: sel ? Farben.okInk : null, gewaehlt: sel, onTap: onTap, child: kern,
+      ));
+    }
     return Druck(
-      onTap: onTap, label: text, selected: sel, scale: _druck(),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Griff(
-          r: 18, farbe: sel ? Farben.ok : null, flach: BoxDecoration(color: sel ? Farben.ok : f.a(.10), borderRadius: BorderRadius.circular(18)),
-          child: Container(height: 36, padding: const EdgeInsets.symmetric(horizontal: 16), alignment: Alignment.center, child: Text(text, style: disp(15, w: FontWeight.w500, line: 20, color: sel ? Farben.okInk : f.ink))),
-        ),
-      ),
+      onTap: onTap, label: text, selected: sel,
+      child: Padding(padding: rand, child: AnimatedContainer(duration: Zeit.von(context, Zeit.kurz), decoration: BoxDecoration(color: sel ? Farben.ok : f.a(.10), borderRadius: BorderRadius.circular(18)), child: kern)),
     );
   }
 }
@@ -413,7 +421,7 @@ class Schalter extends StatelessWidget {
         HapticFeedback.selectionClick();
         onChange(!on);
       },
-      right: Native.glas ? GlasSchalter(on, dunkel: f.dark, farbe: Farben.schalter) : AnimatedContainer(
+      right: Native.glas ? GlasSchalter(on, dunkel: f.dark, farbe: Farben.schalter, onChange: onChange) : AnimatedContainer(
         duration: Zeit.von(context, Zeit.kurz), width: 52, height: 32, padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(color: on ? Farben.schalter : f.a(.18), borderRadius: BorderRadius.circular(16)),
         child: AnimatedAlign(
@@ -435,23 +443,40 @@ class Auswahl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final f = Farben.of(context), i = current.clamp(0, math.max(0, options.length - 1)).toInt();
+    final i = current.clamp(0, math.max(0, options.length - 1)).toInt();
     return Liste(
       options: options, current: i, onPick: onPick,
       builder: (context, open, toggle) => Zeile(
         text, onTap: options.isEmpty ? null : toggle,
         right: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 200),
-          child: Griff(
-            r: 18, flach: BoxDecoration(color: f.a(.12), borderRadius: BorderRadius.circular(18)),
-            child: Container(height: 36, padding: const EdgeInsets.fromLTRB(14, 0, 4, 0), child: Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: [
-              Flexible(child: Text(options.isEmpty ? 'Keine' : options[i], maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(14, w: FontWeight.w500, line: 18, color: f.ink))),
-              Winkel(open, size: 28),
-            ])),
-          ),
+          child: Klappknopf(options.isEmpty ? 'Keine' : options[i], open: open, onTap: options.isEmpty ? null : toggle, h: 36, groesse: 14, w: FontWeight.w500, links: 14, abstand: 8),
         ),
       ),
     );
+  }
+}
+
+/// Kapsel mit Text und Pfeil, öffnet eine [Liste].
+class Klappknopf extends StatelessWidget {
+  const Klappknopf(this.text, {super.key, required this.open, required this.onTap, this.h = 48, this.groesse = 18, this.w = FontWeight.w600, this.links = 20, this.abstand = 16, this.pfeil = true});
+  final String text;
+  final bool open, pfeil;
+  final VoidCallback? onTap;
+  final double h, groesse, links, abstand;
+  final FontWeight w;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context), k = h - (h > 40 ? 16 : 8), rechts = pfeil ? (h - k) / 2 : links;
+    final kern = Container(height: h, padding: EdgeInsets.fromLTRB(links, 0, rechts, 0), child: Row(mainAxisSize: MainAxisSize.min, spacing: abstand, children: [
+      Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(groesse, w: w, line: groesse + 4, color: f.ink))),
+      if (pfeil) Winkel(open, size: k),
+    ]));
+    if (Native.glas) {
+      return GlasTaste(text, text: text, groesse: groesse, w: w, icon: pfeil ? 'chevD' : null, ic: k * .44, kreis: pfeil ? k : 0, um: open, hinten: true, links: links, rechts: rechts, abstand: pfeil ? abstand : 0, dunkel: f.dark, onTap: onTap, child: kern);
+    }
+    return Druck(onTap: onTap, label: text, child: DecoratedBox(decoration: BoxDecoration(color: f.a(.11), borderRadius: BorderRadius.circular(h / 2)), child: kern));
   }
 }
 
@@ -588,13 +613,13 @@ class Stufen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = Farben.of(context);
-    Widget k(String i, String l, int d) => _Halten(
+    Widget k(String i, String l, int d) => Native.glas ? _Halten(onStep: () => onStep(d), label: '$text $l', icon: i, child: const SizedBox.square(dimension: 36)) : _Halten(
           onStep: () => onStep(d), label: '$text $l',
           child: SizedBox.square(dimension: Mass.tipp, child: Center(child: Container(width: 36, height: 36, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: f.a(.12)), child: Ic(i, size: 14, color: f.ink)))),
         );
     // Die Kapsel ist 44 hoch, die Tippflächen reichen 2 darüber hinaus
     return Zeile(text, right: Stack(children: [
-      Positioned.fill(child: Padding(padding: const EdgeInsets.all(2), child: Griff(r: 22, flach: BoxDecoration(color: f.a(.10), borderRadius: BorderRadius.circular(22)), child: const SizedBox.expand()))),
+      Positioned.fill(child: Padding(padding: const EdgeInsets.all(2), child: DecoratedBox(decoration: BoxDecoration(color: f.a(.10), borderRadius: BorderRadius.circular(22))))),
       Row(mainAxisSize: MainAxisSize.min, children: [
         k('minus', 'weniger', -1),
         ConstrainedBox(constraints: const BoxConstraints(minWidth: 54), child: Text(value, textAlign: TextAlign.center, style: disp(14, w: FontWeight.w500, line: 18, color: f.ink, ziffern: true))),
@@ -606,7 +631,8 @@ class Stufen extends StatelessWidget {
 
 /// Knopf, der beim Halten weiterzählt.
 class _Halten extends StatefulWidget {
-  const _Halten({required this.onStep, required this.label, required this.child});
+  const _Halten({required this.onStep, required this.label, required this.child, this.icon});
+  final String? icon;
   final VoidCallback onStep;
   final String label;
   final Widget child;
@@ -627,14 +653,14 @@ class _HaltenState extends State<_Halten> {
     super.dispose();
   }
 
+  void _los() => _t = Timer.periodic(const Duration(milliseconds: 90), (_) => widget.onStep());
+
   @override
   Widget build(BuildContext context) => Listener(
         onPointerUp: (_) => _stop(), onPointerCancel: (_) => _stop(),
-        child: Druck(
-          onTap: widget.onStep, label: widget.label,
-          onLong: () => _t = Timer.periodic(const Duration(milliseconds: 90), (_) => widget.onStep()),
-          child: widget.child,
-        ),
+        child: widget.icon != null
+            ? SizedBox.square(dimension: Mass.tipp, child: Center(child: GlasTaste(widget.label, icon: widget.icon, ic: 14, dunkel: Farben.of(context).dark, onTap: widget.onStep, onLong: _los, child: widget.child)))
+            : Druck(onTap: widget.onStep, label: widget.label, onLong: _los, child: widget.child),
       );
 }
 
@@ -704,6 +730,66 @@ class Umschalter extends StatelessWidget {
         ]),
       ]),
     );
+  }
+}
+
+/// Taste einer Zeichentastatur: ein Zeichen oder ein Symbol.
+class Zeichentaste extends StatelessWidget {
+  const Zeichentaste(this.text, {super.key, required this.label, this.icon, this.h = 58, required this.onTap});
+  final String? text, icon;
+  final String label;
+  final double h;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context);
+    final kern = Container(height: h, alignment: Alignment.center, child: text == null ? Ic(icon!, size: 18, color: f.ink) : Text(text!, style: disp(22, line: 28, color: f.ink)));
+    if (Native.glas) return GlasTaste(label, icon: text == null ? icon : null, ic: 18, text: text, groesse: 22, dunkel: f.dark, onTap: onTap, child: kern);
+    return Druck(onTap: onTap, label: label, child: DecoratedBox(decoration: BoxDecoration(color: f.a(.09), borderRadius: BorderRadius.circular(h / 2)), child: kern));
+  }
+}
+
+/// Große runde Taste in der Mitte des Tastenkreuzes.
+class Okknopf extends StatelessWidget {
+  const Okknopf({super.key, required this.onTap, required this.onLong});
+  final VoidCallback onTap, onLong;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context);
+    if (Native.glas) return GlasTaste('OK', text: 'OK', groesse: 20, dunkel: f.dark, onTap: onTap, onLong: onLong, child: const SizedBox.square(dimension: 100));
+    return Druck(onTap: onTap, onLong: onLong, label: 'OK', child: Container(width: 100, height: 100, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: f.a(.16)), child: Text('OK', style: disp(20, line: 25, color: f.ink))));
+  }
+}
+
+/// Taste in Größe einer App-Kachel.
+class Kacheltaste extends StatelessWidget {
+  const Kacheltaste(this.text, {super.key, required this.icon, required this.size, required this.onTap});
+  final String text, icon;
+  final Size size;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context), kern = SizedBox.fromSize(size: size, child: Row(mainAxisAlignment: MainAxisAlignment.center, spacing: 8, children: [Ic(icon, size: 20, color: f.ink), Text(text, style: disp(14, line: 17, color: f.ink))]));
+    if (Native.glas) return GlasTaste(text, icon: icon, text: text, groesse: 14, links: 12, rechts: 12, abstand: 8, r: Mass.bild, dunkel: f.dark, onTap: onTap, child: kern);
+    return Druck(onTap: onTap, label: text, child: DecoratedBox(decoration: _flaeche(f, r: Mass.bild), child: kern));
+  }
+}
+
+/// Sieht aus wie ein Suchfeld und öffnet die Suche.
+class Suchknopf extends StatelessWidget {
+  const Suchknopf(this.text, {super.key, required this.onTap});
+  final String text;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context);
+    final kern = Container(height: 48, padding: const EdgeInsets.symmetric(horizontal: 18), child: Row(spacing: 12, children: [Ic('search', size: 20, color: f.ink), Text(text, style: txt(16, line: 21, color: f.dim))]));
+    if (Native.glas) return GlasTaste('Suchen', icon: 'search', text: text, w: FontWeight.w500, links: 18, rechts: 18, abstand: 12, anfang: true, dunkel: f.dark, onTap: onTap, child: kern);
+    return Druck(onTap: onTap, scale: .985, label: 'Suchen', child: DecoratedBox(decoration: BoxDecoration(color: f.a(.08), borderRadius: BorderRadius.circular(24), border: Border.all(color: f.a(.2))), child: kern));
   }
 }
 
@@ -1114,7 +1200,7 @@ class Kopf extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 8, 14, 12),
         child: SizedBox(height: 48, child: Row(spacing: Native.glas ? 8 : 4, children: [
           Expanded(child: Semantics(header: true, child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(32, w: FontWeight.w700, line: 38, spacing: -.028, color: Farben.of(context).ink)))),
-          for (final a in actions) Glaskopf(child: a),
+          for (final a in actions) a,
         ])),
       );
 }
@@ -1129,9 +1215,9 @@ class Unterkopf extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(14, 6, 14, 18),
         child: Row(spacing: 10, children: [
-          Glaskopf(child: Rund('back', 'Zurück', ic: 20, onTap: onBack ?? () => Navigator.of(context).maybePop())),
+          Rund('back', 'Zurück', ic: 20, onTap: onBack ?? () => Navigator.of(context).maybePop()),
           Expanded(child: Semantics(header: true, child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(22, w: FontWeight.w700, line: 28, spacing: -.02, color: Farben.of(context).ink)))),
-          if (right != null) Glaskopf(child: right!),
+          ?right,
         ]),
       );
 }

@@ -1,4 +1,5 @@
 import Flutter
+import CoreText
 import UIKit
 
 /// Liquid Glass von iOS 26: Flächen, runde Knöpfe, Schalter, Umschalter und die Tableiste.
@@ -46,6 +47,12 @@ private final class Leer: NSObject, FlutterPlatformView {
   func view() -> UIView { v }
 }
 
+/// Reine Flächen dürfen keine Berührung annehmen. Flutter packt sie in zwei Ansichten, die sonst alles darunter verdecken.
+private func durchlassen(_ v: UIView) {
+  v.superview?.isUserInteractionEnabled = false
+  if let k = v.superview?.superview, !(k.next is UIViewController) { k.isUserInteractionEnabled = false }
+}
+
 private func farbe(_ a: [String: Any]) -> UIColor {
   let n = (a["farbe"] as? NSNumber)?.uint32Value ?? 0xFFFF_FFFF
   func t(_ s: UInt32) -> CGFloat { CGFloat((n >> s) & 0xFF) / 255 }
@@ -59,7 +66,14 @@ private func symbol(_ d: Any?, _ a: [String: Any]) -> UIImage? {
 
 @available(iOS 26.0, *)
 private final class Glasflaeche: NSObject, FlutterPlatformView {
-  private let glass = UIVisualEffectView()
+  private final class Flaeche: UIVisualEffectView {
+    override func didMoveToWindow() {
+      super.didMoveToWindow()
+      durchlassen(self)
+    }
+  }
+
+  private let glass = Flaeche()
 
   init(_ a: [String: Any], _ kanal: FlutterMethodChannel) {
     super.init()
@@ -89,7 +103,7 @@ private final class Glasschalter: NSObject, FlutterPlatformView {
 
   init(_ a: [String: Any], _ kanal: FlutterMethodChannel) {
     super.init()
-    box.isUserInteractionEnabled = false
+    schalter.addAction(UIAction { [weak self] _ in kanal.invokeMethod("tipp", arguments: self?.schalter.isOn ?? false ? 1 : 0) }, for: .valueChanged)
     // Die Zeile meldet den Zustand schon
     box.accessibilityElementsHidden = true
     schalter.translatesAutoresizingMaskIntoConstraints = false
@@ -105,7 +119,8 @@ private final class Glasschalter: NSObject, FlutterPlatformView {
   private func setze(_ a: [String: Any], _ weich: Bool) {
     box.overrideUserInterfaceStyle = a["dunkel"] as? Bool ?? true ? .dark : .light
     schalter.onTintColor = farbe(a)
-    schalter.setOn(a["an"] as? Bool ?? false, animated: weich)
+    let an = a["an"] as? Bool ?? false
+    if schalter.isOn != an { schalter.setOn(an, animated: weich) }
   }
 
   func view() -> UIView { box }
@@ -153,6 +168,10 @@ private final class Glasrand: NSObject, FlutterPlatformView {
 
   private final class Box: UIView {
     var angeordnet: (() -> Void)?
+    override func didMoveToWindow() {
+      super.didMoveToWindow()
+      durchlassen(self)
+    }
     override func layoutSubviews() {
       super.layoutSubviews()
       angeordnet?()
@@ -225,23 +244,76 @@ private final class Glasrand: NSObject, FlutterPlatformView {
   func view() -> UIView { box }
 }
 
+/// Schrift der App, damit Knöpfe von iOS wie der Rest aussehen.
+private enum Schrift {
+  private static var arten: [String: CTFontDescriptor] = [:]
+  static func hol(_ name: String, _ groesse: Double) -> UIFont {
+    if arten[name] == nil, let p = Bundle.main.path(forResource: FlutterDartProject.lookupKey(forAsset: "assets/schrift/\(name).ttf"), ofType: nil),
+      let d = (CTFontManagerCreateFontDescriptorsFromURL(URL(fileURLWithPath: p) as CFURL) as? [CTFontDescriptor])?.first {
+      arten[name] = d
+    }
+    return arten[name].map { CTFontCreateWithFontDescriptor($0, groesse, nil) as UIFont } ?? .systemFont(ofSize: groesse, weight: .semibold)
+  }
+}
+
+/// Knopf von iOS mit Symbol, Text oder beidem. Er wächst, verzerrt sich und leuchtet beim Drücken von selbst.
 @available(iOS 26.0, *)
 private final class Glastaste: NSObject, FlutterPlatformView {
-  private let box = UIView()
-  private let knopf = UIButton(configuration: .glass())
-  private var name: String?
+  /// Sofort gedrückt. Wer gleich weiterzieht, rollt die Seite, und der Knopf lässt los.
+  private final class Taste: UIButton {
+    var lang = false
+    private var ort = CGPoint.zero, zeit = 0.0
+
+    override func beginTracking(_ t: UITouch, with e: UIEvent?) -> Bool {
+      ort = t.location(in: nil)
+      zeit = t.timestamp
+      lang = false
+      return super.beginTracking(t, with: e)
+    }
+
+    override func continueTracking(_ t: UITouch, with e: UIEvent?) -> Bool {
+      let p = t.location(in: nil)
+      // Gleiche Grenzen wie in liquid.dart
+      if t.timestamp - zeit < 0.15, hypot(p.x - ort.x, p.y - ort.y) > 18 {
+        cancelTracking(with: e)
+        Self.loslassen(self)
+        return false
+      }
+      return super.continueTracking(t, with: e)
+    }
+
+    private static func loslassen(_ v: UIView) {
+      for g in v.gestureRecognizers ?? [] where g.isEnabled {
+        g.isEnabled = false
+        g.isEnabled = true
+      }
+      v.subviews.forEach(loslassen)
+    }
+  }
+
+  private final class Box: UIView {
+    var angeordnet: (() -> Void)?
+    override func layoutSubviews() {
+      super.layoutSubviews()
+      angeordnet?()
+    }
+  }
+
+  private let box = Box()
+  private let knopf = Taste(configuration: .glass())
+  private let kanal: FlutterMethodChannel
+  private var a: [String: Any] = [:]
+  private var halten: UILongPressGestureRecognizer?
+  private var breite = -1.0
 
   init(_ a: [String: Any], _ kanal: FlutterMethodChannel) {
+    self.kanal = kanal
     super.init()
-    let luft = (a["luft"] as? NSNumber)?.doubleValue ?? 0
-    knopf.frame = box.bounds.insetBy(dx: luft, dy: luft)
-    knopf.translatesAutoresizingMaskIntoConstraints = false
     box.addSubview(knopf)
-    NSLayoutConstraint.activate([
-      knopf.leadingAnchor.constraint(equalTo: box.leadingAnchor, constant: luft), knopf.trailingAnchor.constraint(equalTo: box.trailingAnchor, constant: -luft),
-      knopf.topAnchor.constraint(equalTo: box.topAnchor, constant: luft), knopf.bottomAnchor.constraint(equalTo: box.bottomAnchor, constant: -luft),
-    ])
-    knopf.addAction(UIAction { _ in kanal.invokeMethod("tipp", arguments: 0) }, for: .primaryActionTriggered)
+    box.angeordnet = { [weak self] in self?.ordne() }
+    knopf.addAction(UIAction { [weak self] _ in
+      if self?.knopf.lang == false { kanal.invokeMethod("tipp", arguments: 0) }
+    }, for: .primaryActionTriggered)
     setze(a)
     kanal.setMethodCallHandler { [weak self] c, result in
       self?.setze(c.arguments as? [String: Any] ?? [:])
@@ -249,18 +321,94 @@ private final class Glastaste: NSObject, FlutterPlatformView {
     }
   }
 
-  private func setze(_ a: [String: Any]) {
-    var c = knopf.configuration ?? .glass()
-    c.cornerStyle = .capsule
-    c.contentInsets = .zero
+  private func zahl(_ k: String) -> Double { (a[k] as? NSNumber)?.doubleValue ?? 0 }
+
+  private func ordne() {
+    let l = zahl("luft")
+    knopf.frame = box.bounds.insetBy(dx: l, dy: l)
+    if knopf.bounds.width != breite {
+      breite = knopf.bounds.width
+      if a["mitte"] as? Bool ?? false { knopf.configuration = aussehen() }
+    }
+  }
+
+  @objc private func gehalten(_ g: UILongPressGestureRecognizer) {
+    guard g.state == .began else { return }
+    knopf.lang = true
+    kanal.invokeMethod("lang", arguments: nil)
+  }
+
+  /// Symbol, auf Wunsch in seinem Kreis.
+  private func bild() -> UIImage? {
+    guard let s = symbol(a["bild"], a) else { return nil }
+    let k = zahl("kreis"), um = a["um"] as? Bool ?? false
+    if k == 0 { return s }
+    return UIGraphicsImageRenderer(size: CGSize(width: k, height: k)).image { r in
+      let g = r.cgContext
+      g.setFillColor(UIColor(white: 1, alpha: 0.13).cgColor)
+      g.fillEllipse(in: CGRect(x: 0, y: 0, width: k, height: k))
+      g.translateBy(x: k / 2, y: k / 2)
+      if um { g.rotate(by: .pi) }
+      s.withTintColor(.white, renderingMode: .alwaysOriginal).draw(in: CGRect(x: -s.size.width / 2, y: -s.size.height / 2, width: s.size.width, height: s.size.height))
+    }.withRenderingMode(.alwaysTemplate)
+  }
+
+  private func aussehen() -> UIButton.Configuration {
+    let getoent = a["farbe"] is NSNumber
+    var c: UIButton.Configuration = getoent ? .prominentGlass() : .glass()
+    if getoent { c.baseBackgroundColor = farbe(a) }
     // Glas wird über dunklem Inhalt dunkel, die Farbe muss mitgehen
-    c.baseForegroundColor = .label
-    c.image = symbol(a["bild"], a)
-    let neu = a["name"] as? String, wechsel = name != nil && name != neu
-    name = neu
+    c.baseForegroundColor = a["schriftfarbe"] is NSNumber ? farbe(["farbe": a["schriftfarbe"]!]) : .label
+    if let r = (a["r"] as? NSNumber)?.doubleValue {
+      c.cornerStyle = .fixed
+      c.background.cornerRadius = r
+    } else {
+      c.cornerStyle = .capsule
+    }
+    let hinten = a["hinten"] as? Bool ?? false, busy = a["busy"] as? Bool ?? false
+    c.image = bild()
+    c.showsActivityIndicator = busy
+    c.imagePlacement = hinten ? .trailing : .leading
+    var links = zahl("links"), rechts = zahl("rechts"), abstand = zahl("abstand")
+    if let t = a["text"] as? String {
+      let s = Schrift.hol(a["schrift"] as? String ?? "", zahl("groesse"))
+      c.attributedTitle = AttributedString(t, attributes: AttributeContainer([.font: s]))
+      c.titleAlignment = .center
+      // Rundungen der Textbreite dürfen nicht zum Umbruch führen
+      if hinten { links = max(0, links - 2) } else { rechts = max(0, rechts - 3) }
+      let sym = busy || c.image != nil
+      if a["mitte"] as? Bool ?? false, sym, breite > 0 {
+        let k = zahl("kreis"), w = ceil((t as NSString).size(withAttributes: [.font: s]).width)
+        abstand += max(0, (breite - links - k - abstand - rechts - k * 0.7 - w) / 2)
+      }
+      knopf.contentHorizontalAlignment = sym && (a["mitte"] as? Bool ?? false || a["anfang"] as? Bool ?? false) ? .leading : .center
+    } else {
+      links = 0
+      rechts = 0
+      knopf.contentHorizontalAlignment = .center
+    }
+    c.imagePadding = abstand
+    c.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: links, bottom: 0, trailing: rechts)
+    return c
+  }
+
+  private func setze(_ neu: [String: Any]) {
+    let vorher = a["name"] as? String, wechsel = !a.isEmpty && vorher != neu["name"] as? String
+    a = neu
+    let c = aussehen()
     box.overrideUserInterfaceStyle = a["dunkel"] as? Bool ?? true ? .dark : .light
     knopf.accessibilityLabel = a["label"] as? String
+    knopf.accessibilityTraits = a["gewaehlt"] as? Bool ?? false ? [.button, .selected] : .button
     knopf.isEnabled = a["an"] as? Bool ?? true
+    let lang = a["lang"] as? Bool ?? false
+    if lang, halten == nil {
+      let g = UILongPressGestureRecognizer(target: self, action: #selector(gehalten))
+      g.cancelsTouchesInView = false
+      g.delaysTouchesEnded = false
+      knopf.addGestureRecognizer(g)
+      halten = g
+    }
+    halten?.isEnabled = lang
     if wechsel {
       UIView.transition(with: knopf, duration: 0.2, options: [.transitionCrossDissolve, .allowUserInteraction]) { self.knopf.configuration = c }
     } else {

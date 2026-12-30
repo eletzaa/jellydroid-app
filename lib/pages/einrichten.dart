@@ -664,10 +664,7 @@ class _TvWahlState extends State<_TvWahl> {
     Widget ueber(String s) => Padding(padding: const EdgeInsets.only(top: 6, bottom: 10), child: Text(s, style: disp(16, line: 20, color: f.ink)));
     final fehler = [if (_fehler != null) Padding(padding: const EdgeInsets.only(top: 16), child: Text(_fehler!, textAlign: TextAlign.center, style: txt(15, line: 20, color: f.erText)))];
     if (_p != null) {
-      Widget taste(String c, {double h = 58}) => Druck(
-            onTap: () => _taste(c), label: c == '<' ? 'Löschen' : c,
-            child: Griff(r: h / 2, flach: BoxDecoration(color: f.a(.09), borderRadius: BorderRadius.circular(29)), child: Container(height: h, alignment: Alignment.center, child: c == '<' ? Ic('back', size: 18, color: f.ink) : Text(c, style: disp(22, line: 28, color: f.ink)))),
-          );
+      Widget taste(String c, {double h = 58}) => Zeichentaste(c == '<' ? null : c, label: c == '<' ? 'Löschen' : c, icon: 'back', h: h, onTap: () => _taste(c));
       const z = '123456789ABCDEF0';
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         ueber('Code vom Fernseher'),

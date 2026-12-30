@@ -11,6 +11,8 @@ import 'icons.dart';
 
 const _codec = StandardMessageCodec();
 final _tippen = {Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new)};
+// Nach 150 ms gehört die Berührung dem Knopf, davor kann sie noch zum Rollen werden (gleiche Grenzen in Glas.swift)
+final _halten = {Factory<OneSequenceGestureRecognizer>(() => LongPressGestureRecognizer(duration: const Duration(milliseconds: 150)))};
 
 /// Gemeinsamer Teil von Knopf und Leiste: Symbole als Bild laden, Zustand schicken, Tippen melden.
 abstract class _NativState<T extends StatefulWidget> extends State<T> {
@@ -21,9 +23,13 @@ abstract class _NativState<T extends StatefulWidget> extends State<T> {
 
   String get art;
   bool get tippbar => true;
+
+  /// Reagiert sofort und lässt die Seite trotzdem rollen.
+  bool get rollbar => false;
   List<(String, double)> get symbole => const [];
   Map<String, Object?> zustand(Map<String, Uint8List> bilder);
   void getippt(int n) {}
+  void gehalten() {}
 
   @override
   void didChangeDependencies() {
@@ -65,15 +71,27 @@ abstract class _NativState<T extends StatefulWidget> extends State<T> {
 
   Map<String, Object?> get _werte => {...zustand(_bilder!), 'dpr': _dpr};
 
+  bool get _rollt {
+    for (var s = context.findAncestorStateOfType<ScrollableState>(); s != null; s = s.context.findAncestorStateOfType<ScrollableState>()) {
+      if (s.position.isScrollingNotifier.value) return true;
+    }
+    return false;
+  }
+
   Widget nativ() => _bilder == null
       ? const SizedBox.expand()
       : UiKitView(
-          viewType: 'jellydroid/$art', gestureRecognizers: tippbar ? _tippen : const {}, hitTestBehavior: tippbar ? PlatformViewHitTestBehavior.opaque : PlatformViewHitTestBehavior.transparent,
+          viewType: 'jellydroid/$art', gestureRecognizers: !tippbar ? const {} : rollbar ? _halten : _tippen, gestureBlockingPolicy: rollbar ? UiKitViewGestureBlockingPolicy.doNotBlockGesture : UiKitViewGestureBlockingPolicy.fallbackToPluginDefault, hitTestBehavior: tippbar ? PlatformViewHitTestBehavior.opaque : PlatformViewHitTestBehavior.transparent,
           creationParams: _zuletzt = _werte, creationParamsCodec: _codec,
           onPlatformViewCreated: (id) {
             _kanal = MethodChannel('jellydroid/$art/$id')
               ..setMethodCallHandler((c) async {
-                if (mounted && c.method == 'tipp') getippt(c.arguments as int);
+                if (!mounted) return;
+                if (c.method == 'lang') return gehalten();
+                if (c.method != 'tipp') return;
+                if (!rollbar || !_rollt) getippt(c.arguments as int);
+                _zuletzt = rollbar ? null : _zuletzt;
+                if (rollbar) _schicken();
               });
             _schicken();
           },
@@ -109,10 +127,11 @@ class _GlasbildState extends _NativState<Glasbild> {
   Widget build(BuildContext context) => nativ();
 }
 
-/// Schalter von iOS. Umgelegt wird er über die ganze Zeile.
+/// Schalter von iOS. Die ganze Zeile legt ihn auch um.
 class GlasSchalter extends StatefulWidget {
-  const GlasSchalter(this.an, {super.key, required this.dunkel, required this.farbe});
+  const GlasSchalter(this.an, {super.key, required this.dunkel, required this.farbe, required this.onChange});
   final bool an, dunkel;
+  final ValueChanged<bool> onChange;
   final Color farbe;
 
   @override
@@ -123,7 +142,9 @@ class _GlasSchalterState extends _NativState<GlasSchalter> {
   @override
   String get art => 'glasschalter';
   @override
-  bool get tippbar => false;
+  bool get rollbar => true;
+  @override
+  void getippt(int n) => widget.onChange(n == 1);
   @override
   Map<String, Object?> zustand(Map<String, Uint8List> b) => {'an': widget.an, 'dunkel': widget.dunkel, 'farbe': widget.farbe.toARGB32()};
 
@@ -178,13 +199,26 @@ class _GlasrandState extends _NativState<Glasrand> {
   Widget build(BuildContext context) => nativ();
 }
 
-/// Runder Glasknopf. Beim Drücken wächst er über seinen Rand, dafür ist die Ansicht etwas größer.
+/// Knopf aus Glas. [child] gibt nur die Größe vor, gezeichnet wird alles von iOS.
+/// Beim Drücken wächst er über seinen Rand, dafür ist die Ansicht etwas größer.
 class GlasTaste extends StatefulWidget {
-  const GlasTaste(this.icon, this.label, {super.key, required this.size, required this.ic, required this.dunkel, this.onTap});
-  final String icon, label;
-  final double size, ic;
-  final bool dunkel;
-  final VoidCallback? onTap;
+  const GlasTaste(this.label, {
+    super.key, required this.child, required this.dunkel, this.icon, this.ic = 20, this.kreis = 0, this.um = false, this.hinten = false, this.text, this.groesse = 16, this.w = FontWeight.w600,
+    this.links = 0, this.rechts = 0, this.abstand = 0, this.mitte = false, this.anfang = false, this.r, this.farbe, this.schriftfarbe, this.busy = false, this.gewaehlt = false, this.onTap, this.onLong,
+  });
+  final String label;
+  final String? icon, text;
+
+  /// [kreis]: Durchmesser der Fläche hinter dem Symbol. [r]: Radius, sonst Kapsel.
+  final double ic, kreis, groesse, links, rechts, abstand;
+  final double? r;
+  final FontWeight w;
+
+  /// [um] dreht das Symbol, [hinten] setzt es hinter den Text, [mitte] zentriert den Text im Rest, [anfang] beginnt links.
+  final bool dunkel, um, hinten, mitte, anfang, busy, gewaehlt;
+  final Color? farbe, schriftfarbe;
+  final VoidCallback? onTap, onLong;
+  final Widget child;
 
   static const luft = 10.0;
 
@@ -196,22 +230,38 @@ class _GlasTasteState extends _NativState<GlasTaste> {
   @override
   String get art => 'glastaste';
   @override
-  List<(String, double)> get symbole => [(widget.icon, widget.ic)];
+  bool get rollbar => true;
   @override
-  Map<String, Object?> zustand(Map<String, Uint8List> b) =>
-      {'bild': b[widget.icon], 'name': widget.icon, 'label': widget.label, 'dunkel': widget.dunkel, 'an': widget.onTap != null, 'luft': GlasTaste.luft};
+  List<(String, double)> get symbole => [if (widget.icon != null) (widget.icon!, widget.ic)];
   @override
-  void getippt(int n) {
-    HapticFeedback.selectionClick();
-    widget.onTap?.call();
+  Map<String, Object?> zustand(Map<String, Uint8List> b) {
+    final w = widget;
+    return {
+      'bild': b[w.icon], 'name': '${w.icon}${w.um}', 'label': w.label, 'dunkel': w.dunkel, 'an': w.onTap != null || w.busy, 'luft': GlasTaste.luft, 'kreis': w.kreis, 'um': w.um, 'hinten': w.hinten,
+      'text': w.text, 'schrift': w.w == FontWeight.w500 ? 'inter_display_medium' : 'inter_display_semibold', 'groesse': MediaQuery.textScalerOf(context).scale(w.groesse),
+      'links': w.links, 'rechts': w.rechts, 'abstand': w.abstand, 'mitte': w.mitte, 'anfang': w.anfang, 'r': w.r, 'farbe': w.farbe?.toARGB32(), 'schriftfarbe': w.schriftfarbe?.toARGB32(), 'busy': w.busy, 'gewaehlt': w.gewaehlt, 'lang': w.onLong != null,
+    };
   }
 
   @override
-  Widget build(BuildContext context) {
-    final g = widget.size + 2 * GlasTaste.luft;
-    // Die Luft um den Knopf gehört nicht zur Tippfläche, sonst verdeckt sie den Nachbarn
-    return SizedBox.square(dimension: widget.size, child: OverflowBox(minWidth: g, maxWidth: g, minHeight: g, maxHeight: g, child: nativ()));
+  void getippt(int n) {
+    if (widget.busy || widget.onTap == null) return;
+    HapticFeedback.selectionClick();
+    widget.onTap!();
   }
+
+  @override
+  void gehalten() {
+    HapticFeedback.mediumImpact();
+    widget.onLong?.call();
+  }
+
+  // Die Luft um den Knopf gehört nicht zur Tippfläche, sonst verdeckt sie den Nachbarn
+  @override
+  Widget build(BuildContext context) => Stack(clipBehavior: Clip.none, fit: StackFit.passthrough, children: [
+        IgnorePointer(child: ExcludeSemantics(child: Opacity(opacity: 0, child: widget.child))),
+        Positioned(left: -GlasTaste.luft, right: -GlasTaste.luft, top: -GlasTaste.luft, bottom: -GlasTaste.luft, child: nativ()),
+      ]);
 }
 
 /// Leiste unten: die Tableiste von iOS.
@@ -240,12 +290,4 @@ class _GlasTabsState extends _NativState<GlasTabs> {
 
   @override
   Widget build(BuildContext context) => nativ();
-}
-
-/// In Kopfzeilen sind runde Knöpfe aus Glas.
-class Glaskopf extends InheritedWidget {
-  const Glaskopf({super.key, required super.child});
-  static bool da(BuildContext c) => c.dependOnInheritedWidgetOfExactType<Glaskopf>() != null;
-  @override
-  bool updateShouldNotify(Glaskopf o) => false;
 }

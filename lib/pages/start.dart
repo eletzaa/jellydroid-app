@@ -3,6 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import '../core/app.dart';
 import '../core/downloads.dart';
 import '../core/tv.dart';
+import '../player/native.dart';
 import '../ui/bausteine.dart';
 import '../ui/kacheln.dart';
 import 'abspielen.dart';
@@ -16,7 +17,7 @@ class ProfilKnopf extends StatelessWidget {
   const ProfilKnopf({super.key});
   @override
   Widget build(BuildContext context) => Druck(
-        label: 'Profil und Einstellungen', onTap: () => seite(const EinstellungenSeite()),
+        label: 'Profil und Einstellungen', scale: Native.glas ? 1.1 : .96, onTap: () => seite(const EinstellungenSeite()),
         child: SizedBox.square(dimension: Mass.tipp, child: Center(child: Avatar(app.jf.userName, 44, image: app.jf.loggedIn ? '${app.jf.url}/Users/${app.jf.userId}/Images/Primary?maxWidth=200' : null))),
       );
 }

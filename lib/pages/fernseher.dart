@@ -146,7 +146,6 @@ class _FernseherSeiteState extends State<FernseherSeite> {
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: Listenable.merge([tv, app]),
         builder: (context, _) {
-          final f = Farben.of(context);
           if (!tv.paired) return Seite(children: [const Kopf('Fernseher'), Leer('tv', 'Kein Fernseher verbunden', children: [Knopf('Fernseher verbinden', icon: 'plus', primary: true, onTap: fernseherKoppeln)])]);
           if (tv.link == TvLink.unknown) return Seite(children: [Kopf(tv.name), Leer('tv', 'Der Fernseher kennt dieses Handy nicht mehr', children: [Knopf('Neu verbinden', icon: 'plus', primary: true, onTap: fernseherKoppeln)])]);
           if (!tv.connected) {
@@ -193,13 +192,7 @@ class _FernseherSeiteState extends State<FernseherSeite> {
             ListenableBuilder(
               listenable: tvApps,
               builder: (_, _) => Reihe('', h: 63, unten: 0, children: [
-                Druck(
-                  label: 'Quelle', onTap: () => zeigeBlatt(context, 'Quelle', (c) => const _Quellen()),
-                  child: Griff(
-                    r: 16, flach: BoxDecoration(color: f.a(.10), borderRadius: BorderRadius.circular(16), border: Border.all(color: f.a(.16))),
-                    child: SizedBox(width: 112, height: 63, child: Row(mainAxisAlignment: MainAxisAlignment.center, spacing: 8, children: [Ic('source', size: 20, color: f.ink), Text('Quelle', style: disp(14, line: 17, color: f.ink))])),
-                  ),
-                ),
+                Kacheltaste('Quelle', icon: 'source', size: const Size(112, 63), onTap: () => zeigeBlatt(context, 'Quelle', (c) => const _Quellen())),
                 for (final a in tvApps.favs) AppKachel(a),
               ]),
             ),
@@ -349,7 +342,7 @@ class Tastenkreuz extends StatelessWidget {
           alignment: a,
           child: SizedBox(
             width: a.x == 0 ? 110 : 74, height: a.y == 0 ? 110 : 74,
-            child: _Wiederhole(() => taste(key), child: Druck(onTap: () => taste(key), label: label, child: Center(child: RotatedBox(quarterTurns: turns, child: Ic('chevD', size: 24, color: f.ink))))),
+            child: _Wiederhole(() => taste(key), child: Druck(onTap: () => taste(key), label: label, licht: true, child: Center(child: RotatedBox(quarterTurns: turns, child: Ic('chevD', size: 24, color: f.ink))))),
           ),
         );
     return Center(
@@ -357,10 +350,7 @@ class Tastenkreuz extends StatelessWidget {
         r: 125, flach: BoxDecoration(shape: BoxShape.circle, color: f.a(.08), border: Border.all(color: f.a(.12))),
         child: SizedBox.square(dimension: 250, child: Stack(children: [
           k(Alignment.topCenter, 'up', 'Hoch', 2), k(Alignment.bottomCenter, 'down', 'Runter', 0), k(Alignment.centerLeft, 'left', 'Links', 1), k(Alignment.centerRight, 'right', 'Rechts', 3),
-          Center(child: Druck(
-            onTap: () => taste('ok'), onLong: () => taste('ok', lang: true), label: 'OK',
-            child: Container(width: 100, height: 100, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: f.a(.16)), child: Text('OK', style: disp(20, line: 25, color: f.ink))),
-          )),
+          Center(child: Okknopf(onTap: () => taste('ok'), onLong: () => taste('ok', lang: true))),
         ])),
       ),
     );

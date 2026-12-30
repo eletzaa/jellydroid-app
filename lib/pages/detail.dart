@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -51,8 +53,26 @@ class _DetailSeiteState extends State<DetailSeite> {
     super.dispose();
   }
 
+  /// Fertig, sobald die Seite ganz hereingefahren ist. Vorher eingesetzte Daten lassen den Wechsel ruckeln.
+  Future<void> _da() async {
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    final a = ModalRoute.of(context)?.animation;
+    if (a == null || a.isCompleted) return;
+    final c = Completer<void>();
+    void fertig(AnimationStatus s) {
+      if (!s.isAnimating && !c.isCompleted) c.complete();
+    }
+
+    a.addStatusListener(fertig);
+    await c.future.timeout(const Duration(seconds: 1), onTimeout: () {});
+    a.removeStatusListener(fertig);
+  }
+
   Future<void> _lade() async {
-    void set(void Function() f) {
+    final da = _da();
+    Future<void> set(void Function() f) async {
+      await da;
       if (mounted) setState(f);
     }
 
@@ -62,11 +82,11 @@ class _DetailSeiteState extends State<DetailSeite> {
         final d = await app.seerr.detail(m);
         if (d != null) {
           d.requestStatus ??= m.requestStatus;
-          set(() => m = d);
+          await set(() => m = d);
         }
         if (_fehlt) return;
         final jf = await app.jf.item(m.jellyfinId!);
-        set(() => m = jf);
+        await set(() => m = jf);
       } else if (!m.isEpisode) {
         app.jf.similar(m.id).then((l) => set(() => _aehnlich = l)).ignore();
         app.jf.item(m.id).then((x) => set(() => m = x)).ignore();
@@ -78,9 +98,9 @@ class _DetailSeiteState extends State<DetailSeite> {
           app.jf.item(sid).then((x) => set(() => _serie = x)).ignore();
         }
         final next = m.isEpisode ? Future.value(m) : app.jf.playable(m), all = await app.jf.episodes(sid);
-        set(() => _folgen = all);
+        await set(() => _folgen = all);
         final n = await next;
-        set(() {
+        await set(() {
           _folge = all.where((e) => e.id == n.id).firstOrNull ?? n;
           _staffel ??= _folge!.season;
         });
@@ -88,7 +108,7 @@ class _DetailSeiteState extends State<DetailSeite> {
       final x = _serieArt ? _folge : m;
       if (x != null) {
         final s = await downloads.info(x);
-        set(() => _datei = s);
+        await set(() => _datei = s);
       }
     } catch (e) {
       debugPrint('Detail: $e');
@@ -182,7 +202,7 @@ class _DetailSeiteState extends State<DetailSeite> {
                   if (ueber != null) Text(ueber, style: txt(16, line: 24, color: f.a(.88))),
                 ]),
             )),
-            if (_serieArt && !_fehlt && _folgen.isNotEmpty) _staffeln(context),
+            if (_serieArt && !_fehlt && _folgen.isNotEmpty) ..._staffeln(context),
             if (_fehlt && m.seasons.isNotEmpty)
               Schmal(links: true, child: Kasten([for (final s in m.seasons) Zeile('Staffel ${s.number}', value: s.status >= 5 ? 'Vorhanden' : s.status >= 2 ? 'Angefragt' : '${s.episodes} Folgen')], title: 'Staffeln')),
             if (leute.isNotEmpty)
@@ -222,26 +242,26 @@ class _DetailSeiteState extends State<DetailSeite> {
 
   int _ton(Source? d) => d == null ? -1 : Downloads.prefAudio(d.audio, d.defaultAudio);
 
-  Widget _staffeln(BuildContext context) {
-    final f = Farben.of(context), nr = _folgen.map((e) => e.season ?? 0).toSet().toList()..sort((a, b) => (a == 0 ? 999 : a) - (b == 0 ? 999 : b));
+  /// Jede Folge ist ein eigenes Kind der Seite, so entstehen nur die sichtbaren.
+  List<Widget> _staffeln(BuildContext context) {
+    final nr = _folgen.map((e) => e.season ?? 0).toSet().toList()..sort((a, b) => (a == 0 ? 999 : a) - (b == 0 ? 999 : b));
     final s = nr.contains(_staffel) ? _staffel! : nr.first, l = _folgen.where((e) => (e.season ?? 0) == s).toList();
     String name(int n) => n == 0 ? 'Extras' : 'Staffel $n';
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 16, 26),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Liste(
-          options: nr.map(name).toList(), current: nr.indexOf(s), links: true, onPick: (i) => setState(() => _staffel = nr[i]),
-          builder: (_, open, toggle) => Druck(
-            onTap: nr.length > 1 ? toggle : null, label: name(s),
-            child: Griff(
-              r: 24, flach: BoxDecoration(color: f.a(.10), borderRadius: BorderRadius.circular(24), border: Border.all(color: f.a(.16))),
-              child: Container(height: 48, padding: EdgeInsets.fromLTRB(20, 0, nr.length > 1 ? 8 : 20, 0), child: Row(mainAxisSize: MainAxisSize.min, spacing: 16, children: [Text(name(s), style: disp(18, line: 23, color: f.ink)), if (nr.length > 1) Winkel(open, size: 32)])),
-            ),
+    return [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 16, 10),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Liste(
+            options: nr.map(name).toList(), current: nr.indexOf(s), links: true, onPick: (i) => setState(() => _staffel = nr[i]),
+            builder: (_, open, toggle) => Klappknopf(name(s), open: open, pfeil: nr.length > 1, onTap: nr.length > 1 ? toggle : null),
           ),
         ),
-        const SizedBox(height: 10),
-        for (final (i, e) in l.indexed)
-          Auftritt(i, key: ValueKey(e.id), child: Bildzeile(
+      ),
+      for (final (i, e) in l.indexed)
+        Padding(
+          key: ValueKey(e.id), padding: EdgeInsets.fromLTRB(20, 0, 16, i == l.length - 1 ? 26 : 0),
+          child: Bildzeile(
             image: e.image, ersatz: m.image, title: '${e.episode ?? i + 1}. ${e.name}', jetzt: e.id == _folge?.id, onTap: () => abspielen(e),
             sub: [if (e.runtime.inMinutes > 0) '${e.runtime.inMinutes} Min', if (e.progress > 0) 'noch ${e.restMin} Min'].join(' · '),
             auf: [
@@ -249,9 +269,9 @@ class _DetailSeiteState extends State<DetailSeite> {
               if (e.played) const Positioned(right: 6, top: 6, child: Gesehen()),
             ],
             right: Rund(downloads.has(e.id) ? 'check' : 'install', downloads.of(e.id) == null ? 'Folge ${e.episode} laden' : 'Geladen', size: 40, on: downloads.of(e.id) != null, onTap: () => downloads.of(e.id) == null ? ladeBlatt(context, e) : zuDownloads()),
-          )),
-      ]),
-    );
+          ),
+        ),
+    ];
   }
 
   Widget _dateiinfo(Source s, Farben f) => Kasten([
