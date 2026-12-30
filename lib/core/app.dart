@@ -96,7 +96,7 @@ class App extends ChangeNotifier {
         if (setEquals(before, n.toSet())) return;
         tv.networkChanged();
         if (was && !offline) refresh(force: true);
-      });
+      }, onError: (Object e) => debugPrint('Netz: $e'));
     } catch (_) {}
   }
 

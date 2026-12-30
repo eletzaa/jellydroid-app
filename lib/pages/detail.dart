@@ -117,20 +117,19 @@ class _DetailSeiteState extends State<DetailSeite> {
           final ueber = m.overview ?? _serie?.overview, leute = m.people.isNotEmpty ? m.people : _serie?.people ?? const <Person>[], trailer = m.trailer ?? _serie?.trailer;
           final dienst = services.where((s) => s.key == m.service).firstOrNull;
           return Seite(oben: false, controller: _rolle, children: [
+            // Der Text darunter liegt 54 über dem Bild
             SizedBox(
-              height: 330,
-              child: Stack(children: [
+              height: 276,
+              child: OverflowBox(maxHeight: 330, minHeight: 330, alignment: Alignment.topCenter, child: Stack(children: [
                 Positioned.fill(child: Titelbild(m.backdrop, ersatz: m.image)),
                 Positioned(
                   left: 16, right: 16, top: MediaQuery.viewPaddingOf(context).top + 6,
                   child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Rund('back', 'Zurück', glas: true, ic: 20, onTap: () => Navigator.of(context).pop()), if (!_fehlt) const GeraeteKnopf(glas: true)]),
                 ),
-              ]),
+              ])),
             ),
-            Transform.translate(
-              offset: const Offset(0, -54),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+            Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 26),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Semantics(header: true, child: Text(m.title, style: disp(34, w: FontWeight.w700, line: 38, spacing: -.03, color: f.ink))),
                   if (m.isEpisode) Padding(padding: const EdgeInsets.only(top: 2), child: Text(m.subtitle, style: txt(15, line: 20, color: f.dim))),
@@ -181,7 +180,6 @@ class _DetailSeiteState extends State<DetailSeite> {
                   const SizedBox(height: 20),
                   if (ueber != null) Text(ueber, style: txt(16, line: 24, color: f.a(.88))),
                 ]),
-              ),
             ),
             if (_serieArt && !_fehlt && _folgen.isNotEmpty) _staffeln(context),
             if (_fehlt && m.seasons.isNotEmpty)

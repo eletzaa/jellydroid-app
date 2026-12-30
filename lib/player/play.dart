@@ -104,7 +104,7 @@ class Play extends ChangeNotifier {
 
   List<String> get qualities {
     final s = source;
-    return [['Original', if (s != null && s.resolution.isNotEmpty) s.resolution, if (s != null && s.bitrate > 0) '${(s.bitrate / 1e6).round()} Mbit/s'].join(' · '), ...Wahlen.wege.skip(1)];
+    return [['Original', if (s != null && s.resolution.isNotEmpty) s.resolution, if (s != null && s.bitrate >= 1e6) '${(s.bitrate / 1e6).round()} Mbit/s'].join(' · '), ...Wahlen.wege.skip(1)];
   }
 
   String get subtitle => item == null ? '' : item!.isEpisode ? item!.subtitle : [if (item!.year != null) '${item!.year}', ?item!.genres.firstOrNull].join(' · ');

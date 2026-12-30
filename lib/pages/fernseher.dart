@@ -510,5 +510,5 @@ class ChipKasten extends StatelessWidget {
   final int cur;
   final ValueChanged<int> onPick;
   @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12), child: Wrap(spacing: 8, children: [for (final (i, n) in names.indexed) Chip2(n, sel: i == cur, onTap: () => onPick(i))]));
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12), child: Row(spacing: 8, children: [for (final (i, n) in names.indexed) Chip2(n, sel: i == cur, onTap: () => onPick(i))]));
 }

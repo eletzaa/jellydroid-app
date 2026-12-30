@@ -218,7 +218,7 @@ class MitteilungenListe extends StatelessWidget {
           Schalter('Anfrage ist verfügbar', app.wahl.b('pReq'), (v) => setze('pReq', v), icon: 'check'),
           Schalter('Neue Folge einer Serie', app.wahl.b('pEp'), (v) => setze('pEp', v), icon: 'play'),
           if (alle) Schalter('Download fertig', app.wahl.b('pDl'), (v) => setze('pDl', v), icon: 'install'),
-        ]),
+        ], pad: EdgeInsets.symmetric(horizontal: alle ? Mass.rand : 0)),
       );
 }
 

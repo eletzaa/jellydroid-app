@@ -300,7 +300,7 @@ class _EinrichtenSeiteState extends State<EinrichtenSeite> {
           color: Farben.nacht.bg,
           child: Stack(children: [
             const Positioned(left: -60, right: -60, top: -30, child: _Mosaik()),
-            Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: const [.2, .52, .72], colors: [Farben.nacht.bg.withValues(alpha: 0), Farben.nacht.bg.withValues(alpha: .75), Farben.nacht.bg])))),
+            Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: const [0, .2, .52, .72], colors: [Farben.nacht.bg.withValues(alpha: 0), Farben.nacht.bg.withValues(alpha: 0), Farben.nacht.bg.withValues(alpha: .75), Farben.nacht.bg])))),
             SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),

@@ -179,7 +179,7 @@ class _SucheSeiteState extends State<SucheSeite> {
                     },
                     right: m.inLibrary
                         ? Rund('play', 'Abspielen', size: 40, onTap: () => abspielen(m))
-                        : m.statusLabel != null ? SizedBox.square(dimension: 40, child: Center(child: Ic('clock', size: 18, color: f.warm))) : Rund('plus', 'Anfragen', size: 40, onTap: () => anfrageBlatt(context, m, onDone: () => setState(() {}))),
+                        : m.statusLabel != null ? SizedBox.square(dimension: 40, child: Center(child: Ic(m.seerr == 5 ? 'check' : 'clock', size: 18, color: m.seerr == 5 ? f.okText : f.warm))) : Rund('plus', 'Anfragen', size: 40, onTap: () => anfrageBlatt(context, m, onDone: () => setState(() {}))),
                   )),
                 ),
             ],

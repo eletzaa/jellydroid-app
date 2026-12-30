@@ -610,12 +610,12 @@ class Feld extends StatelessWidget {
     final f = Farben.of(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (label != null) Padding(padding: const EdgeInsets.fromLTRB(20, 0, 0, 8), child: Text(label!, style: txt(14, line: 20, color: f.dim))),
-      SizedBox(
-        height: h,
+      ConstrainedBox(
+        constraints: BoxConstraints(minHeight: h),
         child: CupertinoTextField(
           controller: controller, focusNode: focus, autofocus: auto, obscureText: passwort, onChanged: onChanged, onSubmitted: onDone, placeholder: hint, prefix: lead, suffix: trail,
           autocorrect: false, enableSuggestions: !adresse && !passwort, textCapitalization: TextCapitalization.none, keyboardType: adresse ? TextInputType.url : TextInputType.text, textInputAction: action, autofillHints: fill,
-          padding: EdgeInsets.only(left: lead == null ? 20 : 10, right: trail == null ? 20 : 8), cursorColor: f.ink, keyboardAppearance: f.dark ? Brightness.dark : Brightness.light,
+          padding: EdgeInsets.fromLTRB(lead == null ? 20 : 10, (h - 23) / 2, trail == null ? 20 : 8, (h - 23) / 2), cursorColor: f.ink, keyboardAppearance: f.dark ? Brightness.dark : Brightness.light,
           style: txt(16, line: 21, color: f.ink), placeholderStyle: txt(16, line: 21, color: f.a(.5)),
           decoration: BoxDecoration(color: f.a(.08), borderRadius: BorderRadius.circular(h / 2), border: Border.all(color: f.a(.2))),
         ),
@@ -831,7 +831,7 @@ class _SchieberState extends State<Schieber> {
       }
 
       return Semantics(
-        slider: true, label: widget.label, value: '${(v * 100).round()} %', increasedValue: '', decreasedValue: '', onIncrease: () => step(.04), onDecrease: () => step(-.04),
+        slider: true, label: widget.label, value: '${(v * 100).round()} %', increasedValue: '${((v + .04).clamp(0, 1) * 100).round()} %', decreasedValue: '${((v - .04).clamp(0, 1) * 100).round()} %', onIncrease: () => step(.04), onDecrease: () => step(-.04),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onHorizontalDragStart: (d) => move(d.localPosition.dx),

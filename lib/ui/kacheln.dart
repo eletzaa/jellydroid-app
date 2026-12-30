@@ -32,7 +32,7 @@ class Kachel extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Bildkachel(m.image, ersatz: m.backdrop, children: [
             if (spielt) const Positioned(right: 10, top: 10, child: Glas(r: 18, blur: 10, border: Color(0x00000000), child: SizedBox.square(dimension: 36, child: Center(child: Ic('play', size: 18, color: Farben.weiss))))),
-            if (fehlt && status != null) Positioned(left: 8, top: 8, child: Statusmarke(status)),
+            if (fehlt && status != null) Positioned(left: 8, top: 8, child: Statusmarke(status, da: m.seerr == 5)),
             if (!fehlt && m.played) const Positioned(right: 8, top: 8, child: Gesehen()),
             if (fortschritt && m.progress > 0) Positioned(left: 10, right: 10, bottom: 10, child: Balken(m.progress, color: Farben.weiss, back: Farben.weiss.withValues(alpha: .32))),
           ]),
@@ -52,12 +52,13 @@ class Gesehen extends StatelessWidget {
 }
 
 class Statusmarke extends StatelessWidget {
-  const Statusmarke(this.text, {super.key});
+  const Statusmarke(this.text, {super.key, this.da = false});
+  final bool da;
   final String text;
   @override
   Widget build(BuildContext context) => Container(
         height: 24, padding: const EdgeInsets.fromLTRB(6, 0, 9, 0), decoration: BoxDecoration(color: const Color(0xC7141821), borderRadius: BorderRadius.circular(12)),
-        child: Row(mainAxisSize: MainAxisSize.min, spacing: 4, children: [Ic('clock', size: 12, color: Farben.nacht.warm), Text(text, style: txt(12, w: FontWeight.w500, line: 16, color: Farben.nacht.warm))]),
+        child: Row(mainAxisSize: MainAxisSize.min, spacing: 4, children: [Ic(da ? 'check' : 'clock', size: 12, color: da ? Farben.nacht.okText : Farben.nacht.warm), Text(text, style: txt(12, w: FontWeight.w500, line: 16, color: da ? Farben.nacht.okText : Farben.nacht.warm))]),
       );
 }
 

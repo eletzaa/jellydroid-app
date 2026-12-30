@@ -134,7 +134,7 @@ class _LaeuftSeiteState extends State<LaeuftSeite> {
                   Positioned(
                     left: -60, right: -60, top: -40, height: mq.size.height * .62,
                     child: ShaderMask(
-                      blendMode: BlendMode.dstIn, shaderCallback: (r) => const RadialGradient(radius: .62, colors: [Color(0x80000000), Color(0x00000000)]).createShader(r),
+                      blendMode: BlendMode.dstIn, shaderCallback: (r) => const RadialGradient(radius: .5, colors: [Color(0x80000000), Color(0x00000000)]).createShader(r),
                       child: ImageFiltered(imageFilter: blurry, child: Bild(s.image)),
                     ),
                   ),
