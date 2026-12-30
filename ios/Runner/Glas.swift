@@ -328,7 +328,7 @@ private final class Glastaste: NSObject, FlutterPlatformView {
     knopf.frame = box.bounds.insetBy(dx: l, dy: l)
     if knopf.bounds.width != breite {
       breite = knopf.bounds.width
-      if a["mitte"] as? Bool ?? false { knopf.configuration = aussehen() }
+      if a["mitte"] as? Bool ?? false || a["schriftfarbe"] is NSNumber { knopf.configuration = aussehen() }
     }
   }
 
@@ -351,6 +351,19 @@ private final class Glastaste: NSObject, FlutterPlatformView {
       if um { g.rotate(by: .pi) }
       s.withTintColor(.white, renderingMode: .alwaysOriginal).draw(in: CGRect(x: -s.size.width / 2, y: -s.size.height / 2, width: s.size.width, height: s.size.height))
     }.withRenderingMode(.alwaysTemplate)
+  }
+
+  /// Text und Symbol als ein Bild, zu langer Text endet mit drei Punkten.
+  private func schriftbild(_ t: String, _ s: UIFont, _ f: UIColor, _ sym: UIImage?, _ hinten: Bool, _ abstand: Double, _ platz: Double) -> UIImage {
+    let absatz = NSMutableParagraphStyle()
+    absatz.lineBreakMode = .byTruncatingTail
+    let stil: [NSAttributedString.Key: Any] = [.font: s, .foregroundColor: f, .paragraphStyle: absatz]
+    let g = sym?.size ?? .zero, l = sym == nil ? 0 : abstand
+    let w = max(1, min(ceil((t as NSString).size(withAttributes: [.font: s]).width), platz - g.width - l)), z = ceil(s.lineHeight), h = max(g.height, z)
+    return UIGraphicsImageRenderer(size: CGSize(width: w + l + g.width, height: h)).image { _ in
+      sym?.draw(at: CGPoint(x: hinten ? w + l : 0, y: (h - g.height) / 2))
+      (t as NSString).draw(with: CGRect(x: hinten || sym == nil ? 0 : g.width + l, y: (h - z) / 2, width: w, height: z), options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine], attributes: stil, context: nil)
+    }.withRenderingMode(.alwaysOriginal)
   }
 
   private func aussehen() -> UIButton.Configuration {
@@ -393,6 +406,12 @@ private final class Glastaste: NSObject, FlutterPlatformView {
       if a["mitte"] as? Bool ?? false, sym, breite > 0 {
         let k = zahl("kreis"), w = ceil((t as NSString).size(withAttributes: [.font: s]).width)
         abstand += max(0, (breite - links - k - abstand - rechts - k * 0.7 - w) / 2)
+      }
+      if let fest, !busy {
+        // Auch eine feste Schriftfarbe wird auf getöntem Glas blass, nur ein fertiges Bild bleibt deckend
+        c.image = schriftbild(t, s, fest, c.image, hinten, abstand, breite > 0 ? breite - links - rechts : .infinity)
+        c.attributedTitle = nil
+        abstand = 0
       }
       knopf.contentHorizontalAlignment = sym && (a["mitte"] as? Bool ?? false || a["anfang"] as? Bool ?? false) ? .leading : .center
     } else {
