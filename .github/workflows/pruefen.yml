@@ -50,7 +50,10 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -yq ffmpeg > /dev/null
           tool/testfilme.sh $RUNNER_TEMP/filme
       - name: Bauen
-        run: flutter build apk --debug --target integration_test/player_test.dart
+        # Private Läufe haben nur 7 GB Speicher, der Emulator braucht davon zwei
+        run: |
+          mkdir -p ~/.gradle && printf 'org.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g\nkotlin.compiler.execution.strategy=in-process\n' > ~/.gradle/gradle.properties
+          flutter build apk --debug --target integration_test/player_test.dart
       - name: Emulator starten
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
@@ -60,7 +63,7 @@ jobs:
           S=$ANDROID_HOME/cmdline-tools/latest/bin
           yes | $S/sdkmanager --install "emulator" "platform-tools" "system-images;android-35;google_apis;x86_64" > /dev/null
           echo no | $S/avdmanager create avd -n test -k "system-images;android-35;google_apis;x86_64" -d pixel_6
-          nohup $ANDROID_HOME/emulator/emulator -avd test -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 3072 > $RUNNER_TEMP/emulator.log 2>&1 &
+          nohup $ANDROID_HOME/emulator/emulator -avd test -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 2048 > $RUNNER_TEMP/emulator.log 2>&1 &
           timeout 300 $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { cat $RUNNER_TEMP/emulator.log; exit 1; }
           $ANDROID_HOME/platform-tools/adb reverse tcp:9123 tcp:9123
       - name: Player testen
