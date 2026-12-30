@@ -1,18 +1,18 @@
 # Graph Report - jellydroid-app  (2026-12-30)
 
 ## Corpus Check
-- 68 files · ~51,032 words
+- 68 files · ~51,034 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 41 file(s) not represented in the graph (top: .xml 12, .ttf 6, (none) 5)
 - WARNING: 41 of 131 files seen (31%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 1929 nodes · 2672 edges · 91 communities (59 shown, 32 thin omitted)
+- 1929 nodes · 2671 edges · 91 communities (59 shown, 32 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 6 edges (avg confidence: 0.75)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e2c28994`
+- Built from commit: `a48d102e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -105,8 +105,8 @@
 6. `signieren()` - 11 edges
 7. `Glastabs` - 10 edges
 8. `VideoView` - 9 edges
-9. `VideoHost` - 8 edges
-10. `Glastaste` - 8 edges
+9. `Glastaste` - 8 edges
+10. `VideoHost` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `MainActivity` --references--> `PlayerBridge`  [EXTRACTED]
@@ -354,7 +354,7 @@ Cohesion: 0.20
 Nodes (3): VideoView, .layerClass, .playerLayer
 
 ## Knowledge Gaps
-- **1046 isolated node(s):** `AVFoundation`, `AVKit`, `MediaPlayer`, `.layerClass`, `.playerLayer` (+1041 more)
+- **1046 isolated node(s):** `glas`, `glastaste`, `glastabs`, `.da`, `Meldung` (+1041 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1373 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **32 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -362,13 +362,13 @@ Nodes (3): VideoView, .layerClass, .playerLayer
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `PlayerBridge` connect `PlayerBridge` to `AppDelegate`, `GlasFactory`, `VideoView`, `.handle`, `.pictureInPictureController`, `VideoView`, `Any`?**
-  _High betweenness centrality (0.061) - this node is a cross-community bridge._
-- **What connects `AVFoundation`, `AVKit`, `MediaPlayer` to the rest of the system?**
+  _High betweenness centrality (0.045) - this node is a cross-community bridge._
+- **What connects `glas`, `glastaste`, `glastabs` to the rest of the system?**
   _1046 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `bausteine.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.015267175572519083 - nodes in this community are weakly interconnected._
 - **Why does `PlayerBridge` connect `PlayerBridge` to `PlayerBridge.kt`, `.build`, `MainActivity`, `.params`, `.onEvents`?**
-  _High betweenness centrality (0.027) - this node is a cross-community bridge._
+  _High betweenness centrality (0.038) - this node is a cross-community bridge._
 - **Should `tv.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.02702702702702703 - nodes in this community are weakly interconnected._
 - **Should `play.dart` be split into smaller, more focused modules?**

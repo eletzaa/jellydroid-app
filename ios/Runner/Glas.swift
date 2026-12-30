@@ -96,7 +96,8 @@ private final class Glastaste: NSObject, FlutterPlatformView {
     var c = knopf.configuration ?? .glass()
     c.cornerStyle = .capsule
     c.contentInsets = .zero
-    c.baseForegroundColor = farbe(a)
+    // Glas wird über dunklem Inhalt dunkel, die Farbe muss mitgehen
+    c.baseForegroundColor = .label
     c.image = symbol(a["bild"], a)
     let neu = a["name"] as? String, wechsel = name != nil && name != neu
     name = neu

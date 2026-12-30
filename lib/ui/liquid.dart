@@ -88,11 +88,10 @@ abstract class _NativState<T extends StatefulWidget> extends State<T> {
 
 /// Runder Glasknopf. Beim Drücken wächst er über seinen Rand, dafür ist die Ansicht etwas größer.
 class GlasTaste extends StatefulWidget {
-  const GlasTaste(this.icon, this.label, {super.key, required this.size, required this.ic, required this.dunkel, required this.farbe, this.onTap});
+  const GlasTaste(this.icon, this.label, {super.key, required this.size, required this.ic, required this.dunkel, this.onTap});
   final String icon, label;
   final double size, ic;
   final bool dunkel;
-  final Color farbe;
   final VoidCallback? onTap;
 
   static const luft = 10.0;
@@ -108,7 +107,7 @@ class _GlasTasteState extends _NativState<GlasTaste> {
   List<(String, double)> get symbole => [(widget.icon, widget.ic)];
   @override
   Map<String, Object?> zustand(Map<String, Uint8List> b) =>
-      {'bild': b[widget.icon], 'name': widget.icon, 'label': widget.label, 'dunkel': widget.dunkel, 'farbe': widget.farbe.toARGB32(), 'an': widget.onTap != null, 'luft': GlasTaste.luft};
+      {'bild': b[widget.icon], 'name': widget.icon, 'label': widget.label, 'dunkel': widget.dunkel, 'an': widget.onTap != null, 'luft': GlasTaste.luft};
   @override
   void getippt(int n) {
     HapticFeedback.selectionClick();

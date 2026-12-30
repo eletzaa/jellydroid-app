@@ -154,7 +154,7 @@ class Rund extends StatelessWidget {
   Widget build(BuildContext context) {
     final f = Farben.of(context), fg = on || hell ? Farben.okInk : glas ? Farben.weiss : f.ink, g = ic ?? (size <= 40 ? 18 : size >= 70 ? 34 : size >= 50 ? 24 : 21);
     if (Native.glas && !on && !hell && !leer && onLong == null && size >= Mass.tipp && (glas || Glaskopf.da(context))) {
-      return GlasTaste(icon, label, size: size, ic: g, dunkel: glas || f.dark, farbe: fg, onTap: onTap);
+      return GlasTaste(icon, label, size: size, ic: g, dunkel: glas || f.dark, onTap: onTap);
     }
     final kind = SizedBox.square(
       dimension: size,
