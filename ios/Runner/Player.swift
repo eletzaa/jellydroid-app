@@ -130,7 +130,10 @@ final class PlayerBridge: NSObject, FlutterStreamHandler, AVPictureInPictureCont
       return result(true)
     case "endPip": pip?.stopPictureInPicture()
     case "airplay": showRoutes()
-    case "hierbleiben": nah = true
+    case "hierbleiben":
+      // Sonst schickt iOS den Film zusätzlich selbst an den Fernseher
+      nah = true
+      player?.allowsExternalPlayback = false
     case "close": close()
     case "delay": break
     case "space":
@@ -176,7 +179,7 @@ final class PlayerBridge: NSObject, FlutterStreamHandler, AVPictureInPictureCont
 
   private func make() -> AVPlayer {
     let p = AVPlayer()
-    p.allowsExternalPlayback = true
+    p.allowsExternalPlayback = !nah
     p.usesExternalPlaybackWhileExternalScreenIsActive = true
     if #available(iOS 16.0, *) { p.defaultRate = rate }
     video.playerLayer.player = p
@@ -376,6 +379,7 @@ final class PlayerBridge: NSObject, FlutterStreamHandler, AVPictureInPictureCont
 
   private func showRoutes() {
     nah = false
+    player?.allowsExternalPlayback = true
     kategorie()
     if route.superview == nil { window?.addSubview(route) }
     route.subviews.compactMap { $0 as? UIButton }.first?.sendActions(for: .touchUpInside)

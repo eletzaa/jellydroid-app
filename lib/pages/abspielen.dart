@@ -98,22 +98,25 @@ bool gleicherFernseher(String a, String b) {
 bool _uebergabe = false;
 
 /// In der AirPlay-Auswahl von iOS steht auch der Jellydroid-Fernseher. Er nimmt darüber nur
-/// die Bildschirmspiegelung an, deshalb spielt er den Titel selbst ab.
+/// je nach Version nur die Bildschirmspiegelung an, deshalb spielt er den Titel selbst ab.
 Future<void> airplayGewaehlt(String name) async {
-  if (_uebergabe || play.airplay || play.chromecast != null) return;
+  if (_uebergabe || play.chromecast != null) return;
   _uebergabe = true;
   try {
     if (!tv.paired) {
       await tv.finder.start();
       await Future<void>.delayed(const Duration(seconds: 2));
-      if (!tv.paired && tv.finder.found.any((f) => gleicherFernseher(f.name, name))) Meldung.zeige('$name zuerst unter „Fernseher“ verbinden');
+      if (!tv.paired && !play.airplay && tv.finder.found.any((f) => gleicherFernseher(f.name, name))) Meldung.zeige('$name zuerst unter „Fernseher“ verbinden');
       return;
     }
     if (!gleicherFernseher(tv.name, name)) return;
     for (var i = 0; i < 20 && tv.link == TvLink.searching; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 250));
     }
-    if (!tv.connected) return Meldung.zeige('${tv.name} ist gerade nicht erreichbar');
+    if (!tv.connected) {
+      if (!play.airplay) Meldung.zeige('${tv.name} ist gerade nicht erreichbar');
+      return;
+    }
     await Native.hierbleiben();
     await wechsle('tv');
   } finally {
