@@ -106,10 +106,20 @@ def melde(art, d, builds):
     print(f'Issue {i["number"]}: {art} {kennung}')
 
 
+def stand(app):
+    """Schreibt den Stand der letzten Builds bei Apple ins Log."""
+    d = apple(f'builds?filter[app]={app}&sort=-uploadedDate&limit=3&include=buildBetaDetail&fields[builds]=version,processingState,uploadedDate,buildBetaDetail')
+    beta = {x['id']: x['attributes']['internalBuildState'] for x in d.get('included', [])}
+    for b in d['data']:
+        a, r = b['attributes'], (b['relationships'].get('buildBetaDetail') or {}).get('data')
+        print(f"STAND Build {a['version']}: {a['processingState']}, intern {beta.get(r['id']) if r else '-'}, {a['uploadedDate']}")
+
+
 def main():
     global MARKE
     MARKE = marke()
     app = [x for x in apple(f'apps?filter[bundleId]={APP}')['data'] if x['attributes']['bundleId'] == APP][0]['id']
+    stand(app)
     da = bekannte()
     for art in ('Crash', 'Screenshot'):
         r = apple(f'apps/{app}/betaFeedback{art}Submissions?include=build&sort=-createdDate&limit=50')
