@@ -23,13 +23,12 @@ Future<void> main() async {
           child: Randblur(
             key: ValueKey(n ~/ 2),
             child: ListView(controller: ScrollController(initialScrollOffset: 60), padding: const EdgeInsets.only(top: 8), children: [
+              // Ab dem dritten Bild mit Glas am Rand
+              if (n > 1) for (var i = 0; i < 3; i++) Center(child: Knopf('Laden', icon: 'install', onTap: () {})),
               GridView.count(
                 crossAxisCount: 4, shrinkWrap: true, padding: const EdgeInsets.symmetric(horizontal: 16), crossAxisSpacing: 10, mainAxisSpacing: 10, physics: const NeverScrollableScrollPhysics(),
                 children: [for (var i = 0; i < 32; i++) Container(alignment: Alignment.center, decoration: BoxDecoration(color: Farben.avatare[i % 8], borderRadius: BorderRadius.circular(16)), child: Text('${i % 8}', style: disp(34, color: Farben.weiss)))],
               ),
-              Text('Rand ${MediaQuery.viewPaddingOf(c).top}'),
-              // Ab dem dritten Bild mit Glas auf der Seite
-              if (n > 1) Center(child: Knopf('Laden', icon: 'install', onTap: () {})),
               const SizedBox(height: 900),
             ]),
           ),

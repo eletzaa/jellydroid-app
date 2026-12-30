@@ -155,6 +155,29 @@ class _GlasWahlState extends _NativState<GlasWahl> {
   Widget build(BuildContext context) => nativ();
 }
 
+/// Weicher Rand oben. BackdropFilter wirkt nicht über Ansichten von iOS, deshalb zeichnet ihn iOS selbst.
+class Glasrand extends StatefulWidget {
+  const Glasrand(this.t, {super.key, required this.farbe, required this.orte, required this.deckung});
+  final double t;
+  final Color farbe;
+  final List<double> orte, deckung;
+
+  @override
+  State<Glasrand> createState() => _GlasrandState();
+}
+
+class _GlasrandState extends _NativState<Glasrand> {
+  @override
+  String get art => 'glasrand';
+  @override
+  bool get tippbar => false;
+  @override
+  Map<String, Object?> zustand(Map<String, Uint8List> b) => {'t': widget.t, 'farbe': widget.farbe.toARGB32(), 'orte': widget.orte, 'deckung': widget.deckung};
+
+  @override
+  Widget build(BuildContext context) => nativ();
+}
+
 /// Runder Glasknopf. Beim Drücken wächst er über seinen Rand, dafür ist die Ansicht etwas größer.
 class GlasTaste extends StatefulWidget {
   const GlasTaste(this.icon, this.label, {super.key, required this.size, required this.ic, required this.dunkel, this.onTap});

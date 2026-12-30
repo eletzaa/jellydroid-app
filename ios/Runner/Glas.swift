@@ -3,7 +3,7 @@ import UIKit
 
 /// Liquid Glass von iOS 26: Flächen, runde Knöpfe, Schalter, Umschalter und die Tableiste.
 final class GlasFactory: NSObject, FlutterPlatformViewFactory {
-  enum Art: String, CaseIterable { case glas, glastaste, glastabs, glasschalter, glaswahl }
+  enum Art: String, CaseIterable { case glas, glastaste, glastabs, glasschalter, glaswahl, glasrand }
 
   static var da: Bool {
     if #available(iOS 26.0, *) { return true }
@@ -34,6 +34,7 @@ final class GlasFactory: NSObject, FlutterPlatformViewFactory {
       case .glastabs: return Glastabs(a, kanal)
       case .glasschalter: return Glasschalter(a, kanal)
       case .glaswahl: return Glaswahl(a, kanal)
+      case .glasrand: return Glasrand(a, kanal)
       }
     }
     return Leer()
@@ -136,6 +137,92 @@ private final class Glaswahl: NSObject, FlutterPlatformView {
   }
 
   func view() -> UIView { wahl }
+}
+
+/// Rand oben: zwei Weichzeichner, der stärkere nur ganz oben, darüber der Verlauf in der Farbe der Seite.
+@available(iOS 26.0, *)
+private final class Glasrand: NSObject, FlutterPlatformView {
+  private final class Verlauf: UIView {
+    override class var layerClass: AnyClass { CAGradientLayer.self }
+    func setze(_ orte: [Double], _ farben: [UIColor]) {
+      let g = layer as! CAGradientLayer
+      g.locations = orte.map { NSNumber(value: $0) }
+      g.colors = farben.map(\.cgColor)
+    }
+  }
+
+  private final class Box: UIView {
+    var angeordnet: (() -> Void)?
+    override func layoutSubviews() {
+      super.layoutSubviews()
+      angeordnet?()
+    }
+  }
+
+  private let box = Box()
+  private let tonung = Verlauf()
+  private var stufen: [(sicht: UIVisualEffectView, maske: Verlauf, staerke: Double, lauf: UIViewPropertyAnimator?)] = []
+  private var t = 0.0
+
+  init(_ a: [String: Any], _ kanal: FlutterMethodChannel) {
+    super.init()
+    box.isUserInteractionEnabled = false
+    for (staerke, ende) in [(0.10, 1.0), (0.16, 0.55)] {
+      let m = Verlauf()
+      m.setze([0, ende * 0.5, ende], [.black, UIColor(white: 0, alpha: 0.7), .clear])
+      let v = UIVisualEffectView()
+      v.mask = m
+      box.addSubview(v)
+      stufen.append((v, m, staerke, nil))
+    }
+    box.addSubview(tonung)
+    box.angeordnet = { [weak self] in
+      guard let self else { return }
+      for s in self.stufen { s.sicht.frame = self.box.bounds; s.maske.frame = self.box.bounds }
+      self.tonung.frame = self.box.bounds
+    }
+    neu()
+    setze(a)
+    // Im Hintergrund beendet iOS angehaltene Animationen, die Unschärfe stünde danach auf voll
+    NotificationCenter.default.addObserver(self, selector: #selector(neu), name: UIApplication.didBecomeActiveNotification, object: nil)
+    kanal.setMethodCallHandler { [weak self] c, result in
+      self?.setze(c.arguments as? [String: Any] ?? [:])
+      result(nil)
+    }
+  }
+
+  deinit { stufen.forEach { $0.lauf?.stopAnimation(true) } }
+
+  @objc private func neu() {
+    for i in stufen.indices {
+      stufen[i].lauf?.stopAnimation(true)
+      let v = stufen[i].sicht
+      v.effect = nil
+      let l = UIViewPropertyAnimator(duration: 1, curve: .linear) { v.effect = UIBlurEffect(style: .regular) }
+      l.pausesOnCompletion = true
+      stufen[i].lauf = l
+    }
+    zeige()
+  }
+
+  /// Die Unschärfe ist eine angehaltene Animation: Anteil mal voller Weichzeichner.
+  private func zeige() {
+    box.isHidden = t == 0
+    tonung.alpha = t
+    for s in stufen { s.lauf?.fractionComplete = s.staerke * t }
+  }
+
+  private func setze(_ a: [String: Any]) {
+    let orte = a["orte"] as? [Double] ?? [], deckung = a["deckung"] as? [Double] ?? [], f = farbe(a)
+    CATransaction.begin()
+    CATransaction.setDisableActions(true)
+    tonung.setze(orte, deckung.map { f.withAlphaComponent($0) })
+    CATransaction.commit()
+    t = (a["t"] as? NSNumber)?.doubleValue ?? 0
+    zeige()
+  }
+
+  func view() -> UIView { box }
 }
 
 @available(iOS 26.0, *)

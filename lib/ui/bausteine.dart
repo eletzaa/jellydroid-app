@@ -157,7 +157,9 @@ class _RandblurState extends State<Randblur> {
           child: IgnorePointer(
             child: ValueListenableBuilder(
               valueListenable: _t,
-              builder: (_, t, _) => t == 0
+              builder: (_, t, _) => Native.glas
+                  ? Glasrand(t, farbe: bg, orte: _orte, deckung: _deckung)
+                  : t == 0
                   ? const SizedBox()
                   : BackdropGroup(
                       child: Stack(children: [
