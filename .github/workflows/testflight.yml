@@ -50,7 +50,7 @@ jobs:
           <?xml version="1.0" encoding="UTF-8"?>
           <plist version="1.0"><dict>
             <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
+            <key>destination</key><string>export</string>
             <key>signingStyle</key><string>automatic</string>
             <key>teamID</key><string>$APPLE_TEAM_ID</string>
             <key>manageAppVersionAndBuildNumber</key><false/>
@@ -58,6 +58,19 @@ jobs:
           PLIST
           xcodebuild -exportArchive -archivePath $RUNNER_TEMP/Jellydroid.xcarchive -exportOptionsPlist $RUNNER_TEMP/export.plist -exportPath $RUNNER_TEMP/export \
             -allowProvisioningUpdates -authenticationKeyPath $RUNNER_TEMP/key.p8 -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | tee $RUNNER_TEMP/export.log
+      - name: Signatur ansehen
+        run: |
+          cd $RUNNER_TEMP/export && ls && unzip -q *.ipa && cd Payload
+          security find-identity -v -p codesigning || true
+          for f in Runner.app Runner.app/Frameworks/App.framework; do
+            echo "== $f"
+            codesign -dvv $f 2>&1 || true
+            codesign --verify --strict --verbose=4 $f 2>&1 || true
+            codesign -d -r- $f 2>/dev/null | tee req.txt || true
+            echo "Requirement:"; grep -o 'subject.CN.*' req.txt | head -c 200 | xxd || true
+          done
+          codesign -d --extract-certificates=cert Runner.app 2>/dev/null; openssl x509 -inform DER -in cert0 -noout -subject -nameopt utf8,sep_comma_plus | xxd
+          openssl x509 -inform DER -in cert0 -noout -dates
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
