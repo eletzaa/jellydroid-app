@@ -58,6 +58,8 @@ void main() {
         await warte(() => arten.contains('size'), 'Bildformat');
         await Native.pause();
         await warte(() => stand['playing'] == false, 'Pause');
+        // Auf langsamen Emulatoren meldet der Player die genaue Stelle erst kurz nach der Pause
+        await Future<void>.delayed(const Duration(seconds: 2));
         final p = pos;
         await Future<void>.delayed(const Duration(milliseconds: 900));
         expect(pos, closeTo(p, 250));
