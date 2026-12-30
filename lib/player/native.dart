@@ -45,6 +45,9 @@ class Native {
   /// Öffnet die AirPlay-Auswahl von iOS.
   static Future<void> airplay() async => Platform.isIOS ? _call('airplay') : null;
 
+  /// Hier weiterspielen, auch wenn iOS sich noch ein AirPlay-Gerät gemerkt hat. Gilt bis zur nächsten Auswahl.
+  static Future<void> hierbleiben() async => Platform.isIOS ? _call('hierbleiben') : null;
+
   /// Speicher des Geräts: gesamt und frei in Byte.
   static Future<(int, int)> space() async {
     final m = await _call<Map>('space');
@@ -72,17 +75,4 @@ class Videobild extends StatelessWidget {
         ..create(),
     );
   }
-}
-
-/// Liquid Glass als Fläche. Berührungen gehen an Flutter.
-class Glasbild extends StatelessWidget {
-  const Glasbild({super.key, required this.r, required this.dunkel});
-  final double r;
-  final bool dunkel;
-
-  @override
-  Widget build(BuildContext context) => UiKitView(
-        key: ValueKey(dunkel), viewType: 'jellydroid/glas', hitTestBehavior: PlatformViewHitTestBehavior.transparent,
-        creationParams: {'r': r, 'dunkel': dunkel}, creationParamsCodec: const StandardMessageCodec(),
-      );
 }

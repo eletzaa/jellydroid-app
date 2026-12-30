@@ -48,6 +48,9 @@ class _JellydroidState extends State<Jellydroid> with WidgetsBindingObserver {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     ausrichten();
     play.onRestore = oeffnePlayer;
+    Native.events.listen((e) {
+      if (e['ev'] == 'route') airplayGewaehlt('${e['name']}');
+    });
     // iPhone: Bild in Bild geschlossen, ohne zur App zurückzukehren
     play.addListener(() {
       if (_pip && !play.pip && istIos && play.active && !play.far) {

@@ -89,6 +89,38 @@ Future<void> wechsle(String z) async {
   }
 }
 
+/// AirPlay hängt an gleiche Namen im Netz eine Zahl an: "Wohnzimmer (2)".
+bool gleicherFernseher(String a, String b) {
+  String n(String s) => s.replaceFirst(RegExp(r'\s*\(\d+\)\s*$'), '').trim().toLowerCase();
+  return n(a).isNotEmpty && n(a) == n(b);
+}
+
+bool _uebergabe = false;
+
+/// In der AirPlay-Auswahl von iOS steht auch der Jellydroid-Fernseher. Er nimmt darüber nur
+/// die Bildschirmspiegelung an, deshalb spielt er den Titel selbst ab.
+Future<void> airplayGewaehlt(String name) async {
+  if (_uebergabe || play.airplay || play.chromecast != null) return;
+  _uebergabe = true;
+  try {
+    if (!tv.paired) {
+      await tv.finder.start();
+      await Future<void>.delayed(const Duration(seconds: 2));
+      if (!tv.paired && tv.finder.found.any((f) => gleicherFernseher(f.name, name))) Meldung.zeige('$name zuerst unter „Fernseher“ verbinden');
+      return;
+    }
+    if (!gleicherFernseher(tv.name, name)) return;
+    for (var i = 0; i < 20 && tv.link == TvLink.searching; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
+    if (!tv.connected) return Meldung.zeige('${tv.name} ist gerade nicht erreichbar');
+    await Native.hierbleiben();
+    await wechsle('tv');
+  } finally {
+    _uebergabe = false;
+  }
+}
+
 void _ersetze(Vollbild r) {
   if (vollbild == r.name) return;
   vollbild == null ? aussen.currentState!.push(r) : aussen.currentState!.pushReplacement(r);

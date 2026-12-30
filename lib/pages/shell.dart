@@ -10,6 +10,7 @@ import '../core/tv.dart';
 import '../player/native.dart';
 import '../player/play.dart';
 import '../ui/bausteine.dart';
+import '../ui/liquid.dart';
 import 'abspielen.dart';
 import 'entdecken.dart';
 import 'fernseher.dart';
@@ -122,11 +123,17 @@ class Leiste extends StatelessWidget {
   static VoidCallback? nachOben;
   static const _t = [('Start', 'house'), ('Entdecken', 'compass'), ('Mediathek', 'lib'), ('Fernseher', 'remote')];
 
-  /// Auf Liquid Glass scheint der Inhalt durch, dort braucht die Schrift mehr Deckung.
-  static double get _blass => Native.glas ? .88 : .66;
-
   static double _rand(BuildContext c) => istIos ? (MediaQuery.viewPaddingOf(c).bottom - 8).clamp(12, 26).toDouble() : MediaQuery.viewPaddingOf(c).bottom;
-  static double hoehe(BuildContext c) => istIos ? 66 + _rand(c) + 12 : 76 + _rand(c) + 12;
+
+  /// Die Tableiste von iOS 26 reicht bis zum unteren Bildschirmrand.
+  static double _tabs(BuildContext c) => 49 + MediaQuery.viewPaddingOf(c).bottom.clamp(21, 60);
+  static double hoehe(BuildContext c) => Native.glas ? _tabs(c) + 12 : istIos ? 66 + _rand(c) + 12 : 76 + _rand(c) + 12;
+
+  static void _tipp(int i) {
+    HapticFeedback.selectionClick();
+    if (reiter.value == i && !innen.currentState!.canPop()) return nachOben?.call();
+    zuReiter(i);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -139,18 +146,14 @@ class Leiste extends StatelessWidget {
           Expanded(
             child: Druck(
               label: l, selected: i == cur,
-              onTap: () {
-                HapticFeedback.selectionClick();
-                if (cur == i && !innen.currentState!.canPop()) return nachOben?.call();
-                zuReiter(i);
-              },
+              onTap: () => _tipp(i),
               child: istIos
                   ? AnimatedContainer(
                       duration: Zeit.von(context, Zeit.kurz), decoration: BoxDecoration(color: f.a(i == cur ? .14 : 0), borderRadius: BorderRadius.circular(28)),
-                      child: Column(mainAxisAlignment: MainAxisAlignment.center, spacing: 2, children: [Ic(ic, size: 23, color: f.a(i == cur ? 1 : _blass)), _name(f, l, i == cur, 11, 13)]),
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, spacing: 2, children: [Ic(ic, size: 23, color: f.a(i == cur ? 1 : .66)), _name(f, l, i == cur, 11, 13)]),
                     )
                   : Column(spacing: 2, children: [
-                      AnimatedContainer(duration: Zeit.von(context, Zeit.kurz), width: 60, height: 32, alignment: Alignment.center, decoration: BoxDecoration(color: f.a(i == cur ? .16 : 0), borderRadius: BorderRadius.circular(16)), child: Ic(ic, size: 23, color: f.a(i == cur ? 1 : _blass))),
+                      AnimatedContainer(duration: Zeit.von(context, Zeit.kurz), width: 60, height: 32, alignment: Alignment.center, decoration: BoxDecoration(color: f.a(i == cur ? .16 : 0), borderRadius: BorderRadius.circular(16)), child: Ic(ic, size: 23, color: f.a(i == cur ? 1 : .66))),
                       _name(f, l, i == cur, 12, 16),
                     ]),
             ),
@@ -158,16 +161,18 @@ class Leiste extends StatelessWidget {
       ]),
     );
     return Stack(children: [
-      Positioned.fill(child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [f.bg.withValues(alpha: 0), f.bg.withValues(alpha: Native.glas ? .45 : 1)], stops: const [0, .82]))))),
+      Positioned.fill(child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [f.bg.withValues(alpha: 0), f.bg.withValues(alpha: Native.glas ? .3 : 1)], stops: const [0, .82]))))),
       Padding(
         padding: const EdgeInsets.only(top: 40),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const Mini(),
           const SizedBox(height: 8),
-          if (istIos)
+          if (Native.glas)
+            SizedBox(height: _tabs(context), child: ValueListenableBuilder(valueListenable: reiter, builder: (_, cur, _) => GlasTabs(_t, cur: cur, onTap: _tipp, dunkel: f.dark, farbe: f.ink)))
+          else if (istIos)
             Container(
               margin: EdgeInsets.fromLTRB(16, 0, 16, rand), height: 66, constraints: const BoxConstraints(maxWidth: 480),
-              decoration: Native.glas ? null : BoxDecoration(borderRadius: BorderRadius.circular(33), boxShadow: [BoxShadow(color: f.schatten.withValues(alpha: .35), blurRadius: 30, spreadRadius: -14, offset: const Offset(0, 14))]),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(33), boxShadow: [BoxShadow(color: f.schatten.withValues(alpha: .35), blurRadius: 30, spreadRadius: -14, offset: const Offset(0, 14))]),
               child: Leistenglas(r: 33, child: Padding(padding: const EdgeInsets.all(5), child: tabs)),
             )
           else
@@ -185,7 +190,7 @@ class Leiste extends StatelessWidget {
     ]);
   }
 
-  Widget _name(Farben f, String l, bool on, double s, double h) => Text(l, maxLines: 1, textScaler: TextScaler.noScaling, style: disp(s, w: on ? FontWeight.w600 : FontWeight.w500, line: h, color: f.a(on ? 1 : _blass)));
+  Widget _name(Farben f, String l, bool on, double s, double h) => Text(l, maxLines: 1, textScaler: TextScaler.noScaling, style: disp(s, w: on ? FontWeight.w600 : FontWeight.w500, line: h, color: f.a(on ? 1 : .66)));
 }
 
 /// Zeigt, was am Fernseher, über AirPlay oder auf einem Chromecast läuft.

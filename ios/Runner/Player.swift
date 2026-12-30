@@ -33,7 +33,7 @@ private final class VideoFactory: NSObject, FlutterPlatformViewFactory {
 
 /// Player am iPhone: AVPlayer hinter einem Methodenkanal. Damit gibt es AirPlay und Bild in Bild vom System.
 /// Oberfläche und Jellyfin-Sitzung liegen in Dart.
-final class PlayerBridge: NSObject, FlutterStreamHandler, AVPictureInPictureControllerDelegate {
+final class PlayerBridge: NSObject, FlutterStreamHandler, AVPictureInPictureControllerDelegate, AVRoutePickerViewDelegate {
   private let video = VideoView()
   private let route = AVRoutePickerView(frame: CGRect(x: -100, y: -100, width: 40, height: 40))
   private let volumeView = MPVolumeView(frame: CGRect(x: -2000, y: -2000, width: 1, height: 1))
@@ -52,6 +52,8 @@ final class PlayerBridge: NSObject, FlutterStreamHandler, AVPictureInPictureCont
   private var before: CGFloat?
   private var info: [String: Any] = [:]
   private var cover: String?
+  private var nah = false
+  private var aus: DispatchWorkItem?
 
   init(_ registrar: FlutterPluginRegistrar) {
     super.init()
@@ -65,6 +67,7 @@ final class PlayerBridge: NSObject, FlutterStreamHandler, AVPictureInPictureCont
       self?.handle(call, result) ?? result(nil)
     }
     route.prioritizesVideoDevices = true
+    route.delegate = self
   }
 
   func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? { sink = events; return nil }
@@ -127,6 +130,7 @@ final class PlayerBridge: NSObject, FlutterStreamHandler, AVPictureInPictureCont
       return result(true)
     case "endPip": pip?.stopPictureInPicture()
     case "airplay": showRoutes()
+    case "hierbleiben": nah = true
     case "close": close()
     case "delay": break
     case "space":
@@ -146,9 +150,8 @@ final class PlayerBridge: NSObject, FlutterStreamHandler, AVPictureInPictureCont
 
   private func open(_ a: [String: Any]) {
     guard let s = a["url"] as? String, let url = s.hasPrefix("/") ? URL(fileURLWithPath: s) : URL(string: s) else { return }
-    let session = AVAudioSession.sharedInstance()
-    try? session.setCategory(.playback, mode: .moviePlayback, policy: .longFormVideo)
-    try? session.setActive(true)
+    kategorie()
+    try? AVAudioSession.sharedInstance().setActive(true)
     audioIndex = a["audio"] as? Int ?? -1
     nativeSubs = a["subs"] as? Bool ?? false
     wants = a["playing"] as? Bool ?? true
@@ -163,6 +166,12 @@ final class PlayerBridge: NSObject, FlutterStreamHandler, AVPictureInPictureCont
     UIApplication.shared.isIdleTimerDisabled = true
     info = [MPMediaItemPropertyTitle: a["title"] as? String ?? "", MPMediaItemPropertyArtist: a["line"] as? String ?? ""]
     artwork(a["image"] as? String)
+    external()
+  }
+
+  /// Mit longFormVideo merkt sich iOS das AirPlay-Gerät, sonst gilt der normale Ausgang des iPhones.
+  private func kategorie() {
+    try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback, policy: nah ? .default : .longFormVideo)
   }
 
   private func make() -> AVPlayer {
@@ -306,8 +315,17 @@ final class PlayerBridge: NSObject, FlutterStreamHandler, AVPictureInPictureCont
 
   private func external() {
     let air = AVAudioSession.sharedInstance().currentRoute.outputs.first { $0.portType == .airPlay }
-    let on = player?.isExternalPlaybackActive == true
-    sink?(["ev": "airplay", "on": on, "name": air?.portName ?? "AirPlay"])
+    if let air, !nah { sink?(["ev": "route", "name": air.portName]) }
+    aus?.cancel()
+    let melde = { [weak self] in
+      guard let self else { return }
+      self.sink?(["ev": "airplay", "on": self.player?.isExternalPlaybackActive == true, "name": air?.portName ?? "AirPlay"])
+    }
+    if player?.isExternalPlaybackActive == true || air == nil { return melde() }
+    // Beim Wechsel des Streams ist das Bild kurz weg, obwohl das Gerät verbunden bleibt
+    let w = DispatchWorkItem(block: melde)
+    aus = w
+    DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: w)
   }
 
   private func artwork(_ s: String?) {
@@ -353,7 +371,12 @@ final class PlayerBridge: NSObject, FlutterStreamHandler, AVPictureInPictureCont
 
   // MARK: AirPlay, Lautstärke
 
+  /// Auch wenn das Gerät schon vorher gewählt war und sich der Ausgang nicht ändert.
+  func routePickerViewDidEndPresentingRoutes(_ v: AVRoutePickerView) { external() }
+
   private func showRoutes() {
+    nah = false
+    kategorie()
     if route.superview == nil { window?.addSubview(route) }
     route.subviews.compactMap { $0 as? UIButton }.first?.sendActions(for: .touchUpInside)
   }

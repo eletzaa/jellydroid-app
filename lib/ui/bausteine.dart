@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 
 import '../player/native.dart';
 import 'icons.dart';
+import 'liquid.dart';
 import 'plattform.dart';
 import 'theme.dart';
 
@@ -60,13 +61,16 @@ BoxDecoration _flaeche(Farben f, {double r = 24, double a = .10, double b = .16}
 
 /// Weichzeichner für schwebende Flächen.
 class Glas extends StatelessWidget {
-  const Glas({super.key, required this.child, this.r = 24, this.blur = 14, this.color, this.border});
+  const Glas({super.key, required this.child, this.r = 24, this.blur = 14, this.color, this.border, this.echt = false});
   final Widget child;
+
+  /// Bedienelement: ab iOS 26 aus Liquid Glass. Nicht für Flächen im Inhalt.
+  final bool echt;
   final double r, blur;
   final Color? color, border;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
+  Widget build(BuildContext context) => echt && Native.glas ? Stack(fit: StackFit.passthrough, children: [Positioned.fill(child: Glasbild(r: r, dunkel: true)), child]) : ClipRRect(
         borderRadius: BorderRadius.circular(r),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
@@ -123,7 +127,7 @@ class Knopf extends StatelessWidget {
     ]);
     final pad = EdgeInsets.only(left: kreis == null ? (small ? 16 : 22) : 4, right: small ? 16 : 22);
     Widget w = glas && !primary
-        ? Glas(r: h / 2, child: Container(constraints: BoxConstraints(minHeight: h), padding: pad, child: inhalt))
+        ? Glas(r: h / 2, echt: true, child: Container(constraints: BoxConstraints(minHeight: h), padding: pad, child: inhalt))
         : Container(
             constraints: BoxConstraints(minHeight: h), padding: pad,
             decoration: primary ? BoxDecoration(color: f.ink, borderRadius: BorderRadius.circular(h / 2)) : _flaeche(f, r: h / 2),
@@ -148,14 +152,17 @@ class Rund extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final f = Farben.of(context), fg = on || hell ? Farben.okInk : glas ? Farben.weiss : f.ink;
+    final f = Farben.of(context), fg = on || hell ? Farben.okInk : glas ? Farben.weiss : f.ink, g = ic ?? (size <= 40 ? 18 : size >= 70 ? 34 : size >= 50 ? 24 : 21);
+    if (Native.glas && !on && !hell && !leer && onLong == null && size >= Mass.tipp && (glas || Glaskopf.da(context))) {
+      return GlasTaste(icon, label, size: size, ic: g, dunkel: glas || f.dark, farbe: fg, onTap: onTap);
+    }
     final kind = SizedBox.square(
       dimension: size,
       child: Center(
         child: AnimatedSwitcher(
           duration: Zeit.von(context, Zeit.kurz),
           transitionBuilder: (c, a) => FadeTransition(opacity: a, child: ScaleTransition(scale: Tween(begin: .8, end: 1.0).animate(a), child: c)),
-          child: Ic(icon, key: ValueKey('$icon$on'), size: ic ?? (size <= 40 ? 18 : size >= 70 ? 34 : size >= 50 ? 24 : 21), color: fg),
+          child: Ic(icon, key: ValueKey('$icon$on'), size: g, color: fg),
         ),
       ),
     );
@@ -1007,9 +1014,9 @@ class Kopf extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 8, 14, 12),
-        child: SizedBox(height: 48, child: Row(spacing: 4, children: [
+        child: SizedBox(height: 48, child: Row(spacing: Native.glas ? 8 : 4, children: [
           Expanded(child: Semantics(header: true, child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(32, w: FontWeight.w700, line: 38, spacing: -.028, color: Farben.of(context).ink)))),
-          ...actions,
+          for (final a in actions) Glaskopf(child: a),
         ])),
       );
 }
@@ -1024,9 +1031,9 @@ class Unterkopf extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(14, 6, 14, 18),
         child: Row(spacing: 10, children: [
-          Rund('back', 'Zurück', ic: 20, onTap: onBack ?? () => Navigator.of(context).maybePop()),
+          Glaskopf(child: Rund('back', 'Zurück', ic: 20, onTap: onBack ?? () => Navigator.of(context).maybePop())),
           Expanded(child: Semantics(header: true, child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(22, w: FontWeight.w700, line: 28, spacing: -.02, color: Farben.of(context).ink)))),
-          ?right,
+          if (right != null) Glaskopf(child: right!),
         ]),
       );
 }
@@ -1117,6 +1124,8 @@ class _Blatt extends StatefulWidget {
 class _BlattState extends State<_Blatt> {
   double _drag = 0;
 
+  Widget _grund(Farben f, Widget w) => Native.glas ? Stack(fit: StackFit.passthrough, children: [Positioned.fill(child: Glasbild(r: 46, dunkel: f.dark)), w]) : w;
+
   @override
   Widget build(BuildContext context) {
     final f = widget.r.farben, mq = MediaQuery.of(context), ios = istIos;
@@ -1143,8 +1152,8 @@ class _BlattState extends State<_Blatt> {
               width: breit ? 520 : null, margin: ios ? const EdgeInsets.all(8) : null,
               constraints: BoxConstraints(maxHeight: (mq.size.height - mq.viewInsets.bottom) * .8),
               // Nach unten verlängert, damit beim Einfedern keine Lücke aufblitzt
-              decoration: BoxDecoration(color: f.blatt, borderRadius: ecke, border: ios ? Border.all(color: f.a(.10)) : null, boxShadow: ios ? null : [BoxShadow(color: f.blatt, offset: const Offset(0, 40))]),
-              child: ClipRRect(
+              decoration: Native.glas ? null : BoxDecoration(color: f.blatt, borderRadius: ecke, border: ios ? Border.all(color: f.a(.10)) : null, boxShadow: ios ? null : [BoxShadow(color: f.blatt, offset: const Offset(0, 40))]),
+              child: _grund(f, ClipRRect(
                 borderRadius: ecke,
                 child: DefaultTextStyle(
                   style: txt(15, line: 20, color: f.ink),
@@ -1166,7 +1175,7 @@ class _BlattState extends State<_Blatt> {
                     if (widget.r.footer != null) Padding(padding: EdgeInsets.fromLTRB(16, 8, 16, 20 + unten), child: Builder(builder: widget.r.footer!)),
                   ]),
                 ),
-              ),
+              )),
             ),
           ),
         ),

@@ -1,4 +1,7 @@
 // Symbole aus dem Launcher und der UI-Werkstatt, 24er-Raster, nur Linien.
+import 'dart:typed_data';
+import 'dart:ui' show ImageByteFormat, PictureRecorder;
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -64,15 +67,34 @@ class Ic extends StatelessWidget {
   final double size;
   final Color? color;
 
+  static String _svg(String name, String hex) => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="$hex" stroke-linecap="round" stroke-linejoin="round">'
+      '${_p[name]!.replaceAll('currentColor', hex)}</svg>';
+
+  static final _bilder = <(String, double, double), Uint8List>{};
+  static Uint8List? fertig(String n, double size, double dpr) => _bilder[(n, size, dpr)];
+
+  /// Das Symbol als Bild, für Bedienelemente von iOS.
+  static Future<Uint8List> png(String n, double size, double dpr) async {
+    final da = fertig(n, size, dpr);
+    if (da != null) return da;
+    final p = await vg.loadPicture(SvgStringLoader(_svg(n, '#ffffff')), null), px = (size * dpr).round(), rec = PictureRecorder();
+    Canvas(rec)
+      ..scale(px / 24)
+      ..translate(n == 'play' ? .96 : 0, 0)
+      ..drawPicture(p.picture);
+    final bild = await rec.endRecording().toImage(px, px), daten = await bild.toByteData(format: ImageByteFormat.png);
+    p.picture.dispose();
+    bild.dispose();
+    return _bilder[(n, size, dpr)] = daten!.buffer.asUint8List();
+  }
+
   static bool has(String n) => _p.containsKey(n);
 
   @override
   Widget build(BuildContext context) {
     final c = color ?? IconTheme.of(context).color ?? DefaultTextStyle.of(context).style.color ?? const Color(0xFFFFFFFF);
     final hex = '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
-    final svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="$hex" stroke-linecap="round" stroke-linejoin="round">'
-        '${_p[name]!.replaceAll('currentColor', hex)}</svg>';
-    final w = Opacity(opacity: c.a, child: SvgPicture.string(svg, width: size, height: size, excludeFromSemantics: true));
+    final w = Opacity(opacity: c.a, child: SvgPicture.string(_svg(name, hex), width: size, height: size, excludeFromSemantics: true));
     return name == 'play' ? Transform.translate(offset: Offset(size * .04, 0), child: w) : w;
   }
 }

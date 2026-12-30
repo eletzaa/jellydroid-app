@@ -239,7 +239,7 @@ class _PlayerSeiteState extends State<PlayerSeite> {
                       SizedBox.square(
                         dimension: 76,
                         child: play.loading && _zieht == null
-                            ? const Glas(r: 38, child: Center(child: Dreher(size: 34)))
+                            ? const Glas(r: 38, echt: true, child: Center(child: Dreher(size: 34)))
                             : Rund(play.playing ? 'pause' : 'play', play.playing ? 'Pause' : 'Abspielen', size: 76, ic: 36, glas: true, onTap: () => play.toggle()),
                       ),
                       Rund('ff', '10 Sekunden vor', size: 56, ic: 28, glas: true, onTap: () => play.jump(10)),
