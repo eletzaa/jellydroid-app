@@ -44,7 +44,7 @@ jobs:
           flutter build ios --release --config-only --no-codesign --build-number=$((GITHUB_RUN_NUMBER + 100))
           xcodebuild archive -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release -destination 'generic/platform=iOS' \
             -archivePath $RUNNER_TEMP/Jellydroid.xcarchive CODE_SIGNING_ALLOWED=NO > $RUNNER_TEMP/archive.log 2>&1 || { grep -E "error:|FAILED" $RUNNER_TEMP/archive.log; exit 1; }
-      - name: Signieren und hochladen
+      - name: Paket erstellen
         run: |
           cat > $RUNNER_TEMP/export.plist <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
@@ -58,23 +58,20 @@ jobs:
           PLIST
           xcodebuild -exportArchive -archivePath $RUNNER_TEMP/Jellydroid.xcarchive -exportOptionsPlist $RUNNER_TEMP/export.plist -exportPath $RUNNER_TEMP/export \
             -allowProvisioningUpdates -authenticationKeyPath $RUNNER_TEMP/key.p8 -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | tee $RUNNER_TEMP/export.log
-      - name: Signatur ansehen
+      - name: Mit eigenem Zertifikat signieren
+        run: python3 tool/signieren.py $RUNNER_TEMP/export/*.ipa $RUNNER_TEMP/Jellydroid.ipa
+      - name: Hochladen
         run: |
-          cd $RUNNER_TEMP/export && ls && unzip -q *.ipa && cd Payload
-          security find-identity -v -p codesigning || true
-          for f in Runner.app Runner.app/Frameworks/App.framework; do
-            echo "== $f"
-            codesign -dvv $f 2>&1 || true
-            codesign --verify --strict --verbose=4 $f 2>&1 || true
-            codesign -d -r- $f 2>/dev/null | tee req.txt || true
-            echo "Requirement:"; grep -o 'subject.CN.*' req.txt | head -c 200 | xxd || true
-          done
-          codesign -d --extract-certificates=cert Runner.app 2>/dev/null; openssl x509 -inform DER -in cert0 -noout -subject -nameopt utf8,sep_comma_plus | xxd
-          openssl x509 -inform DER -in cert0 -noout -dates
+          mkdir -p ~/.private_keys && cp $RUNNER_TEMP/key.p8 ~/.private_keys/AuthKey_$ASC_KEY_ID.p8
+          xcrun altool --upload-app -f $RUNNER_TEMP/Jellydroid.ipa -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" 2>&1 | tee $RUNNER_TEMP/upload.log
+          ! grep -qE "ERROR|UPLOAD FAILED" $RUNNER_TEMP/upload.log
+      - name: Zertifikat widerrufen
+        if: always()
+        run: python3 tool/signieren.py aufraeumen
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: testflight-logs
           path: ${{ runner.temp }}/*.log
       - if: always()
-        run: rm -f $RUNNER_TEMP/key.p8
+        run: rm -rf $RUNNER_TEMP/key.p8 ~/.private_keys
