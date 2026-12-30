@@ -11,6 +11,10 @@ on:
         description: Auch im iPhone-Simulator prüfen
         type: boolean
         default: true
+      nur_bild:
+        description: Nur die Bilder aus dem iPhone-Simulator
+        type: boolean
+        default: false
 
 concurrency:
   group: pruefen-${{ github.ref }}
@@ -25,6 +29,7 @@ env:
 jobs:
   pruefen:
     name: Analyse und Tests
+    if: ${{ !inputs.nur_bild }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -36,6 +41,7 @@ jobs:
 
   android:
     name: Android
+    if: ${{ !inputs.nur_bild }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -98,6 +104,7 @@ jobs:
       - run: git clone --depth 1 -b $FLUTTER https://github.com/flutter/flutter.git $RUNNER_TEMP/flutter && echo $RUNNER_TEMP/flutter/bin >> $GITHUB_PATH
       - run: flutter pub get
       - name: Für das iPhone bauen, ohne Signatur
+        if: ${{ !inputs.nur_bild }}
         run: flutter build ios --release --no-codesign
       - name: Simulator starten
         run: |
@@ -105,10 +112,12 @@ jobs:
           echo "SIM=$ID" >> $GITHUB_ENV
           xcrun simctl boot $ID && xcrun simctl bootstatus $ID
       - name: Testfilme
+        if: ${{ !inputs.nur_bild }}
         run: |
           brew list ffmpeg > /dev/null 2>&1 || brew install -q ffmpeg
           tool/testfilme.sh $RUNNER_TEMP/filme
       - name: Player testen
+        if: ${{ !inputs.nur_bild }}
         timeout-minutes: 20
         run: |
           nohup python3 tool/server.py $RUNNER_TEMP/filme 9123 > /dev/null 2>&1 &
@@ -116,20 +125,34 @@ jobs:
       - name: App starten
         if: ${{ !cancelled() }}
         run: |
+          brew list ffmpeg > /dev/null 2>&1 || brew install -q ffmpeg
           bild() {
             xcrun simctl io $SIM screenshot $RUNNER_TEMP/$1.png
-            ffmpeg -y -loglevel error -i $RUNNER_TEMP/$1.png -vf "$2" -q:v 5 $RUNNER_TEMP/klein.jpg && echo "BILD $(base64 < $RUNNER_TEMP/klein.jpg | tr -d '\n')"
+            ffmpeg -y -loglevel error -i $RUNNER_TEMP/$1.png -vf "$2" -q:v 3 $RUNNER_TEMP/klein.jpg && echo "BILD $1 $(base64 < $RUNNER_TEMP/klein.jpg | tr -d '\n')"
           }
           starte() {
             xcrun simctl install $SIM build/ios/iphonesimulator/Runner.app
             xcrun simctl launch --terminate-running-process $SIM de.jellydroid.app
           }
-          flutter build ios --simulator --debug && starte
-          sleep 15 && bild ios scale=300:-1
+          if [ "${{ inputs.nur_bild }}" != true ]; then
+            flutter build ios --simulator --debug && starte
+            sleep 15 && bild ios scale=300:-1
+          fi
           flutter build ios --simulator --debug -t tool/glasbild.dart && starte
-          sleep 12 && bild glas-dunkel scale=520:-1
-          sleep 20 && bild glas-hell scale=520:-1
+          sleep 12 && bild glas-dunkel scale=520:-1 && bild rand-app-dunkel crop=iw:500:0:0
+          sleep 20 && bild glas-hell scale=520:-1 && bild rand-app-hell crop=iw:500:0:0
           sleep 18 && bild glas-blatt scale=520:-1
+          # Rand oben neben dem Original von iOS
+          P=$RUNNER_TEMP/Rand.app && mkdir -p $P
+          xcrun -sdk iphonesimulator swiftc -parse-as-library -target arm64-apple-ios26.0-simulator tool/randvergleich.swift -o $P/Rand
+          plutil -create xml1 $P/Info.plist
+          for kv in CFBundleIdentifier=de.jellydroid.rand CFBundleExecutable=Rand CFBundleName=Rand CFBundlePackageType=APPL CFBundleVersion=1 CFBundleShortVersionString=1 MinimumOSVersion=26.0; do plutil -insert ${kv%%=*} -string ${kv#*=} $P/Info.plist; done
+          plutil -insert UILaunchScreen -dictionary $P/Info.plist
+          codesign -s - $P && xcrun simctl install $SIM $P
+          for a in dunkel hell "dunkel leiste" "hell leiste"; do
+            xcrun simctl launch --terminate-running-process $SIM de.jellydroid.rand $a
+            sleep 5 && bild "rand-${a// /-}" crop=iw:500:0:0
+          done
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
