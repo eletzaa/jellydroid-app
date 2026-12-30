@@ -11,6 +11,7 @@ import 'core/downloads.dart';
 import 'core/notify.dart';
 import 'core/store.dart';
 import 'core/tv.dart';
+import 'core/update.dart';
 import 'pages/abspielen.dart';
 import 'pages/einrichten.dart';
 import 'pages/shell.dart';
@@ -63,6 +64,7 @@ class _JellydroidState extends State<Jellydroid> with WidgetsBindingObserver {
     Notify.onOpen = _mitteilung;
     _link(WidgetsBinding.instance.platformDispatcher.defaultRouteName);
     tv.resume();
+    update.resume();
     if (app.ready) app.refresh();
     Notify.init().catchError((Object e) => debugPrint('Mitteilungen: $e'));
     downloads.sync().ignore();
@@ -102,11 +104,13 @@ class _JellydroidState extends State<Jellydroid> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState s) {
     if (s == AppLifecycleState.resumed) {
       tv.resume();
+      update.resume();
       cast.resume();
       if (app.ready) app.home();
       downloads.sync().ignore();
     } else if (s == AppLifecycleState.paused) {
       tv.pause();
+      update.pause();
       cast.finder.stop();
     }
   }

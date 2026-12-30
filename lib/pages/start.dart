@@ -11,6 +11,7 @@ import 'downloads.dart';
 import 'einstellungen.dart';
 import 'fernseher.dart';
 import 'shell.dart';
+import 'update.dart';
 import 'wege.dart';
 
 class ProfilKnopf extends StatelessWidget {
@@ -76,6 +77,7 @@ class StartSeite extends StatelessWidget {
               ]),
             ),
             const SizedBox(height: 26),
+            const UpdateHinweis(),
             if (rest.isNotEmpty) Reihe('Weiterschauen', h: Kachel.hoehe(236), children: [for (final m in rest) Kachel(m, w: 236, fortschritt: true, spielt: true)]),
             if (folgen.isNotEmpty) Reihe('Nächste Folgen', h: Kachel.hoehe(200), children: [for (final m in folgen) Kachel(m, w: 200, spielt: true)]),
             if (tv.connected) const AppReihe(),
