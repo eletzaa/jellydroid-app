@@ -32,7 +32,9 @@ bild('tipp-vorher')
 # Der erste Klick holt nur das Fenster nach vorn
 lauf('cliclick', 'c:' + punkt('breit', 0, 330))
 time.sleep(2)
-for n in ['zurueck', 'cast', 'chip', 'breit', 'neutral', 'klapp', 'laden', 'schalter']:
+alle = ['zurueck', 'cast', 'chip', 'breit', 'neutral', 'klapp', 'laden', 'schalter']
+# Die erste Runde zählt nicht: Kurz nach dem Start gehen im Simulator Klicks verloren
+for runde, n in [(r, n) for r in (1, 2) for n in alle]:
     vor = stand()['zahl'].get(n, 0)
     lauf('cliclick', 'c:' + punkt(n))
     time.sleep(1.2)
@@ -40,8 +42,8 @@ for n in ['zurueck', 'cast', 'chip', 'breit', 'neutral', 'klapp', 'laden', 'scha
     lauf('cliclick', 'c:' + (punkt(n, 160) if n == 'schalter' else punkt(n)))
     time.sleep(1.2)
     n2 = stand()['zahl'].get(n, 0) - vor - n1
-    print('TIPP', n, n1, n2)
-    if n1 + n2 != 2: schlecht.append(n)
+    print('TIPP', runde, n, n1, n2, time.strftime('%X'))
+    if runde == 2 and n1 + n2 != 2: schlecht.append(n)
 for n in ['zurueck', 'breit', 'neutral', 'halten']:
     vor = stand()['zahl'].get(n, 0)
     p = punkt(n)
