@@ -29,6 +29,9 @@ def punkt(n, dx=0, dy=0):
 lauf('screencapture', '-x', str(ordner / 'schirm.png'))
 schlecht = []
 bild('tipp-vorher')
+# Der erste Klick holt nur das Fenster nach vorn
+lauf('cliclick', 'c:' + punkt('breit', 0, 330))
+time.sleep(2)
 for n in ['zurueck', 'cast', 'chip', 'breit', 'neutral', 'klapp', 'laden', 'schalter']:
     vor = stand()['zahl'].get(n, 0)
     lauf('cliclick', 'c:' + punkt(n))
