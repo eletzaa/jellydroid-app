@@ -113,6 +113,65 @@ class Leistenglas extends StatelessWidget {
   }
 }
 
+/// Oberer Rand: was unter Uhr und Dynamic Island rollt, wird weich, der Übergang läuft nach unten aus.
+/// Erst da, wenn die Seite gerollt ist.
+class Randblur extends StatefulWidget {
+  const Randblur({super.key, required this.child});
+  final Widget child;
+  @override
+  State<Randblur> createState() => _RandblurState();
+}
+
+class _RandblurState extends State<Randblur> {
+  final _t = ValueNotifier(0.0);
+  static const _stufen = 8, _staerke = 12.0;
+
+  @override
+  void dispose() {
+    _t.dispose();
+    super.dispose();
+  }
+
+  bool _rollt(ScrollMetrics m) {
+    if (m.axis == Axis.vertical) _t.value = (m.pixels / 40).clamp(0, 1);
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final oben = MediaQuery.viewPaddingOf(context).top, h = oben + 20, bg = Farben.of(context).bg;
+    return Stack(children: [
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: (n) => n.depth == 0 && _rollt(n.metrics),
+        child: NotificationListener<ScrollUpdateNotification>(onNotification: (n) => n.depth == 0 && _rollt(n.metrics), child: widget.child),
+      ),
+      if (oben > 0)
+        Positioned(
+          top: 0, left: 0, right: 0, height: h,
+          child: IgnorePointer(
+            child: ValueListenableBuilder(
+              valueListenable: _t,
+              builder: (_, t, _) => t == 0
+                  ? const SizedBox()
+                  : BackdropGroup(
+                      child: Stack(children: [
+                        for (var i = 0; i < _stufen; i++)
+                          Positioned(
+                            left: 0, right: 0, top: h * i / _stufen, height: h / _stufen,
+                            child: ClipRect(child: BackdropFilter.grouped(filter: ImageFilter.blur(sigmaX: _weich(i) * t, sigmaY: _weich(i) * t), child: const SizedBox.expand())),
+                          ),
+                        Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [bg.withValues(alpha: .55 * t), bg.withValues(alpha: 0)])))),
+                      ]),
+                    ),
+            ),
+          ),
+        ),
+    ]);
+  }
+
+  static double _weich(int i) => _staerke * math.pow(1 - i / _stufen, 1.4).toDouble();
+}
+
 /// Glas wächst beim Drücken, flache Flächen geben nach.
 double _druck({bool wide = false}) => Native.glas ? (wide ? 1.02 : 1.05) : (wide ? .98 : .96);
 

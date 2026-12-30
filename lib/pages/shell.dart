@@ -31,9 +31,8 @@ class Seite extends StatelessWidget {
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context), top = mq.viewPadding.top;
     return Grund(
-      child: Stack(children: [
-        // Mit offener Tastatur endet die Seite darüber, sonst verdeckt sie das Eingabefeld
-        Padding(padding: EdgeInsets.only(bottom: mq.viewInsets.bottom), child: CustomScrollView(
+      // Mit offener Tastatur endet die Seite darüber, sonst verdeckt sie das Eingabefeld
+      child: Randblur(child: Padding(padding: EdgeInsets.only(bottom: mq.viewInsets.bottom), child: CustomScrollView(
           controller: controller, primary: controller == null ? null : false,
           physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()), keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           slivers: [
@@ -42,11 +41,7 @@ class Seite extends StatelessWidget {
             SliverPadding(padding: EdgeInsets.symmetric(horizontal: schmal ? math.max(0, (mq.size.width - Mass.schmal) / 2) : 0), sliver: SliverList.list(children: children)),
             SliverPadding(padding: EdgeInsets.only(bottom: Leiste.hoehe(context) + 88)),
           ],
-        )),
-        // Inhalt läuft unter der Uhr weich aus
-        if (oben)
-          Positioned(top: 0, left: 0, right: 0, height: top, child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Farben.of(context).bg.withValues(alpha: .9), Farben.of(context).bg.withValues(alpha: 0)]))))),
-      ]),
+        ))),
     );
   }
 }

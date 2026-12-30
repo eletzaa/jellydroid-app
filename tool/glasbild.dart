@@ -9,7 +9,6 @@ import 'package:jellydroid/core/tv.dart';
 import 'package:jellydroid/pages/shell.dart';
 import 'package:jellydroid/player/native.dart';
 import 'package:jellydroid/ui/bausteine.dart';
-import 'package:jellydroid/ui/icons.dart';
 
 final _nav = GlobalKey<NavigatorState>();
 
@@ -30,7 +29,11 @@ Future<void> main() async {
       builder: (_, c) => Design(farben: h ? Farben.tag : Farben.nacht, child: c!),
       home: Grund(
         child: Stack(children: [
-          ListView(padding: const EdgeInsets.only(top: 60), children: [
+          Randblur(child: ListView(controller: ScrollController(initialScrollOffset: 60), padding: const EdgeInsets.only(top: 8), children: [
+            GridView.count(
+              crossAxisCount: 4, shrinkWrap: true, padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), crossAxisSpacing: 10, mainAxisSpacing: 10, physics: const NeverScrollableScrollPhysics(),
+              children: [for (var n = 0; n < 8; n++) Container(alignment: Alignment.center, decoration: BoxDecoration(color: Farben.avatare[n], borderRadius: BorderRadius.circular(16)), child: Text('$n', style: disp(34, color: Farben.weiss)))],
+            ),
             Unterkopf('Testfilm', right: Rund('cast', 'Abspielen auf', onTap: () {})),
             Chips(const ['Alle', 'Filme', 'Serien', 'Dokus', 'Kinder'], 1, (_) {}),
             Padding(
@@ -52,7 +55,7 @@ Future<void> main() async {
               for (final (n, k) in [Rund('back', 'Zurück', glas: true, onTap: () {}), Rund('play', 'Abspielen', glas: true, size: 76, onTap: () {}), Knopf('Trailer', icon: 'play', glas: true, onTap: () {})].indexed)
                 Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Farben.avatare[n + 2], borderRadius: BorderRadius.circular(16)), child: k),
             ]),
-          ]),
+          ])),
           const Positioned(left: 0, right: 0, bottom: 0, child: Leiste()),
         ]),
       ),
