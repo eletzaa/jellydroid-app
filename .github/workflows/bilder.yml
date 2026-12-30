@@ -1,10 +1,7 @@
 # Bilder für das README aus dem iPhone-Simulator, mit erfundenen Titeln. Nur von Hand.
 name: Bilder
 
-on:
-  workflow_dispatch:
-  push:
-    branches: [claude/project-thread-0rk7za]
+on: workflow_dispatch
 
 permissions:
   contents: read
