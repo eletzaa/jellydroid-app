@@ -6,14 +6,12 @@ on:
   schedule:
     - cron: '17 */3 * * *'
   workflow_dispatch:
-  pull_request:
-    paths: [tool/feedback.py, .github/workflows/feedback.yml]
 
 concurrency:
   group: testflight-feedback
 
 permissions:
-  contents: write
+  contents: read
   issues: write
 
 jobs:

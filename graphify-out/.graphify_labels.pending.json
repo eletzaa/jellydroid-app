@@ -43,7 +43,7 @@
   "41": "MainActivity",
   "42": "icons.dart",
   "43": "bool get",
-  "44": "tv_crypto_test.dart",
+  "44": "tippen.yml",
   "45": "feedback.py",
   "46": ".build",
   "47": "ChangeNotifier",
@@ -59,7 +59,7 @@
   "57": "_Oval",
   "58": "home_user_jellydroidtv_handy_ios_runner_generatedpluginregistrant_h",
   "59": "Glas.swift",
-  "60": "AppDelegate",
+  "60": "UIKit",
   "61": "Glastaste",
   "62": "GlasFactory",
   "63": "steps",
@@ -106,5 +106,8 @@
   "104": "EinrichtenSeite",
   "105": "_Laut",
   "106": "_Wiederhole",
-  "107": "LaeuftSeite"
+  "107": "LaeuftSeite",
+  "108": "App",
+  "109": "AppDelegate",
+  "110": "Wischfeld"
 }

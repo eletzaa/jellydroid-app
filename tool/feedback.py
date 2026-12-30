@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Holt Abstürze und Rückmeldungen aus TestFlight und legt für jede neue ein Issue an.
 
-Name und E-Mail der Tester werden nicht übernommen. Welche Meldung schon da ist, steht als Kennung im Issue.
+Das Repository ist öffentlich: Name, E-Mail, Text und Bilder der Tester bleiben bei Apple. Welche Meldung schon da ist, steht als Kennung im Issue.
 """
 import base64, json, os, re, subprocess, sys, time, urllib.error, urllib.request
 
-APP, REPO, ABLAGE = 'de.jellydroid.app', os.environ['GITHUB_REPOSITORY'], 'testflight-feedback'
+APP, REPO = 'de.jellydroid.app', os.environ['GITHUB_REPOSITORY']
 
 
 def b64(b):
@@ -55,23 +55,6 @@ def bekannte():
         seite += 1
 
 
-def ablegen(pfad, inhalt):
-    """Legt eine Datei auf dem Zweig für Anhänge ab und gibt ihre Adresse zurück."""
-    if not github(f'git/ref/heads/{ABLAGE}', leer=(404,)):
-        baum = github('git/trees', 'POST', {'tree': [{'path': 'README.md', 'mode': '100644', 'type': 'blob', 'content': 'Anhänge aus TestFlight, abgelegt von tool/feedback.py\n'}]})
-        stand = github('git/commits', 'POST', {'message': 'Ablage für TestFlight', 'tree': baum['sha'], 'parents': []})
-        github('git/refs', 'POST', {'ref': f'refs/heads/{ABLAGE}', 'sha': stand['sha']})
-    # 422: Datei liegt schon von einem abgebrochenen Lauf da
-    github(f'contents/{pfad}', 'PUT', {'message': pfad, 'branch': ABLAGE, 'content': base64.b64encode(inhalt).decode()}, leer=(422,))
-    return f'https://github.com/{REPO}/blob/{ABLAGE}/{pfad}'
-
-
-def zitat(t):
-    # Erwähnungen und HTML aus fremdem Text entschärfen
-    t = t.replace('@', '@\u200b').replace('<', '&lt;')
-    return '\n'.join(f'> {z}' for z in t.strip().splitlines())
-
-
 def kurz(log):
     """Kopf des Berichts und der abgestürzte Thread."""
     kopf = re.findall(r'^(?:Exception|Termination|Triggered|Application Specific|Last Exception).*$', log, re.M)
@@ -79,29 +62,24 @@ def kurz(log):
     return '\n'.join(kopf + ['', *(thread[0].splitlines()[:40] if thread else [])]).strip()
 
 
-def melde(art, d, builds):
+def melde(app, art, d, builds):
     a, kennung = d['attributes'], d['id']
     build = builds.get(((d['relationships'].get('build') or {}).get('data') or {}).get('id'), '?')
-    absturz, text = art == 'Crash', (a.get('comment') or '').strip()
+    absturz = art == 'Crash'
     zeilen = [f'**Build:** {build}', f'**Gerät:** {a.get("deviceModel")}, iOS {a.get("osVersion")}', f'**Zeit:** {a.get("createdDate")}']
     if a.get('appUptimeInMilliseconds') is not None:
         zeilen.append(f'**Laufzeit der App:** {a["appUptimeInMilliseconds"] / 1000:.0f} s')
     teile = ['  \n'.join(zeilen)]
-    if text:
-        teile.append(zitat(text))
     if absturz:
         log = ((apple(f'betaFeedbackCrashSubmissions/{kennung}/crashLog', leer=(404,)) or {}).get('data') or {}).get('attributes', {}).get('logText')
         if log:
-            ort = ablegen(f'{kennung}/absturz.txt', log.encode())
-            teile.append(f'```\n{kurz(log)[:20000].replace("```", "")}\n```\n[Ganzer Absturzbericht]({ort})')
+            teile.append(f'```\n{kurz(log)[:20000].replace("```", "")}\n```')
         else:
             teile.append('Apple liefert zu diesem Absturz keinen Bericht.')
-    for n, b in enumerate(a.get('screenshots') or [], 1):
-        with urllib.request.urlopen(b['url'], timeout=60) as r:
-            bild, typ = r.read(), r.headers.get_content_type()
-        teile.append(f'[Screenshot {n}]({ablegen(f"{kennung}/bild{n}." + ("png" if typ == "image/png" else "jpg"), bild)})')
+    if (a.get('comment') or '').strip() or a.get('screenshots'):
+        teile.append(f'Text und Bilder stehen nur in [App Store Connect](https://appstoreconnect.apple.com/apps/{app}/testflight/{"crashes" if absturz else "screenshots"}).')
     teile.append(f'<!-- testflight:{kennung} -->')
-    titel = text.splitlines()[0][:80].replace('@', '@\u200b') if text else f'{a.get("deviceModel")}, iOS {a.get("osVersion")}'
+    titel = f'{a.get("deviceModel")}, iOS {a.get("osVersion")}'
     i = github('issues', 'POST', {'title': f'{"Absturz" if absturz else "Feedback"} (Build {build}): {titel}', 'body': '\n\n'.join(teile), 'labels': ['testflight', 'absturz'] if absturz else ['testflight']})
     print(f'Issue {i["number"]}: {art} {kennung}')
 
@@ -127,7 +105,7 @@ def main():
         neu = [d for d in r['data'] if d['id'] not in da]
         print(f'{art}: {len(r["data"])} bei Apple, {len(neu)} neu')
         for d in reversed(neu):
-            melde(art, d, builds)
+            melde(app, art, d, builds)
 
 
 if __name__ == '__main__':

@@ -68,10 +68,5 @@ jobs:
       - name: Zertifikat widerrufen
         if: always()
         run: python3 tool/signieren.py aufraeumen
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: testflight-logs
-          path: ${{ runner.temp }}/*.log
       - if: always()
         run: rm -rf $RUNNER_TEMP/key.p8 ~/.private_keys

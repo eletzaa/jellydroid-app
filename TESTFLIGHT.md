@@ -56,7 +56,7 @@ In App Store Connect bei der App unter „TestFlight“ mit `+` neben „Interne
 
 ## Rückmeldungen und Abstürze
 
-Der Ablauf „TestFlight-Feedback“ sieht alle drei Stunden bei Apple nach und legt für jede neue Meldung ein Issue mit dem Label `testflight` an, ohne Name und E-Mail der Tester. Absturzberichte und Screenshots liegen im Zweig `testflight-feedback`. Sofort abrufen: Actions, „TestFlight-Feedback“, Run workflow.
+Der Ablauf „TestFlight-Feedback“ sieht alle drei Stunden bei Apple nach und legt für jede neue Meldung ein Issue mit dem Label `testflight` an, mit Gerät, Build und abgestürztem Thread. Das Repository ist öffentlich, deshalb stehen Texte und Screenshots der Tester nur in App Store Connect. Sofort abrufen: Actions, „TestFlight-Feedback“, Run workflow.
 
 ## Wenn der Upload scheitert
 
@@ -64,7 +64,7 @@ Der Ablauf „TestFlight-Feedback“ sieht alle drei Stunden bei Apple nach und 
 - „Cloud signing permission error“: Der Schlüssel hat nicht die Rolle Admin.
 - „No suitable application records were found“: Schritt 2 fehlt oder die Bundle-ID ist eine andere.
 - Bricht ein Lauf vor „Zertifikat widerrufen“ ganz ab, bleibt sein Zertifikat unter [Certificates](https://developer.apple.com/account/resources/certificates/list) stehen und lässt sich dort widerrufen.
-- Sonst liegt am Lauf das Artefakt `testflight-logs`.
+- Sonst steht der Grund im Log des Laufs.
 
 ## Vor einer Veröffentlichung im App Store
 
