@@ -51,7 +51,8 @@ for n in ['zurueck', 'breit', 'neutral', 'halten']:
     if stand()['zahl'].get(n, 0) - vor != 1: schlecht.append('halten ' + n)
 # Schnell am Knopf ziehen rollt die Seite und löst nichts aus
 vor, r = stand()['zahl'].get('breit', 0), stand()['rolle']
-lauf('cliclick', '-e', '1', 'dd:' + punkt('breit'), *['dm:' + punkt('breit', 0, -d) for d in range(12, 170, 12)], 'du:' + punkt('breit', 0, -168))
+ziel = [punkt('breit', 0, -d) for d in range(14, 170, 14)]
+lauf('cliclick', 'dd:' + punkt('breit'), *['dm:' + z for z in ziel], 'du:' + ziel[-1])
 time.sleep(1.5)
 print('ROLLEN', stand()['rolle'] - r, 'Tipps', stand()['zahl'].get('breit', 0) - vor)
 if stand()['rolle'] - r < 40 or stand()['zahl'].get('breit', 0) != vor: schlecht.append('rollen')

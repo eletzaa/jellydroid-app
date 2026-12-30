@@ -11,8 +11,8 @@ import 'icons.dart';
 
 const _codec = StandardMessageCodec();
 final _tippen = {Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new)};
-// Nach 150 ms gehört die Berührung dem Knopf, davor kann sie noch zum Rollen werden (gleiche Grenzen in Glas.swift)
-final _halten = {Factory<OneSequenceGestureRecognizer>(() => LongPressGestureRecognizer(duration: const Duration(milliseconds: 150)))};
+// Nach 300 ms gehört die Berührung dem Knopf, davor kann sie noch zum Rollen werden (gleiche Grenzen in Glas.swift)
+final _halten = {Factory<OneSequenceGestureRecognizer>(() => LongPressGestureRecognizer(duration: const Duration(milliseconds: 300)))};
 
 /// Gemeinsamer Teil von Knopf und Leiste: Symbole als Bild laden, Zustand schicken, Tippen melden.
 abstract class _NativState<T extends StatefulWidget> extends State<T> {

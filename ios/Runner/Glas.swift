@@ -274,7 +274,7 @@ private final class Glastaste: NSObject, FlutterPlatformView {
     override func continueTracking(_ t: UITouch, with e: UIEvent?) -> Bool {
       let p = t.location(in: nil)
       // Gleiche Grenzen wie in liquid.dart
-      if t.timestamp - zeit < 0.15, hypot(p.x - ort.x, p.y - ort.y) > 18 {
+      if t.timestamp - zeit < 0.3, hypot(p.x - ort.x, p.y - ort.y) > 18 {
         cancelTracking(with: e)
         Self.loslassen(self)
         return false
@@ -367,12 +367,24 @@ private final class Glastaste: NSObject, FlutterPlatformView {
     }
     let hinten = a["hinten"] as? Bool ?? false, busy = a["busy"] as? Bool ?? false
     c.image = bild()
+    // Auf getöntem Glas macht iOS Schrift und Symbol sonst halb durchsichtig
+    let fest = a["schriftfarbe"] is NSNumber ? farbe(["farbe": a["schriftfarbe"]!]).withAlphaComponent(a["an"] as? Bool ?? true ? 1 : 0.45) : nil
+    if let fest { c.image = c.image?.withTintColor(fest, renderingMode: .alwaysOriginal) }
     c.showsActivityIndicator = busy
     c.imagePlacement = hinten ? .trailing : .leading
     var links = zahl("links"), rechts = zahl("rechts"), abstand = zahl("abstand")
     if let t = a["text"] as? String {
       let s = Schrift.hol(a["schrift"] as? String ?? "", zahl("groesse"))
-      c.attributedTitle = AttributedString(t, attributes: AttributeContainer([.font: s]))
+      var stil: [NSAttributedString.Key: Any] = [.font: s]
+      if let fest {
+        stil[.foregroundColor] = fest
+        c.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { alt in
+          var n = alt
+          n.uiKit.foregroundColor = fest
+          return n
+        }
+      }
+      c.attributedTitle = AttributedString(t, attributes: AttributeContainer(stil))
       c.titleAlignment = .center
       // Rundungen der Textbreite dürfen nicht zum Umbruch führen
       if hinten { links = max(0, links - 2) } else { rechts = max(0, rechts - 3) }
