@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart';
 
 /// Farben von Jellydroid, dieselben Werte wie am Fernseher.
 class Farben {
@@ -29,13 +30,37 @@ class Farben {
   static Farben of(BuildContext c) => c.dependOnInheritedWidgetOfExactType<Design>()!.farben;
 }
 
-/// Gibt die Farben nach unten. Player und "Läuft auf" sind immer dunkel.
+/// Gibt die Farben nach unten.
 class Design extends InheritedWidget {
   const Design({super.key, required this.farben, required super.child});
   final Farben farben;
 
   @override
   bool updateShouldNotify(Design o) => o.farben != farben;
+}
+
+/// Uhr und Akku am oberen Rand, passend zu dem, was dahinter liegt.
+class Statusleiste extends StatelessWidget {
+  const Statusleiste({super.key, required this.hell, required this.child});
+
+  /// Helle Schrift auf dunklem Grund.
+  final bool hell;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: (hell ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(statusBarColor: const Color(0x00000000), systemNavigationBarColor: const Color(0x00000000), systemNavigationBarIconBrightness: hell ? Brightness.light : Brightness.dark, systemNavigationBarContrastEnforced: false),
+        child: child,
+      );
+}
+
+/// Seite, die immer dunkel ist.
+class Nacht extends StatelessWidget {
+  const Nacht({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Statusleiste(hell: true, child: Design(farben: Farben.nacht, child: child));
 }
 
 /// Maße, die in mehreren Bausteinen vorkommen.

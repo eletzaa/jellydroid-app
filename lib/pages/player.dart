@@ -149,8 +149,7 @@ class _PlayerSeiteState extends State<PlayerSeite> {
             _schliesse();
           }
         },
-        child: Design(
-          farben: Farben.nacht,
+        child: Nacht(
           child: DefaultTextStyle(
             style: txt(15, line: 20, color: Farben.weiss),
             child: ColoredBox(

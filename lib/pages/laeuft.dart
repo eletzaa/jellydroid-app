@@ -110,8 +110,7 @@ class _LaeuftSeiteState extends State<LaeuftSeite> {
   }
 
   @override
-  Widget build(BuildContext context) => Design(
-        farben: Farben.nacht,
+  Widget build(BuildContext context) => Nacht(
         child: ListenableBuilder(
           listenable: Listenable.merge([tv, play, cast]),
           builder: (context, _) {

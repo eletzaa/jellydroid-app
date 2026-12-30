@@ -107,14 +107,16 @@ class Titelbild extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = Farben.of(context);
-    return Stack(fit: StackFit.expand, children: [
+    return Statusleiste(
+      hell: true,
+      child: Stack(fit: StackFit.expand, children: [
       ShaderMask(
         blendMode: BlendMode.dstIn,
         shaderCallback: (r) => LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: const [Color(0xFF000000), Color(0xFF000000), Color(0x00000000)], stops: f.dark ? const [0, .42, .97] : const [0, .34, .78]).createShader(r),
         child: Bild(url, ersatz: ersatz),
       ),
       const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x80080C14), Color(0x00080C14)], stops: [0, .26]))),
-    ]);
+    ]));
   }
 }
 

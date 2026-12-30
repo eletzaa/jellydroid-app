@@ -1,18 +1,18 @@
 # Graph Report - handy  (2026-12-30)
 
 ## Corpus Check
-- 57 files · ~45,470 words
+- 58 files · ~45,652 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 40 file(s) not represented in the graph (top: .xml 12, .ttf 6, (none) 4)
-- WARNING: 40 of 119 files seen (34%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- WARNING: 40 of 120 files seen (33%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 1657 nodes · 2243 edges · 80 communities (45 shown, 35 thin omitted)
+- 1664 nodes · 2256 edges · 82 communities (46 shown, 36 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 4 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `bc075785`
+- Built from commit: `01eb6b90`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -67,27 +67,31 @@
 - analysis_options.yaml
 - CustomPainter
 - Exception
+- srt.dart
 - testfilme.sh
 - _Oval
 - AnmeldeForm
 - EinrichtenSeite
 - ScanSeite
 - _TvWahl
-- FernseherSeite
+- ../ui/bausteine.dart
 - _Quellen
 - TvEinstellungen
-- Wischfeld
+- package:cupertino_ui/cupertino_ui.dart
 - LaeuftSeite
 - _Blattweg
-- VideoView
-- VideoHost
-- AppDelegate
+- _JellydroidState
+- _Laut
+- _Tastatur
+- _Wiederhole
 - _SeerrPasswort
+- _Folgen
+- PlayerSeite
 
 ## God Nodes (most connected - your core abstractions)
 1. `PlayerBridge` - 43 edges
-2. `PlayerBridge` - 34 edges
-3. `_` - 29 edges
+2. `_` - 35 edges
+3. `PlayerBridge` - 34 edges
 4. `dependencies` - 17 edges
 5. `VideoView` - 9 edges
 6. `MainActivity` - 8 edges
@@ -103,7 +107,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (80 total, 35 thin omitted)
+## Communities (82 total, 36 thin omitted)
 
 ### Community 0 - "bausteine.dart"
 Cohesion: 0.02
@@ -116,6 +120,10 @@ Nodes (65): active, adopt, allKeys, at, audio, call, close, cmd (+57 more)
 ### Community 2 - "play.dart"
 Cohesion: 0.03
 Nodes (68): active, airplay, airplayName, _apply, aspect, at, audios, _castState (+60 more)
+
+### Community 3 - "PlayerBridge"
+Cohesion: 0.05
+Nodes (10): AVFoundation, AVKit, PlayerBridge, .window, VideoFactory, VideoHost, VideoView, .layerClass (+2 more)
 
 ### Community 4 - "models.dart"
 Cohesion: 0.03
@@ -151,7 +159,7 @@ Nodes (43): a, _alleApps, _an, AppKachel, AppReihe, banner, build, c (+35 more)
 
 ### Community 12 - "player.dart"
 Cohesion: 0.05
-Nodes (40): _bau, _bleibt, build, _c, createState, dispose, _einstellungen, _feld (+32 more)
+Nodes (36): _bau, _bleibt, build, _c, createState, dispose, _einstellungen, _feld (+28 more)
 
 ### Community 13 - "dependencies"
 Cohesion: 0.05
@@ -162,28 +170,28 @@ Cohesion: 0.06
 Nodes (34): AnmeldenSeite, Codefeld, _Fund, _Mosaik, _Schritte, Aufklapp, Auftritt, Auswahl (+26 more)
 
 ### Community 15 - "seerr.dart"
-Cohesion: 0.06
-Nodes (30): adopt, _ago, check, _cookie, detail, _finish, _list, loggedIn (+22 more)
+Cohesion: 0.05
+Nodes (33): adopt, _ago, check, _cookie, detail, _finish, _list, loggedIn (+25 more)
 
 ### Community 16 - "State"
-Cohesion: 0.08
-Nodes (34): Jellydroid, _JellydroidState, GeraeteListe, _GeraeteListeState, DetailSeite, _DetailSeiteState, KontenSeite, _KontenSeiteState (+26 more)
+Cohesion: 0.10
+Nodes (28): GeraeteListe, _GeraeteListeState, DetailSeite, _DetailSeiteState, EntdeckenSeite, _EntdeckenSeiteState, SucheSeite, _SucheSeiteState (+20 more)
 
 ### Community 18 - "store.dart"
-Cohesion: 0.06
-Nodes (21): deviceId, init, json, _mobile, prefs, randomBytes, randomId, _rnd (+13 more)
+Cohesion: 0.10
+Nodes (13): deviceId, init, json, _mobile, prefs, randomBytes, randomId, _rnd (+5 more)
 
 ### Community 19 - "kacheln.dart"
-Cohesion: 0.07
-Nodes (21): auf, Bildzeile, build, da, ersatz, Gesehen, hoehe, jetzt (+13 more)
+Cohesion: 0.06
+Nodes (22): Media, auf, Bildzeile, build, da, ersatz, Gesehen, hoehe (+14 more)
 
 ### Community 20 - "detail.dart"
 Cohesion: 0.06
 Nodes (27): Source, build, createState, _datei, _dateiinfo, _dienst, dispose, _fehlt (+19 more)
 
 ### Community 21 - "package:cupertino_ui/cupertino_ui.dart"
-Cohesion: 0.09
-Nodes (15): AnfragenSeite, build, _st, _stufe, build, DownloadListe, loeschen, nurFertige (+7 more)
+Cohesion: 0.11
+Nodes (11): build, DownloadListe, loeschen, nurFertige, Speicher, _tu, build, Hinweis (+3 more)
 
 ### Community 22 - "native.dart"
 Cohesion: 0.07
@@ -195,11 +203,11 @@ Nodes (20): _art, _b, build, _c, createState, _da, dispose, _f (+12 more)
 
 ### Community 24 - "shell.dart"
 Cohesion: 0.07
-Nodes (24): _bau, build, builder, children, controller, createState, dispose, hoehe (+16 more)
+Nodes (22): _bau, build, builder, children, controller, createState, dispose, hoehe (+14 more)
 
 ### Community 25 - "_"
-Cohesion: 0.07
-Nodes (26): _, a, avatare, bildglas, dark, Design, disp, druck (+18 more)
+Cohesion: 0.06
+Nodes (30): _, a, avatare, bildglas, build, child, dark, Design (+22 more)
 
 ### Community 26 - "tv_crypto.dart"
 Cohesion: 0.07
@@ -211,10 +219,10 @@ Nodes (18): abspielen, anfrageBlatt, build, chromecast, createState, diesesGerae
 
 ### Community 28 - "mediathek.dart"
 Cohesion: 0.08
-Nodes (21): Media, _anzahl, build, children, createState, dispose, _f, _fehler (+13 more)
+Nodes (20): _anzahl, build, children, createState, dispose, _f, _fehler, initState (+12 more)
 
 ### Community 29 - "notify.dart"
-Cohesion: 0.09
+Cohesion: 0.10
 Nodes (11): ask, _aufgabe, check, _da, hintergrund, init, Notify, _p (+3 more)
 
 ### Community 30 - "main.dart"
@@ -222,15 +230,15 @@ Cohesion: 0.10
 Nodes (11): build, createState, didChangeAppLifecycleState, didChangePlatformBrightness, didPushRouteInformation, initState, _link, main (+3 more)
 
 ### Community 31 - "AppDelegate"
-Cohesion: 0.16
-Nodes (9): AVFoundation, AVKit, Flutter, SceneDelegate, RunnerTests, MediaPlayer, Testing, UIKit (+1 more)
+Cohesion: 0.10
+Nodes (7): Flutter, AppDelegate, SceneDelegate, RunnerTests, Testing, UIKit, workmanager_apple
 
 ### Community 32 - "einstellungen.dart"
-Cohesion: 0.10
-Nodes (15): alle, build, createState, DownloadsEinstellen, EinstellungenSeite, initState, _jf, MitteilungenListe (+7 more)
+Cohesion: 0.09
+Nodes (19): alle, build, createState, DownloadsEinstellen, EinstellungenSeite, initState, _jf, KontenSeite (+11 more)
 
 ### Community 33 - "wege.dart"
-Cohesion: 0.10
+Cohesion: 0.11
 Nodes (15): aussen, didPop, didPush, didRemove, didReplace, innen, mediathekTeil, name (+7 more)
 
 ### Community 34 - "discovery.dart"
@@ -257,10 +265,6 @@ Nodes (8): arten, fehler, main, oeffne, pos, server, stand, warte
 Cohesion: 0.18
 Nodes (7): build, color, has, Ic, name, _p, size
 
-### Community 43 - "dart:io"
-Cohesion: 0.20
-Nodes (4): datei, istIos, _wie, main
-
 ### Community 44 - "tv_crypto_test.dart"
 Cohesion: 0.22
 Nodes (3): hex, main, un
@@ -281,29 +285,33 @@ Nodes (5): analyzer, exclude, include, linter, rules
 Cohesion: 0.50
 Nodes (3): _Ecken, _Punkte, _Bogen
 
-### Community 75 - "VideoView"
-Cohesion: 0.20
-Nodes (3): VideoView, .layerClass, .playerLayer
+### Community 54 - "srt.dart"
+Cohesion: 0.18
+Nodes (8): at, end, parse, Srt, _tags, text, _time, Zeitzeile
+
+### Community 63 - "../ui/bausteine.dart"
+Cohesion: 0.22
+Nodes (4): AnfragenSeite, build, _st, _stufe
 
 ## Knowledge Gaps
-- **989 isolated node(s):** `server`, `stand`, `arten`, `fehler`, `pos` (+984 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1239 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **35 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **992 isolated node(s):** `server`, `stand`, `arten`, `fehler`, `pos` (+987 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1243 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **36 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `_` connect `_` to `package:cupertino_ui/cupertino_ui.dart`?**
-  _High betweenness centrality (0.014) - this node is a cross-community bridge._
+- **Why does `_` connect `_` to `../ui/bausteine.dart`, `package:cupertino_ui/cupertino_ui.dart`?**
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
 - **What connects `server`, `stand`, `arten` to the rest of the system?**
-  _989 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _992 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `bausteine.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.015625 - nodes in this community are weakly interconnected._
-- **Why does `Media` connect `mediathek.dart` to `play.dart`, `models.dart`, `core/downloads.dart`, `seerr.dart`, `kacheln.dart`, `detail.dart`?**
-  _High betweenness centrality (0.010) - this node is a cross-community bridge._
+- **Why does `Media` connect `kacheln.dart` to `play.dart`, `models.dart`, `core/downloads.dart`, `seerr.dart`, `detail.dart`, `mediathek.dart`?**
+  _High betweenness centrality (0.011) - this node is a cross-community bridge._
 - **Should `tv.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.02702702702702703 - nodes in this community are weakly interconnected._
-- **Why does `_Oval` connect `_Oval` to `bausteine.dart`?**
-  _High betweenness centrality (0.009) - this node is a cross-community bridge._
+- **Why does `Pairing` connect `einrichten.dart` to `tv.dart`?**
+  _High betweenness centrality (0.002) - this node is a cross-community bridge._
 - **Should `play.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.0273972602739726 - nodes in this community are weakly interconnected._

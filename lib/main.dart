@@ -118,8 +118,8 @@ class _JellydroidState extends State<Jellydroid> with WidgetsBindingObserver {
             title: 'Jellydroid', debugShowCheckedModeBanner: false, navigatorKey: aussen, navigatorObservers: [_wache],
             theme: CupertinoThemeData(brightness: hell ? Brightness.light : Brightness.dark, primaryColor: f.ink, scaffoldBackgroundColor: f.bg, textTheme: CupertinoTextThemeData(textStyle: txt(15, color: f.ink))),
             locale: const Locale('de'), supportedLocales: const [Locale('de')], localizationsDelegates: GlobalCupertinoLocalizations.delegates,
-            builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-              value: (hell ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light).copyWith(statusBarColor: const Color(0x00000000), systemNavigationBarColor: const Color(0x00000000), systemNavigationBarContrastEnforced: false),
+            builder: (context, child) => Statusleiste(
+              hell: !hell,
               child: Design(
                 farben: f,
                 child: MediaQuery(

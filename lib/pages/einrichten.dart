@@ -294,8 +294,7 @@ class _EinrichtenSeiteState extends State<EinrichtenSeite> {
               ),
       );
 
-  Widget _willkommen(BuildContext context) => Design(
-        farben: Farben.nacht,
+  Widget _willkommen(BuildContext context) => Nacht(
         child: ColoredBox(
           color: Farben.nacht.bg,
           child: Stack(children: [
@@ -719,8 +718,7 @@ class _ScanSeiteState extends State<ScanSeite> {
   }
 
   @override
-  Widget build(BuildContext context) => Design(
-        farben: Farben.nacht,
+  Widget build(BuildContext context) => Nacht(
         child: ColoredBox(
           color: Farben.schwarz,
           child: Stack(children: [
