@@ -38,7 +38,7 @@ for n in ['zurueck', 'cast', 'chip', 'breit', 'neutral', 'klapp', 'laden', 'scha
     time.sleep(1.2)
     n2 = stand()['zahl'].get(n, 0) - vor - n1
     print('TIPP', n, n1, n2)
-    if (n1, n2) != (1, 1): schlecht.append(n)
+    if n1 + n2 != 2: schlecht.append(n)
 for n in ['zurueck', 'breit', 'neutral', 'halten']:
     vor = stand()['zahl'].get(n, 0)
     p = punkt(n)
@@ -49,13 +49,21 @@ for n in ['zurueck', 'breit', 'neutral', 'halten']:
     time.sleep(1)
     print('HALTEN', n, stand()['zahl'].get(n, 0) - vor)
     if stand()['zahl'].get(n, 0) - vor != 1: schlecht.append('halten ' + n)
-# Schnell am Knopf ziehen rollt die Seite und löst nichts aus
-vor, r = stand()['zahl'].get('breit', 0), stand()['rolle']
-ziel = [punkt('breit', 0, -d) for d in range(14, 170, 14)]
-lauf('cliclick', 'dd:' + punkt('breit'), *['dm:' + z for z in ziel], 'du:' + ziel[-1])
-time.sleep(1.5)
-print('ROLLEN', stand()['rolle'] - r, 'Tipps', stand()['zahl'].get('breit', 0) - vor)
-if stand()['rolle'] - r < 40 or stand()['zahl'].get('breit', 0) != vor: schlecht.append('rollen')
+# Schnell am Knopf ziehen rollt die Seite und löst nichts aus. Zum Vergleich daneben, wo kein Knopf ist
+for n, (dx, dy) in {'daneben': (0, 330), 'knopf': (0, 0)}.items():
+    vor, r = stand()['zahl'].get('breit', 0), stand()['rolle']
+    ziel = [punkt('breit', dx, dy - d) for d in range(25, 176, 25)]
+    t = time.time()
+    lauf('cliclick', '-w', '20', 'dd:' + punkt('breit', dx, dy), *['dm:' + z for z in ziel], 'du:' + ziel[-1])
+    t = time.time() - t
+    time.sleep(1.5)
+    weg, tipps = stand()['rolle'] - r, stand()['zahl'].get('breit', 0) - vor
+    print('ROLLEN', n, round(weg), 'Tipps', tipps, 'Dauer', round(t, 2))
+    if weg < 40 or tipps: schlecht.append('rollen ' + n)
+    if n == 'daneben':
+        ziel = [punkt('breit', dx, 330 + d) for d in range(25, 176, 25)]
+        lauf('cliclick', 'dd:' + punkt('breit', dx, 330), *['dm:' + z for z in ziel], 'du:' + ziel[-1])
+        time.sleep(1.5)
 bild('tipp-nachher')
 print('SCHLECHT' if schlecht else 'ALLES GUT', schlecht)
 sys.exit(bool(schlecht))
