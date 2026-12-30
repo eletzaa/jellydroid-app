@@ -35,7 +35,8 @@ Future<void> oeffne(String url, {bool hls = false, int start = 0, int audio = -1
 }
 
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  // Bilder laufen wie in der echten App, sonst bekommt Android nie eine Videofläche
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized().framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
 
   setUpAll(() {
     Native.events.listen((e) {
