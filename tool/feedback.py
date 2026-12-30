@@ -3,7 +3,7 @@
 
 Das Repository ist öffentlich: Name, E-Mail, Text und Bilder der Tester bleiben bei Apple. Welche Meldung schon da ist, steht als Kennung im Issue.
 """
-import base64, json, os, re, subprocess, sys, time, urllib.error, urllib.request
+import base64, json, os, pathlib, re, secrets, subprocess, sys, time, urllib.error, urllib.request
 
 APP, REPO = 'de.jellydroid.app', os.environ['GITHUB_REPOSITORY']
 
@@ -93,11 +93,45 @@ def stand(app):
         print(f"STAND Build {a['version']}: {a['processingState']}, intern {beta.get(r['id']) if r else '-'}, {a['uploadedDate']}")
 
 
+def geheim(app):
+    """Schreibt Texte, Bilder und Absturzberichte verschlüsselt ins Log. Nur wer den Lauf gestartet hat, kann sie lesen."""
+    ordner = pathlib.Path(os.environ['RUNNER_TEMP']) / 'geheim'
+    ordner.mkdir()
+    for art in ('Crash', 'Screenshot'):
+        r = apple(f'apps/{app}/betaFeedback{art}Submissions?include=build&sort=-createdDate&limit=20')
+        builds = {x['id']: x['attributes']['version'] for x in r.get('included', []) if x['type'] == 'builds'}
+        for d in r['data']:
+            a, k = d['attributes'], d['id']
+            text = [f'{art} {k}', f"Build {builds.get(((d['relationships'].get('build') or {}).get('data') or {}).get('id'), '?')}", str(a.get('createdDate')), str(a.get('deviceModel')), a.get('comment') or '']
+            if art == 'Crash':
+                log = ((apple(f'betaFeedbackCrashSubmissions/{k}/crashLog', leer=(404,)) or {}).get('data') or {}).get('attributes', {}).get('logText')
+                text.append(log or 'Kein Bericht')
+            (ordner / f'{k}.txt').write_text('\n'.join(text))
+            for n, b in enumerate(a.get('screenshots') or [], 1):
+                with urllib.request.urlopen(b['url'], timeout=60) as q:
+                    (ordner / f'{k}-{n}.bild').write_bytes(q.read())
+    t = ordner.parent
+    lauf = lambda *b: subprocess.run(b, check=True, cwd=t, stdout=subprocess.PIPE).stdout
+    (t / 'pub.pem').write_bytes(base64.b64decode(os.environ['SCHLUESSEL']))
+    (t / 'pw').write_text(secrets.token_hex(32))
+    lauf('tar', 'czf', 'g.tgz', 'geheim')
+    lauf('openssl', 'enc', '-aes-256-cbc', '-pbkdf2', '-in', 'g.tgz', '-out', 'g.enc', '-pass', 'file:pw')
+    lauf('openssl', 'pkeyutl', '-encrypt', '-pubin', '-inkey', 'pub.pem', '-pkeyopt', 'rsa_padding_mode:oaep', '-in', 'pw', '-out', 'pw.enc')
+    print('PW', base64.b64encode((t / 'pw.enc').read_bytes()).decode())
+    d = base64.b64encode((t / 'g.enc').read_bytes()).decode()
+    for i in range(0, len(d), 8000):
+        print('GE', d[i:i + 8000])
+    for n in ('pw', 'g.tgz'):
+        (t / n).unlink()
+
+
 def main():
     global MARKE
     MARKE = marke()
     app = [x for x in apple(f'apps?filter[bundleId]={APP}')['data'] if x['attributes']['bundleId'] == APP][0]['id']
     stand(app)
+    if os.environ.get('SCHLUESSEL'):
+        geheim(app)
     da = bekannte()
     for art in ('Crash', 'Screenshot'):
         r = apple(f'apps/{app}/betaFeedback{art}Submissions?include=build&sort=-createdDate&limit=50')

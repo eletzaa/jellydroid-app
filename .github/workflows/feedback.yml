@@ -6,6 +6,10 @@ on:
   schedule:
     - cron: '17 */3 * * *'
   workflow_dispatch:
+    inputs:
+      schluessel:
+        description: Öffentlicher RSA-Schlüssel (PEM in Base64). Texte und Bilder kommen damit verschlüsselt ins Log
+        default: ''
 
 concurrency:
   group: testflight-feedback
@@ -28,6 +32,7 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           GH_TOKEN: ${{ github.token }}
+          SCHLUESSEL: ${{ inputs.schluessel }}
         run: |
           trap 'rm -f "$RUNNER_TEMP/key.p8"' EXIT
           (umask 077 && printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/key.p8")
