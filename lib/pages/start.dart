@@ -17,7 +17,7 @@ class ProfilKnopf extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Druck(
         label: 'Profil und Einstellungen', onTap: () => seite(const EinstellungenSeite()),
-        child: Avatar(app.jf.userName, 44, image: app.jf.loggedIn ? '${app.jf.url}/Users/${app.jf.userId}/Images/Primary?maxWidth=200' : null),
+        child: SizedBox.square(dimension: Mass.tipp, child: Center(child: Avatar(app.jf.userName, 44, image: app.jf.loggedIn ? '${app.jf.url}/Users/${app.jf.userId}/Images/Primary?maxWidth=200' : null))),
       );
 }
 
@@ -59,10 +59,10 @@ class StartSeite extends StatelessWidget {
               child: Stack(children: [
                 Positioned.fill(child: Druck(onTap: () => zeigeDetail(h), label: h.title, scale: 1, child: Titelbild(h.backdrop, ersatz: h.image))),
                 Positioned(top: MediaQuery.viewPaddingOf(context).top, left: 0, right: 0, child: const Padding(
-                  padding: EdgeInsets.fromLTRB(20, 8, 16, 0),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.end, spacing: 8, children: [GeraeteKnopf(glas: true), ProfilKnopf()]),
+                  padding: EdgeInsets.fromLTRB(20, 6, 14, 0),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.end, spacing: 4, children: [GeraeteKnopf(glas: true), ProfilKnopf()]),
                 )),
-                Positioned(left: 20, right: 20, bottom: 4, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Positioned(left: 20, right: 20, bottom: 4, child: Schmal(links: true, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Text(h.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: disp(38, w: FontWeight.w700, line: 42, spacing: -.03, color: f.ink)),
                   if (h.subtitle.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(h.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: txt(15, line: 20, color: f.dim))),
                   if (h.progress > 0) Padding(padding: const EdgeInsets.only(top: 14), child: Restzeit(h)),
@@ -71,7 +71,7 @@ class StartSeite extends StatelessWidget {
                     Expanded(child: Knopf(h.progress > 0 ? 'Weiterschauen' : 'Abspielen', icon: 'play', primary: true, wide: true, onTap: () => abspielen(h))),
                     Rund('info', 'Details', size: 48, onTap: () => zeigeDetail(h)),
                   ]),
-                ])),
+                ]))),
               ]),
             ),
             const SizedBox(height: 26),

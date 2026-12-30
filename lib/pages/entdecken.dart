@@ -140,8 +140,8 @@ class _SucheSeiteState extends State<SucheSeite> {
           final hits = alle.where((m) => _art == 0 || (_art == 1) == m.inLibrary).toList();
           return Seite(leiste: false, children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
-              child: Row(spacing: 12, children: [
+              padding: const EdgeInsets.fromLTRB(14, 6, 16, 14),
+              child: Row(spacing: 10, children: [
                 Rund('back', 'Zurück', ic: 20, onTap: () => Navigator.of(context).pop()),
                 Expanded(child: Feld(
                   controller: _c, hint: 'Filme, Serien, Personen', h: 48, auto: widget.q.isEmpty, action: TextInputAction.search, onChanged: (_) => _tippt(), onDone: (_) => app.searched(_q),
@@ -159,8 +159,8 @@ class _SucheSeiteState extends State<SucheSeite> {
                 const Titelzeile('Genres'),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: GridView.count(
-                    crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 2.2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), padding: EdgeInsets.zero,
+                  child: GridView.extent(
+                    maxCrossAxisExtent: 240, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 2.2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), padding: EdgeInsets.zero,
                     children: [for (final (i, g) in _genres.indexed) _Genre(g, i, () => _nimm(g))],
                   ),
                 ),
@@ -170,7 +170,7 @@ class _SucheSeiteState extends State<SucheSeite> {
               if (hits.isEmpty) _laedt ? const Padding(padding: EdgeInsets.only(top: 120), child: Center(child: Dreher())) : Leer('search', 'Nichts zu „$_q“ gefunden'),
               for (final (i, m) in hits.take(40).indexed)
                 Padding(
-                  key: ValueKey(m.id), padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+                  key: ValueKey(m.id), padding: const EdgeInsets.fromLTRB(20, 0, 16, 4),
                   child: Auftritt(i, child: Bildzeile(
                     image: m.image, title: m.title, sub: [m.kind, if (!m.inLibrary) m.statusLabel ?? 'Nicht in der Mediathek'].join(' · '),
                     onTap: () {
@@ -179,7 +179,7 @@ class _SucheSeiteState extends State<SucheSeite> {
                     },
                     right: m.inLibrary
                         ? Rund('play', 'Abspielen', size: 40, onTap: () => abspielen(m))
-                        : m.statusLabel != null ? SizedBox.square(dimension: 40, child: Center(child: Ic(m.seerr == 5 ? 'check' : 'clock', size: 18, color: m.seerr == 5 ? f.okText : f.warm))) : Rund('plus', 'Anfragen', size: 40, onTap: () => anfrageBlatt(context, m, onDone: () => setState(() {}))),
+                        : m.statusLabel != null ? SizedBox.square(dimension: Mass.tipp, child: Center(child: Ic(m.seerr == 5 ? 'check' : 'clock', size: 18, color: m.seerr == 5 ? f.okText : f.warm))) : Rund('plus', 'Anfragen', size: 40, onTap: () => anfrageBlatt(context, m, onDone: () => setState(() {}))),
                   )),
                 ),
             ],

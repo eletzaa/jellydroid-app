@@ -39,14 +39,14 @@ class Jellydroid extends StatefulWidget {
 }
 
 class _JellydroidState extends State<Jellydroid> with WidgetsBindingObserver {
-  bool _pip = false;
+  bool _pip = false, _breit = breit;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    ausrichten();
     play.onRestore = oeffnePlayer;
     // iPhone: Bild in Bild geschlossen, ohne zur App zurückzukehren
     play.addListener(() {
@@ -107,6 +107,13 @@ class _JellydroidState extends State<Jellydroid> with WidgetsBindingObserver {
       cast.finder.stop();
     }
   }
+
+  /// Faltgeräte wechseln beim Aufklappen auf das große Display.
+  @override
+  void didChangeMetrics() => breit == _breit ? null : setState(() {
+        _breit = breit;
+        ausrichten(quer: vollbild == 'player');
+      });
 
   @override
   void didChangePlatformBrightness() => setState(() {});

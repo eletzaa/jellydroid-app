@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -19,10 +20,10 @@ import 'wege.dart';
 
 /// Rollende Seite mit Platz für Statusleiste und die Leiste unten.
 class Seite extends StatelessWidget {
-  const Seite({super.key, required this.children, this.onRefresh, this.oben = true, this.leiste = true, this.controller});
+  const Seite({super.key, required this.children, this.onRefresh, this.oben = true, this.leiste = true, this.schmal = false, this.controller});
   final List<Widget> children;
   final Future<void> Function()? onRefresh;
-  final bool oben, leiste;
+  final bool oben, leiste, schmal;
   final ScrollController? controller;
 
   @override
@@ -30,16 +31,17 @@ class Seite extends StatelessWidget {
     final mq = MediaQuery.of(context), top = mq.viewPadding.top;
     return Grund(
       child: Stack(children: [
-        CustomScrollView(
+        // Mit offener Tastatur endet die Seite darüber, sonst verdeckt sie das Eingabefeld
+        Padding(padding: EdgeInsets.only(bottom: mq.viewInsets.bottom), child: CustomScrollView(
           controller: controller, primary: controller == null ? null : false,
           physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()), keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           slivers: [
             if (oben) SliverPadding(padding: EdgeInsets.only(top: top)),
             if (onRefresh != null) CupertinoSliverRefreshControl(onRefresh: onRefresh, builder: (c, _, h, _, _) => Center(child: Opacity(opacity: (h / 60).clamp(0, 1), child: const Dreher(size: 24)))),
-            SliverList.list(children: children),
-            SliverPadding(padding: EdgeInsets.only(bottom: Leiste.hoehe(context) + 88 + mq.viewInsets.bottom)),
+            SliverPadding(padding: EdgeInsets.symmetric(horizontal: schmal ? math.max(0, (mq.size.width - Mass.schmal) / 2) : 0), sliver: SliverList.list(children: children)),
+            SliverPadding(padding: EdgeInsets.only(bottom: Leiste.hoehe(context) + 88)),
           ],
-        ),
+        )),
         // Inhalt läuft unter der Uhr weich aus
         if (oben)
           Positioned(top: 0, left: 0, right: 0, height: top, child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Farben.of(context).bg.withValues(alpha: .9), Farben.of(context).bg.withValues(alpha: 0)]))))),
@@ -174,7 +176,7 @@ class Leiste extends StatelessWidget {
                 filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
                 child: Container(
                   height: 76 + rand, padding: EdgeInsets.fromLTRB(4, 10, 4, rand), decoration: BoxDecoration(color: f.glas.withValues(alpha: .94), border: Border(top: BorderSide(color: f.a(.08)))),
-                  child: tabs,
+                  child: Schmal(child: tabs),
                 ),
               ),
             ),
@@ -211,8 +213,8 @@ class Mini extends StatelessWidget {
         r: 30, deckung: .86,
         child: Stack(children: [
           Padding(
-            padding: const EdgeInsets.all(7),
-            child: Row(spacing: 2, children: [
+            padding: const EdgeInsets.fromLTRB(7, 5, 5, 5),
+            child: Row( children: [
               Expanded(
                 child: Druck(
                   label: 'Wiedergabe auf ${s.geraet}', onTap: oeffneLaeuft,

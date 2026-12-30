@@ -10,6 +10,8 @@ import workmanager_apple
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    // Muss vor dem ersten Einplanen stehen, sonst beendet iOS die App. registerLaunchHandlers kennt nur Aufgaben früherer Starts.
+    WorkmanagerPlugin.registerPeriodicTask(withIdentifier: "de.jellydroid.app.neues")
     WorkmanagerPlugin.registerLaunchHandlers()
     WorkmanagerPlugin.setPluginRegistrantCallback { registry in
       GeneratedPluginRegistrant.register(with: registry)

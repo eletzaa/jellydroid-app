@@ -115,7 +115,7 @@ class Knopf extends StatelessWidget {
               child: busy ? Dreher(key: const ValueKey(0), size: small ? 14 : 18, color: fg) : Ic(icon!, key: ValueKey(icon), size: small ? 16 : 20, color: fg),
             ),
           );
-    final label = Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: disp(small ? 14 : 16, line: 20, color: fg));
+    final label = Text(text, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: disp(small ? 14 : 16, line: 20, color: fg));
     final inhalt = Row(mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
       ?kreis,
       if (kreis != null) const SizedBox(width: 10),
@@ -123,13 +123,14 @@ class Knopf extends StatelessWidget {
     ]);
     final pad = EdgeInsets.only(left: kreis == null ? (small ? 16 : 22) : 4, right: small ? 16 : 22);
     Widget w = glas && !primary
-        ? Glas(r: h / 2, child: Container(height: h, padding: pad, child: inhalt))
+        ? Glas(r: h / 2, child: Container(constraints: BoxConstraints(minHeight: h), padding: pad, child: inhalt))
         : Container(
-            height: h, padding: pad,
+            constraints: BoxConstraints(minHeight: h), padding: pad,
             decoration: primary ? BoxDecoration(color: f.ink, borderRadius: BorderRadius.circular(h / 2)) : _flaeche(f, r: h / 2),
             child: inhalt,
           );
     w = AnimatedOpacity(opacity: onTap == null && !busy ? .4 : 1, duration: Zeit.kurz, child: w);
+    if (h < Mass.tipp) w = Padding(padding: EdgeInsets.symmetric(vertical: (Mass.tipp - h) / 2), child: w);
     return Druck(onTap: busy ? null : onTap, label: text, scale: wide ? .98 : .96, child: w);
   }
 }
@@ -174,9 +175,7 @@ class Rund extends StatelessWidget {
         child: kind,
       );
     }
-    // Trefferfläche mindestens 44
-    final rand = math.max(0.0, (44 - size) / 2);
-    return Druck(onTap: onTap, onLong: onLong, label: label, child: rand == 0 ? w : SizedBox(width: size, height: 44, child: Center(child: w)));
+    return Druck(onTap: onTap, onLong: onLong, label: label, child: size >= Mass.tipp ? w : SizedBox.square(dimension: Mass.tipp, child: Center(child: w)));
   }
 }
 
@@ -192,7 +191,7 @@ class Chip2 extends StatelessWidget {
     return Druck(
       onTap: onTap, label: text, selected: sel,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(vertical: 6),
         child: AnimatedContainer(
           duration: Zeit.von(context, Zeit.kurz),
           height: 36, padding: const EdgeInsets.symmetric(horizontal: 16), alignment: Alignment.center,
@@ -206,7 +205,7 @@ class Chip2 extends StatelessWidget {
 
 /// Waagerechte Auswahl. Der gewählte Chip rückt ins Bild.
 class Chips extends StatefulWidget {
-  const Chips(this.names, this.current, this.onPick, {super.key, this.pad = const EdgeInsets.fromLTRB(Mass.rand, 0, Mass.rand, 14)});
+  const Chips(this.names, this.current, this.onPick, {super.key, this.pad = const EdgeInsets.fromLTRB(Mass.rand, 0, Mass.rand, 12)});
   final List<String> names;
   final int current;
   final ValueChanged<int> onPick;
@@ -289,7 +288,7 @@ class Zeile extends StatelessWidget {
   Widget build(BuildContext context) {
     final f = Farben.of(context);
     final w = Container(
-      constraints: const BoxConstraints(minHeight: Mass.zeile), padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
+      constraints: const BoxConstraints(minHeight: Mass.zeile), padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 3),
       child: Row(spacing: 12, children: [
         if (icon != null) Ic(icon!, color: f.dim),
         Expanded(child: Text(text, style: txt(16, line: 21, color: f.ink))),
@@ -406,7 +405,7 @@ class _ListeState extends State<Liste> with SingleTickerProviderStateMixin {
     final box = context.findRenderObject()! as RenderBox, over = Overlay.of(context).context.findRenderObject()! as RenderBox;
     final y = box.localToGlobal(Offset.zero, ancestor: over).dy, pad = MediaQuery.viewPaddingOf(context);
     final unten = over.size.height - y - box.size.height - math.max(12, pad.bottom), oben = y - math.max(12, pad.top);
-    final want = widget.options.length * 44.0 + 16;
+    final want = widget.options.length * Mass.tipp + 16;
     _hoch = want > unten && oben > unten;
     _max = math.max(110, math.min(want, _hoch ? oben : unten));
     setState(() => _open = true);
@@ -456,14 +455,14 @@ class _ListeState extends State<Liste> with SingleTickerProviderStateMixin {
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(18),
                           child: SingleChildScrollView(
-                            controller: ScrollController(initialScrollOffset: math.max(0, math.min(widget.current * 44.0 - _max / 2 + 30, widget.options.length * 44.0 + 16 - _max))),
+                            controller: ScrollController(initialScrollOffset: math.max(0, math.min(widget.current * Mass.tipp - _max / 2 + 30, widget.options.length * Mass.tipp + 16 - _max))),
                             child: IntrinsicWidth(
                               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                                 for (final (i, o) in widget.options.indexed)
                                   Druck(
                                     onTap: () => _close(i), label: o, selected: i == widget.current, scale: .98,
                                     child: Container(
-                                      height: 44, padding: const EdgeInsets.symmetric(horizontal: 16), alignment: Alignment.centerLeft,
+                                      height: Mass.tipp, padding: const EdgeInsets.symmetric(horizontal: 16), alignment: Alignment.centerLeft,
                                       decoration: BoxDecoration(color: i == widget.current ? Farben.ok : null, borderRadius: BorderRadius.circular(18)),
                                       child: Text(o, maxLines: 1, overflow: TextOverflow.ellipsis, style: txt(15, line: 20, color: i == widget.current ? Farben.okInk : f.ink)),
                                     ),
@@ -497,16 +496,17 @@ class Stufen extends StatelessWidget {
     final f = Farben.of(context);
     Widget k(String i, String l, int d) => _Halten(
           onStep: () => onStep(d), label: '$text $l',
-          child: Container(width: 36, height: 36, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: f.a(.12)), child: Ic(i, size: 14, color: f.ink)),
+          child: SizedBox.square(dimension: Mass.tipp, child: Center(child: Container(width: 36, height: 36, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: f.a(.12)), child: Ic(i, size: 14, color: f.ink)))),
         );
-    return Zeile(text, right: Container(
-      height: 44, padding: const EdgeInsets.all(4), decoration: BoxDecoration(color: f.a(.10), borderRadius: BorderRadius.circular(22)),
-      child: Row(mainAxisSize: MainAxisSize.min, spacing: 4, children: [
+    // Die Kapsel ist 44 hoch, die Tippflächen reichen 2 darüber hinaus
+    return Zeile(text, right: Stack(children: [
+      Positioned.fill(child: Padding(padding: const EdgeInsets.all(2), child: DecoratedBox(decoration: BoxDecoration(color: f.a(.10), borderRadius: BorderRadius.circular(22))))),
+      Row(mainAxisSize: MainAxisSize.min, children: [
         k('minus', 'weniger', -1),
-        ConstrainedBox(constraints: const BoxConstraints(minWidth: 58), child: Text(value, textAlign: TextAlign.center, style: disp(14, w: FontWeight.w500, line: 18, color: f.ink, ziffern: true))),
+        ConstrainedBox(constraints: const BoxConstraints(minWidth: 54), child: Text(value, textAlign: TextAlign.center, style: disp(14, w: FontWeight.w500, line: 18, color: f.ink, ziffern: true))),
         k('plus', 'mehr', 1),
       ]),
-    ));
+    ]));
   }
 }
 
@@ -592,12 +592,15 @@ class Umschalter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = Farben.of(context);
-    return Container(
-      height: 44, padding: const EdgeInsets.all(4), decoration: BoxDecoration(color: f.a(.08), borderRadius: BorderRadius.circular(22)),
+    return SizedBox(
+      height: Mass.tipp,
       child: Stack(children: [
-        AnimatedAlign(
-          duration: Zeit.von(context, Zeit.feder), curve: Zeit.federn, alignment: Alignment(names.length < 2 ? 0 : current * 2 / (names.length - 1) - 1, 0),
-          child: FractionallySizedBox(widthFactor: 1 / names.length, child: DecoratedBox(decoration: BoxDecoration(color: f.a(.18), borderRadius: BorderRadius.circular(18)), child: const SizedBox.expand())),
+        Container(
+          margin: const EdgeInsets.symmetric(vertical: 2), padding: const EdgeInsets.all(4), decoration: BoxDecoration(color: f.a(.08), borderRadius: BorderRadius.circular(22)),
+          child: AnimatedAlign(
+            duration: Zeit.von(context, Zeit.feder), curve: Zeit.federn, alignment: Alignment(names.length < 2 ? 0 : current * 2 / (names.length - 1) - 1, 0),
+            child: FractionallySizedBox(widthFactor: 1 / names.length, child: DecoratedBox(decoration: BoxDecoration(color: f.a(.18), borderRadius: BorderRadius.circular(18)), child: const SizedBox.expand())),
+          ),
         ),
         Row(children: [
           for (final (i, n) in names.indexed)
@@ -609,13 +612,15 @@ class Umschalter extends StatelessWidget {
 }
 
 class Feld extends StatelessWidget {
-  const Feld({super.key, this.label, required this.controller, this.hint, this.onChanged, this.onDone, this.passwort = false, this.auto = false, this.adresse = false, this.lead, this.trail, this.h = 52, this.focus, this.action, this.fill});
+  const Feld({super.key, this.label, required this.controller, this.hint, this.onChanged, this.onDone, this.passwort = false, this.auto = false, this.adresse = false, this.lead, this.trail, this.h = 52, this.focus, this.action, this.fill, this.unten = 20});
   final String? label, hint;
   final TextEditingController controller;
   final ValueChanged<String>? onChanged, onDone;
   final bool passwort, auto, adresse;
   final Widget? lead, trail;
-  final double h;
+
+  /// [unten]: so viel bleibt unter dem Feld sichtbar, wenn die Tastatur aufgeht.
+  final double h, unten;
   final FocusNode? focus;
   final TextInputAction? action;
   final Iterable<String>? fill;
@@ -623,11 +628,12 @@ class Feld extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = Farben.of(context);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (label != null) Padding(padding: const EdgeInsets.fromLTRB(20, 0, 0, 8), child: Text(label!, style: txt(14, line: 20, color: f.dim))),
-      ConstrainedBox(
+    final feld = Semantics(
+      label: label ?? hint,
+      child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: h),
         child: CupertinoTextField(
+          scrollPadding: EdgeInsets.fromLTRB(20, 20, 20, unten),
           controller: controller, focusNode: focus, autofocus: auto, obscureText: passwort, onChanged: onChanged, onSubmitted: onDone, placeholder: hint, prefix: lead, suffix: trail,
           autocorrect: false, enableSuggestions: !adresse && !passwort, textCapitalization: TextCapitalization.none, keyboardType: adresse ? TextInputType.url : TextInputType.text, textInputAction: action, autofillHints: fill,
           padding: EdgeInsets.fromLTRB(lead == null ? 20 : 10, (h - 23) / 2, trail == null ? 20 : 8, (h - 23) / 2), cursorColor: f.ink, keyboardAppearance: f.dark ? Brightness.dark : Brightness.light,
@@ -635,6 +641,11 @@ class Feld extends StatelessWidget {
           decoration: BoxDecoration(color: f.a(.08), borderRadius: BorderRadius.circular(h / 2), border: Border.all(color: f.a(.2))),
         ),
       ),
+    );
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (label != null) Padding(padding: const EdgeInsets.fromLTRB(20, 0, 0, 8), child: ExcludeSemantics(child: Text(label!, style: txt(14, line: 20, color: f.dim)))),
+      // Mit Knopf im Feld bleiben beide für Screenreader getrennt
+      trail == null ? MergeSemantics(child: feld) : feld,
     ]);
   }
 }
@@ -953,6 +964,15 @@ class Auftritt extends StatelessWidget {
 
 // ---------- Seiten ----------
 
+/// Begrenzt Formulare und Bedienung auf breiten Geräten.
+class Schmal extends StatelessWidget {
+  const Schmal({super.key, required this.child, this.links = false});
+  final Widget child;
+  final bool links;
+  @override
+  Widget build(BuildContext context) => Align(alignment: links ? Alignment.topLeft : Alignment.topCenter, heightFactor: 1, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: Mass.schmal), child: child));
+}
+
 /// Grund jeder Seite: Hintergrundfarbe mit warmem Schein links.
 class Grund extends StatelessWidget {
   const Grund({super.key, required this.child});
@@ -986,8 +1006,8 @@ class Kopf extends StatelessWidget {
   final List<Widget> actions;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 16, 12),
-        child: SizedBox(height: 48, child: Row(spacing: 8, children: [
+        padding: const EdgeInsets.fromLTRB(20, 8, 14, 12),
+        child: SizedBox(height: 48, child: Row(spacing: 4, children: [
           Expanded(child: Semantics(header: true, child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(32, w: FontWeight.w700, line: 38, spacing: -.028, color: Farben.of(context).ink)))),
           ...actions,
         ])),
@@ -1002,8 +1022,8 @@ class Unterkopf extends StatelessWidget {
   final VoidCallback? onBack;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-        child: Row(spacing: 12, children: [
+        padding: const EdgeInsets.fromLTRB(14, 6, 14, 18),
+        child: Row(spacing: 10, children: [
           Rund('back', 'Zurück', ic: 20, onTap: onBack ?? () => Navigator.of(context).maybePop()),
           Expanded(child: Semantics(header: true, child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(22, w: FontWeight.w700, line: 28, spacing: -.02, color: Farben.of(context).ink)))),
           ?right,
@@ -1134,7 +1154,7 @@ class _BlattState extends State<_Blatt> {
                       child: Column(children: [
                         Container(width: 36, height: 5, margin: EdgeInsets.only(top: ios ? 8 : 14), decoration: BoxDecoration(color: f.a(.28), borderRadius: BorderRadius.circular(3))),
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(24, 8, 16, 8),
+                          padding: const EdgeInsets.fromLTRB(24, 4, 12, 4),
                           child: Row(children: [
                             Expanded(child: Semantics(header: true, child: Text(widget.r.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: disp(22, w: FontWeight.w700, line: 28, spacing: -.02, color: f.ink)))),
                             Rund('close', 'Schließen', size: 40, ic: 16, onTap: () => Navigator.of(context).pop()),
@@ -1169,7 +1189,7 @@ class Meldung {
     final weg = ValueNotifier(false);
     late final OverlayEntry e;
     e = _e = OverlayEntry(builder: (c) {
-      final quer = MediaQuery.orientationOf(c) == Orientation.landscape;
+      final quer = MediaQuery.sizeOf(c).height < 500;
       return Positioned(
         left: 24, right: 24, bottom: (quer ? 90 : 182) + MediaQuery.viewInsetsOf(c).bottom,
         child: IgnorePointer(

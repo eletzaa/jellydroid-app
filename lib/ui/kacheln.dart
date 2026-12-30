@@ -8,7 +8,7 @@ import 'bausteine.dart';
 
 void zeigeDetail(Media m) => seite(DetailSeite(m));
 
-/// Kachel mit Bild 16:9, Titel und einer Zeile darunter.
+/// Kachel mit Bild 16:9, Titel und einer Zeile darunter. Im Raster (ohne [w]) darf der Titel zwei Zeilen haben.
 class Kachel extends StatelessWidget {
   const Kachel(this.m, {super.key, this.w, this.sub, this.fortschritt = false, this.spielt = false, this.onTap, this.title});
   final Media m;
@@ -37,7 +37,7 @@ class Kachel extends StatelessWidget {
             if (fortschritt && m.progress > 0) Positioned(left: 10, right: 10, bottom: 10, child: Balken(m.progress, color: Farben.weiss, back: Farben.weiss.withValues(alpha: .32))),
           ]),
           const SizedBox(height: 9),
-          Text(t, maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(15, line: 19, color: f.ink)),
+          Text(t, maxLines: w == null ? 2 : 1, overflow: TextOverflow.ellipsis, style: disp(15, line: 19, color: f.ink)),
           Text(sub ?? m.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: txt(13, line: 18, color: f.dim, ziffern: true)),
         ]),
       ),
@@ -77,7 +77,7 @@ class Bildzeile extends StatelessWidget {
     final f = Farben.of(context);
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 76),
-      child: Row(spacing: 10, children: [
+      child: Row(spacing: 6, children: [
         Expanded(
           child: Druck(
             onTap: onTap, scale: .98,

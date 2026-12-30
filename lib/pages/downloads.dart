@@ -22,7 +22,7 @@ class DownloadListe extends StatelessWidget {
             if (l.isEmpty) Leer('install', 'Noch keine Downloads', children: [if (!nurFertige) Knopf('Zur Mediathek', icon: 'lib', primary: true, onTap: () => mediathekTeil.value = 0)]),
             for (final d in l)
               Padding(
-                key: ValueKey(d.id), padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+                key: ValueKey(d.id), padding: const EdgeInsets.fromLTRB(20, 0, 16, 4),
                 child: Bildzeile(
                   image: downloads.poster(d) ?? d.media.image, title: d.media.title,
                   sub: [
