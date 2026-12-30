@@ -27,7 +27,7 @@ Fehlt der Knopf, ist unter „Geschäftliches“ noch ein Vertrag zu bestätigen
 
 ## 3. API-Schlüssel
 
-[Benutzer und Zugriff, Integrationen](https://appstoreconnect.apple.com/access/integrations/api) öffnen und unter „Teamschlüssel“ einen Schlüssel mit der Rolle **Admin** erstellen. Mit einer kleineren Rolle darf der Workflow kein Verteilungszertifikat benutzen. Die `.p8`-Datei lässt sich nur einmal laden.
+[Benutzer und Zugriff, Integrationen](https://appstoreconnect.apple.com/access/integrations/api) öffnen und unter „Teamschlüssel“ einen Schlüssel mit der Rolle **Admin** erstellen. Mit einer kleineren Rolle darf der Workflow kein Verteilungszertifikat anlegen. Die `.p8`-Datei lässt sich nur einmal laden.
 
 Gibt es schon einen Admin-Schlüssel samt `.p8`-Datei, passt er auch hier.
 
@@ -48,6 +48,8 @@ Die Werte gehören nur in diese Secrets, nicht in Dateien oder Nachrichten.
 
 Der Workflow muss auf `main` liegen. Dann [TestFlight](https://github.com/eletzaa/jellydroid-app/actions/workflows/testflight.yml) öffnen und „Run workflow“ drücken. Die Build-Nummer zählt von selbst hoch, die Version steht in `pubspec.yaml`.
 
+Der Workflow legt bei jedem Lauf ein eigenes Verteilungszertifikat an und widerruft es danach. Die Signatur von Xcode lehnt Apple ab, solange im Teamnamen ein Umlaut steht ([Apple-Forum](https://developer.apple.com/forums/thread/843700)).
+
 ## 6. Testen
 
 In App Store Connect bei der App unter „TestFlight“ mit `+` neben „Interne Tests“ eine Gruppe anlegen, die automatische Verteilung einschalten und dich hinzufügen. Interne Tester brauchen keine Prüfung durch Apple. Danach erscheint die App in [TestFlight](https://apps.apple.com/app/testflight/id899247664) auf dem iPhone. Ein Build läuft 90 Tage.
@@ -57,6 +59,7 @@ In App Store Connect bei der App unter „TestFlight“ mit `+` neben „Interne
 - „Es fehlen Secrets“: Schritt 4.
 - „Cloud signing permission error“: Der Schlüssel hat nicht die Rolle Admin.
 - „No suitable application records were found“: Schritt 2 fehlt oder die Bundle-ID ist eine andere.
+- Bricht ein Lauf vor „Zertifikat widerrufen“ ganz ab, bleibt sein Zertifikat unter [Certificates](https://developer.apple.com/account/resources/certificates/list) stehen und lässt sich dort widerrufen.
 - Sonst liegt am Lauf das Artefakt `testflight-logs`.
 
 ## Vor einer Veröffentlichung im App Store
