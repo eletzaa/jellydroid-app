@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../ui/bausteine.dart';
+import '../ui/liquid.dart';
 
 /// Display ab 600 dp an der kurzen Seite.
 bool get breit {
@@ -58,7 +59,11 @@ class Vollbildwaechter extends NavigatorObserver {
   void _neu() => vollbild = _stapel.lastOrNull;
   @override
   void didPush(Route route, Route? previousRoute) {
-    if (route is Vollbild) _stapel.add(route.name);
+    if (route is Vollbild) {
+      _stapel.add(route.name);
+      vollbilder.value++;
+      route.completed.whenComplete(() => vollbilder.value--);
+    }
     _neu();
   }
 
@@ -73,7 +78,11 @@ class Vollbildwaechter extends NavigatorObserver {
   @override
   void didReplace({Route? newRoute, Route? oldRoute}) {
     if (oldRoute is Vollbild) _stapel.remove(oldRoute.name);
-    if (newRoute is Vollbild) _stapel.add(newRoute.name);
+    if (newRoute is Vollbild) {
+      _stapel.add(newRoute.name);
+      vollbilder.value++;
+      newRoute.completed.whenComplete(() => vollbilder.value--);
+    }
     _neu();
   }
 }

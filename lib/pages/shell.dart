@@ -163,7 +163,7 @@ class Leiste extends StatelessWidget {
           const Mini(),
           const SizedBox(height: 8),
           if (Native.glas)
-            SizedBox(height: _tabs(context), child: ValueListenableBuilder(valueListenable: reiter, builder: (_, cur, _) => GlasTabs(_t, cur: cur, onTap: _tipp, dunkel: f.dark, farbe: f.ink)))
+            SizedBox(height: _tabs(context), child: ValueListenableBuilder(valueListenable: reiter, builder: (_, cur, _) => GlasTabs(_t, ersatz: tabs, cur: cur, onTap: _tipp, dunkel: f.dark, farbe: f.ink)))
           else if (istIos)
             Container(
               margin: EdgeInsets.fromLTRB(16, 0, 16, rand), height: 66, constraints: const BoxConstraints(maxWidth: 480),
