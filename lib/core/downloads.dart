@@ -74,6 +74,8 @@ class Downloads extends ChangeNotifier {
     }
     if (!Platform.isAndroid && !Platform.isIOS) return;
     FileDownloader().updates.listen(_update);
+    // Höchstens zwei gleichzeitig, sonst rechnet der Server eine ganze Staffel auf einmal um
+    await FileDownloader().configure(globalConfig: (Config.holdingQueue, (2, null, null)), androidConfig: (Config.runInForeground, Config.always));
     if (Platform.isAndroid) {
       FileDownloader().configureNotification(running: const TaskNotification('{displayName}', 'Wird geladen'), complete: null, progressBar: true);
     }
@@ -125,7 +127,7 @@ class Downloads extends ChangeNotifier {
 
   DownloadTask _task(Download d, String url) => DownloadTask(
         taskId: d.id, url: url, filename: d.file, directory: '$_dir/${d.id}', baseDirectory: BaseDirectory.applicationSupport, updates: Updates.statusAndProgress, requiresWiFi: app.wahl.b('dlw'),
-        retries: 3, allowPause: true, displayName: [d.media.title, d.media.label].whereType<String>().join(' · '), headers: {...app.jf.headers, 'Known-Content-Length': '${d.size}'},
+        retries: 3, allowPause: true, priority: 0, displayName: [d.media.title, d.media.label].whereType<String>().join(' · '), headers: {...app.jf.headers, 'Known-Content-Length': '${d.size}'},
       );
 
   Future<void> _start(Download d) async {
@@ -194,7 +196,10 @@ class Downloads extends ChangeNotifier {
             d.state = 'warten';
           case TaskStatus.complete:
             await _finish(d);
-          case TaskStatus.failed || TaskStatus.notFound || TaskStatus.canceled:
+          case TaskStatus.canceled:
+            d.state = 'pause';
+            d.progress = 0;
+          case TaskStatus.failed || TaskStatus.notFound:
             d.state = 'fehler';
         }
         _save();

@@ -3,7 +3,10 @@ import 'dart:io';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:jellydroid/core/app.dart';
 import 'package:jellydroid/core/downloads.dart';
+import 'package:jellydroid/core/models.dart';
+import 'package:jellydroid/core/store.dart';
 import 'package:jellydroid/player/native.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -113,6 +116,30 @@ void main() {
       final (gesamt, frei) = await Native.space();
       expect(gesamt, greaterThan(frei));
       expect(frei, greaterThan(0));
+    });
+  });
+
+  testWidgets('Film laden und ohne Server abspielen', (t) async {
+    await t.runAsync(() async {
+      await bild(t);
+      await Store.init();
+      app.jf.url = '$server/jf';
+      await Store.setSecret('jf.token', 'test');
+      await Store.prefs.setString('jf.user', 'lena');
+      await downloads.init();
+      await downloads.removeAll();
+      await downloads.add(Media(id: 'film', type: 'Movie', name: 'Test', runtime: const Duration(seconds: 20)), 1);
+      final d = downloads.of('film')!;
+      await warte(() => d.done || d.state == 'fehler', 'Download (${d.state})', s: 60);
+      expect(d.state, 'fertig');
+      expect((d.subs.length, d.audios.length), (1, 1));
+      expect(d.size, greaterThan(100000));
+      await oeffne(downloads.path(d), start: 10000);
+      await warte(() => pos > 10800 && stand['playing'] == true, 'Wiedergabe ab 10 s');
+      await Native.close();
+      expect(fehler, null);
+      await downloads.remove(d);
+      expect(File(downloads.path(d)).existsSync(), false);
     });
   });
 }
