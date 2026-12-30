@@ -1,0 +1,67 @@
+# Lädt die App zu TestFlight hoch. Start von Hand: Actions, "TestFlight", Run workflow.
+# Braucht die Secrets APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID und ASC_KEY_P8, siehe TESTFLIGHT.md.
+name: TestFlight
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: testflight
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER: 3.50.4
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  testflight:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Zugangsdaten prüfen
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          fehlt=""
+          for n in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do [ -n "${!n}" ] || fehlt="$fehlt $n"; done
+          if [ -n "$fehlt" ]; then echo "::error::Es fehlen Secrets:$fehlt. Anleitung: TESTFLIGHT.md"; exit 1; fi
+          printf '%s\n' "$ASC_KEY_P8" > $RUNNER_TEMP/key.p8
+          grep -q "BEGIN PRIVATE KEY" $RUNNER_TEMP/key.p8 || { echo "::error::ASC_KEY_P8 muss den ganzen Inhalt der .p8-Datei enthalten, mit der Zeile BEGIN PRIVATE KEY"; exit 1; }
+      - run: git clone --depth 1 -b $FLUTTER https://github.com/flutter/flutter.git $RUNNER_TEMP/flutter && echo $RUNNER_TEMP/flutter/bin >> $GITHUB_PATH
+      - run: flutter pub get
+      - name: Archiv bauen
+        run: |
+          flutter build ios --release --config-only --no-codesign --build-number=$((GITHUB_RUN_NUMBER + 100))
+          xcodebuild archive -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath $RUNNER_TEMP/Jellydroid.xcarchive CODE_SIGNING_ALLOWED=NO > $RUNNER_TEMP/archive.log 2>&1 || { grep -E "error:|FAILED" $RUNNER_TEMP/archive.log; exit 1; }
+      - name: Signieren und hochladen
+        run: |
+          cat > $RUNNER_TEMP/export.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath $RUNNER_TEMP/Jellydroid.xcarchive -exportOptionsPlist $RUNNER_TEMP/export.plist -exportPath $RUNNER_TEMP/export \
+            -allowProvisioningUpdates -authenticationKeyPath $RUNNER_TEMP/key.p8 -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | tee $RUNNER_TEMP/export.log
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: testflight-logs
+          path: ${{ runner.temp }}/*.log
+      - if: always()
+        run: rm -f $RUNNER_TEMP/key.p8

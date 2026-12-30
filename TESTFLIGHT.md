@@ -33,7 +33,7 @@ Gibt es schon einen Admin-Schlüssel samt `.p8`-Datei, passt er auch hier.
 
 ## 4. Secrets eintragen
 
-Im Repository unter [Settings, Secrets and variables, Actions](https://github.com/eletzaa/jellydroidtv/settings/secrets/actions):
+Im Repository unter [Settings, Secrets and variables, Actions](https://github.com/eletzaa/jellydroid-app/settings/secrets/actions):
 
 | Name | Inhalt |
 |---|---|
@@ -46,7 +46,7 @@ Die Werte gehören nur in diese Secrets, nicht in Dateien oder Nachrichten.
 
 ## 5. Hochladen
 
-Der Workflow muss auf `main` liegen. Dann [Handy-App zu TestFlight](https://github.com/eletzaa/jellydroidtv/actions/workflows/handy-testflight.yml) öffnen und „Run workflow“ drücken. Die Build-Nummer zählt von selbst hoch, die Version steht in `pubspec.yaml`.
+Der Workflow muss auf `main` liegen. Dann [TestFlight](https://github.com/eletzaa/jellydroid-app/actions/workflows/testflight.yml) öffnen und „Run workflow“ drücken. Die Build-Nummer zählt von selbst hoch, die Version steht in `pubspec.yaml`.
 
 ## 6. Testen
 

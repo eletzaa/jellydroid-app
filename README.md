@@ -1,6 +1,6 @@
 # Jellydroid für iPhone und Android
 
-Eigene App für Filme und Serien aus Jellyfin, mit eigenem Player, Downloads, Anfragen über Seerr und Fernbedienung für den [Jellydroid-Fernseher](../launcher). Ein Code für beide Systeme, gebaut mit Flutter.
+Eigene App für Filme und Serien aus Jellyfin, mit eigenem Player, Downloads, Anfragen über Seerr und Fernbedienung für den [Jellydroid-Fernseher](https://github.com/eletzaa/jellydroidtv). Ein Code für beide Systeme, gebaut mit Flutter.
 
 | Ordner | Inhalt |
 |---|---|
@@ -14,12 +14,12 @@ Eigene App für Filme und Serien aus Jellyfin, mit eigenem Player, Downloads, An
 
 ## Bauen
 
-Flutter 3.50.4, danach im Ordner `handy`:
+Flutter 3.50.4, danach:
 
 - Tests: `flutter analyze && flutter test`
-- Android: `flutter build apk --release --target-platform android-arm64`. Signiert mit demselben Schlüssel wie der Launcher, siehe [BAUEN.md](../BAUEN.md)
+- Android: `flutter build apk --release --target-platform android-arm64`. Signiert mit demselben Schlüssel wie der Launcher, siehe [BAUEN.md](https://github.com/eletzaa/jellydroidtv/blob/main/BAUEN.md)
 - iPhone: `flutter build ios` auf einem Mac oder über GitHub, siehe [TESTFLIGHT.md](TESTFLIGHT.md)
 
 ## Lizenz
 
-GPL-3.0 wie das ganze Projekt. Die Schrift Inter steht unter der SIL Open Font License (`assets/schrift/OFL.txt`).
+GPL-3.0, siehe [LICENSE](LICENSE). Die Schrift Inter steht unter der SIL Open Font License (`assets/schrift/OFL.txt`).

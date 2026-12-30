@@ -24,11 +24,11 @@ android {
         versionName = flutter.versionName
     }
 
-    // Derselbe Schlüssel wie beim Launcher, siehe BAUEN.md › Signatur
+    // Derselbe Schlüssel wie beim Launcher, siehe BAUEN.md › Signatur in eletzaa/jellydroidtv
     val b64 = System.getenv("JELLYDROID_KEYSTORE_B64")?.trim()?.ifEmpty { null }
     val file = System.getenv("JELLYDROID_KEYSTORE")?.let { File(it) }
         ?: b64?.let { File(layout.buildDirectory.get().asFile, "jellydroid.keystore").apply { parentFile.mkdirs(); writeBytes(Base64.getMimeDecoder().decode(it)) } }
-        ?: rootProject.file("../../launcher/signing/debug.keystore")
+        ?: rootProject.file("signing/debug.keystore")
     if (file.exists()) signingConfigs.create("jellydroid") {
         storeFile = file
         storePassword = "android"

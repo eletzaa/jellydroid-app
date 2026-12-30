@@ -1,0 +1,119 @@
+# Analyse, Tests und Player-Test im Android-Emulator bei jedem Pull Request.
+# Der iPhone-Simulator läuft nur beim Start von Hand, weil Mac-Minuten in privaten Repos zehnfach zählen.
+name: Prüfen
+
+on:
+  pull_request:
+    paths-ignore: ['**.md', 'graphify-out/**']
+  workflow_dispatch:
+
+concurrency:
+  group: pruefen-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER: 3.50.4
+
+jobs:
+  pruefen:
+    name: Analyse und Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: git clone --depth 1 -b $FLUTTER https://github.com/flutter/flutter.git $RUNNER_TEMP/flutter && echo $RUNNER_TEMP/flutter/bin >> $GITHUB_PATH
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ANDROID_AVD_HOME: /home/runner/.android/avd
+    steps:
+      - uses: actions/checkout@v7
+      - run: git clone --depth 1 -b $FLUTTER https://github.com/flutter/flutter.git $RUNNER_TEMP/flutter && echo $RUNNER_TEMP/flutter/bin >> $GITHUB_PATH
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - name: Testfilme
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq ffmpeg > /dev/null
+          tool/testfilme.sh $RUNNER_TEMP/filme
+      - name: Bauen
+        run: flutter build apk --debug --target integration_test/player_test.dart
+      - name: Emulator starten
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          mkdir -p $ANDROID_AVD_HOME
+          S=$ANDROID_HOME/cmdline-tools/latest/bin
+          yes | $S/sdkmanager --install "emulator" "platform-tools" "system-images;android-35;google_apis;x86_64" > /dev/null
+          echo no | $S/avdmanager create avd -n test -k "system-images;android-35;google_apis;x86_64" -d pixel_6
+          nohup $ANDROID_HOME/emulator/emulator -avd test -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 3072 > $RUNNER_TEMP/emulator.log 2>&1 &
+          timeout 300 $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { cat $RUNNER_TEMP/emulator.log; exit 1; }
+          $ANDROID_HOME/platform-tools/adb reverse tcp:9123 tcp:9123
+      - name: Player testen
+        run: |
+          nohup python3 tool/server.py $RUNNER_TEMP/filme 9123 > /dev/null 2>&1 &
+          timeout 900 flutter test integration_test/player_test.dart -d emulator-5554
+      - name: App starten
+        if: ${{ !cancelled() }}
+        run: |
+          flutter build apk --debug
+          A=$ANDROID_HOME/platform-tools/adb
+          $A install -r build/app/outputs/flutter-apk/app-debug.apk && $A shell am start -W -n de.jellydroid.app/.MainActivity
+          sleep 12 && $A exec-out screencap -p > $RUNNER_TEMP/android.png
+          $A logcat -d > $RUNNER_TEMP/logcat.txt
+          ffmpeg -loglevel error -i $RUNNER_TEMP/android.png -vf scale=300:-1 -q:v 6 $RUNNER_TEMP/klein.jpg && echo "BILD $(base64 < $RUNNER_TEMP/klein.jpg | tr -d '\n')"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: android
+          path: |
+            ${{ runner.temp }}/android.png
+            ${{ runner.temp }}/logcat.txt
+            ${{ runner.temp }}/emulator.log
+
+  ios:
+    name: iOS
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: git clone --depth 1 -b $FLUTTER https://github.com/flutter/flutter.git $RUNNER_TEMP/flutter && echo $RUNNER_TEMP/flutter/bin >> $GITHUB_PATH
+      - run: flutter pub get
+      - name: Für das iPhone bauen, ohne Signatur
+        run: flutter build ios --release --no-codesign
+      - name: Simulator starten
+        run: |
+          ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print([x["udid"] for r in sorted(d) for x in d[r] if "iOS" in r and x["name"].startswith("iPhone")][-1])')
+          echo "SIM=$ID" >> $GITHUB_ENV
+          xcrun simctl boot $ID && xcrun simctl bootstatus $ID
+      - name: Testfilme
+        run: |
+          brew list ffmpeg > /dev/null 2>&1 || brew install -q ffmpeg
+          tool/testfilme.sh $RUNNER_TEMP/filme
+      - name: Player testen
+        timeout-minutes: 20
+        run: |
+          nohup python3 tool/server.py $RUNNER_TEMP/filme 9123 > /dev/null 2>&1 &
+          flutter test integration_test/player_test.dart -d $SIM
+      - name: App starten
+        if: ${{ !cancelled() }}
+        run: |
+          flutter build ios --simulator --debug
+          xcrun simctl install $SIM build/ios/iphonesimulator/Runner.app
+          xcrun simctl launch $SIM de.jellydroid.app
+          sleep 15 && xcrun simctl io $SIM screenshot $RUNNER_TEMP/ios.png
+          ffmpeg -loglevel error -i $RUNNER_TEMP/ios.png -vf scale=300:-1 -q:v 6 $RUNNER_TEMP/klein.jpg && echo "BILD $(base64 < $RUNNER_TEMP/klein.jpg | tr -d '\n')"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: ios
+          path: ${{ runner.temp }}/ios.png
