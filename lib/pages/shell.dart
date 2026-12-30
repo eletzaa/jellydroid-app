@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../core/app.dart';
 import '../core/cast.dart';
 import '../core/tv.dart';
+import '../player/native.dart';
 import '../player/play.dart';
 import '../ui/bausteine.dart';
 import 'abspielen.dart';
@@ -119,6 +120,9 @@ class Leiste extends StatelessWidget {
   static VoidCallback? nachOben;
   static const _t = [('Start', 'house'), ('Entdecken', 'compass'), ('Mediathek', 'lib'), ('Fernseher', 'remote')];
 
+  /// Auf Liquid Glass scheint der Inhalt durch, dort braucht die Schrift mehr Deckung.
+  static double get _blass => Native.glas ? .88 : .66;
+
   static double _rand(BuildContext c) => istIos ? (MediaQuery.viewPaddingOf(c).bottom - 8).clamp(12, 26).toDouble() : MediaQuery.viewPaddingOf(c).bottom;
   static double hoehe(BuildContext c) => istIos ? 66 + _rand(c) + 12 : 76 + _rand(c) + 12;
 
@@ -141,10 +145,10 @@ class Leiste extends StatelessWidget {
               child: istIos
                   ? AnimatedContainer(
                       duration: Zeit.von(context, Zeit.kurz), decoration: BoxDecoration(color: f.a(i == cur ? .14 : 0), borderRadius: BorderRadius.circular(28)),
-                      child: Column(mainAxisAlignment: MainAxisAlignment.center, spacing: 2, children: [Ic(ic, size: 23, color: f.a(i == cur ? 1 : .66)), _name(f, l, i == cur, 11, 13)]),
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, spacing: 2, children: [Ic(ic, size: 23, color: f.a(i == cur ? 1 : _blass)), _name(f, l, i == cur, 11, 13)]),
                     )
                   : Column(spacing: 2, children: [
-                      AnimatedContainer(duration: Zeit.von(context, Zeit.kurz), width: 60, height: 32, alignment: Alignment.center, decoration: BoxDecoration(color: f.a(i == cur ? .16 : 0), borderRadius: BorderRadius.circular(16)), child: Ic(ic, size: 23, color: f.a(i == cur ? 1 : .66))),
+                      AnimatedContainer(duration: Zeit.von(context, Zeit.kurz), width: 60, height: 32, alignment: Alignment.center, decoration: BoxDecoration(color: f.a(i == cur ? .16 : 0), borderRadius: BorderRadius.circular(16)), child: Ic(ic, size: 23, color: f.a(i == cur ? 1 : _blass))),
                       _name(f, l, i == cur, 12, 16),
                     ]),
             ),
@@ -152,7 +156,7 @@ class Leiste extends StatelessWidget {
       ]),
     );
     return Stack(children: [
-      Positioned.fill(child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [f.bg.withValues(alpha: 0), f.bg], stops: const [0, .82]))))),
+      Positioned.fill(child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [f.bg.withValues(alpha: 0), f.bg.withValues(alpha: Native.glas ? .45 : 1)], stops: const [0, .82]))))),
       Padding(
         padding: const EdgeInsets.only(top: 40),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -161,8 +165,8 @@ class Leiste extends StatelessWidget {
           if (istIos)
             Container(
               margin: EdgeInsets.fromLTRB(16, 0, 16, rand), height: 66, constraints: const BoxConstraints(maxWidth: 480),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(33), boxShadow: [BoxShadow(color: f.schatten.withValues(alpha: .35), blurRadius: 30, spreadRadius: -14, offset: const Offset(0, 14))]),
-              child: Glas(r: 33, blur: 26, color: f.glas.withValues(alpha: .8), border: f.rand, child: Padding(padding: const EdgeInsets.all(5), child: tabs)),
+              decoration: Native.glas ? null : BoxDecoration(borderRadius: BorderRadius.circular(33), boxShadow: [BoxShadow(color: f.schatten.withValues(alpha: .35), blurRadius: 30, spreadRadius: -14, offset: const Offset(0, 14))]),
+              child: Leistenglas(r: 33, child: Padding(padding: const EdgeInsets.all(5), child: tabs)),
             )
           else
             ClipRect(
@@ -179,7 +183,7 @@ class Leiste extends StatelessWidget {
     ]);
   }
 
-  Widget _name(Farben f, String l, bool on, double s, double h) => Text(l, maxLines: 1, textScaler: TextScaler.noScaling, style: disp(s, w: on ? FontWeight.w600 : FontWeight.w500, line: h, color: f.a(on ? 1 : .66)));
+  Widget _name(Farben f, String l, bool on, double s, double h) => Text(l, maxLines: 1, textScaler: TextScaler.noScaling, style: disp(s, w: on ? FontWeight.w600 : FontWeight.w500, line: h, color: f.a(on ? 1 : _blass)));
 }
 
 /// Zeigt, was am Fernseher, über AirPlay oder auf einem Chromecast läuft.
@@ -203,8 +207,8 @@ class Mini extends StatelessWidget {
     final f = Farben.of(context);
     return Container(
       key: ValueKey(s.tv), height: 60, margin: const EdgeInsets.symmetric(horizontal: 16), constraints: const BoxConstraints(maxWidth: 480),
-      child: Glas(
-        r: 30, blur: 26, color: f.glas.withValues(alpha: .86), border: f.rand,
+      child: Leistenglas(
+        r: 30, deckung: .86,
         child: Stack(children: [
           Padding(
             padding: const EdgeInsets.all(7),
@@ -216,7 +220,7 @@ class Mini extends StatelessWidget {
                     ClipOval(child: SizedBox.square(dimension: 44, child: Bild(s.image))),
                     Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       Text(s.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(15, line: 19, color: f.ink)),
-                      Zeitgeber(builder: (_) => Text([s.geraet, if (s.dur > Duration.zero) 'noch ${((s.dur - s.pos).inSeconds / 60).ceil()} Min'].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: txt(13, line: 18, color: f.dim, ziffern: true))),
+                      Zeitgeber(builder: (_) => Text([s.geraet, if (s.dur > Duration.zero) 'noch ${((s.dur - s.pos).inSeconds / 60).ceil()} Min'].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: txt(13, line: 18, color: Native.glas ? f.ink : f.dim, ziffern: true))),
                     ])),
                   ]),
                 ),

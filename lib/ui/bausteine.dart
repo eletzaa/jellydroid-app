@@ -6,6 +6,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../player/native.dart';
 import 'icons.dart';
 import 'plattform.dart';
 import 'theme.dart';
@@ -76,6 +77,20 @@ class Glas extends StatelessWidget {
           ),
         ),
       );
+}
+
+/// Schwebende Leisten: Liquid Glass ab iOS 26, sonst Milchglas.
+class Leistenglas extends StatelessWidget {
+  const Leistenglas({super.key, required this.child, required this.r, this.deckung = .8});
+  final Widget child;
+  final double r, deckung;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context);
+    if (!Native.glas) return Glas(r: r, blur: 26, color: f.glas.withValues(alpha: deckung), border: f.rand, child: child);
+    return Stack(fit: StackFit.passthrough, children: [Positioned.fill(child: Glasbild(r: r, dunkel: f.dark)), child]);
+  }
 }
 
 /// Textknopf: Kapsel mit eigenem Kreis fürs Symbol, überall 4 Abstand.

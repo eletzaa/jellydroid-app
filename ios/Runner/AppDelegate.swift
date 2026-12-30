@@ -22,6 +22,7 @@ import workmanager_apple
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     if let r = engineBridge.pluginRegistry.registrar(forPlugin: "JellydroidPlayer") {
       player = PlayerBridge(r)
+      r.register(GlasFactory(), withId: "jellydroid/glas")
     }
   }
 }

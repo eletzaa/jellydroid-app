@@ -21,6 +21,10 @@ class Native {
   static Map? _caps;
   static Future<Map> caps() async => _caps ??= await _call<Map>('caps') ?? {};
 
+  /// Liquid Glass des Systems, ab iOS 26. Wird vor dem ersten Bild geladen.
+  static bool glas = false;
+  static Future<void> ladeGlas() async => glas = Platform.isIOS && (await _call<bool>('glas') ?? false);
+
   static Future<void> open({required String url, required Duration start, required bool playing, String title = '', String line = '', String? image, bool hls = false, int audio = -1, bool subs = false}) =>
       _call('open', {'url': url, 'start': start.inMilliseconds, 'playing': playing, 'title': title, 'line': line, 'image': image, 'hls': hls, 'audio': audio, 'subs': subs});
   static Future<void> play() => _call('play');
@@ -68,4 +72,17 @@ class Videobild extends StatelessWidget {
         ..create(),
     );
   }
+}
+
+/// Liquid Glass als Fläche. Berührungen gehen an Flutter.
+class Glasbild extends StatelessWidget {
+  const Glasbild({super.key, required this.r, required this.dunkel});
+  final double r;
+  final bool dunkel;
+
+  @override
+  Widget build(BuildContext context) => UiKitView(
+        key: ValueKey(dunkel), viewType: 'jellydroid/glas', hitTestBehavior: PlatformViewHitTestBehavior.transparent,
+        creationParams: {'r': r, 'dunkel': dunkel}, creationParamsCodec: const StandardMessageCodec(),
+      );
 }

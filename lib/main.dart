@@ -15,12 +15,14 @@ import 'pages/abspielen.dart';
 import 'pages/einrichten.dart';
 import 'pages/shell.dart';
 import 'pages/wege.dart';
+import 'player/native.dart';
 import 'player/play.dart';
 import 'ui/bausteine.dart';
 import 'ui/kacheln.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Native.ladeGlas();
   await Store.init();
   await app.init();
   await downloads.init();

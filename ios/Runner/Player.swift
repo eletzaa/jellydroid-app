@@ -102,6 +102,7 @@ final class PlayerBridge: NSObject, FlutterStreamHandler, AVPictureInPictureCont
     func num(_ k: String) -> Double { (a[k] as? NSNumber)?.doubleValue ?? 0 }
     switch call.method {
     case "caps": return result(["pip": AVPictureInPictureController.isPictureInPictureSupported()])
+    case "glas": return result(GlasFactory.da)
     case "volume": return result(Double(AVAudioSession.sharedInstance().outputVolume))
     case "brightness": return result(Double(UIScreen.main.brightness))
     case "open": open(a)
