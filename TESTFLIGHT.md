@@ -54,6 +54,10 @@ Der Workflow legt bei jedem Lauf ein eigenes Verteilungszertifikat an und widerr
 
 In App Store Connect bei der App unter „TestFlight“ mit `+` neben „Interne Tests“ eine Gruppe anlegen, die automatische Verteilung einschalten und dich hinzufügen. Interne Tester brauchen keine Prüfung durch Apple. Danach erscheint die App in [TestFlight](https://apps.apple.com/app/testflight/id899247664) auf dem iPhone. Ein Build läuft 90 Tage.
 
+## Rückmeldungen und Abstürze
+
+Der Ablauf „TestFlight-Feedback“ sieht alle drei Stunden bei Apple nach und legt für jede neue Meldung ein Issue mit dem Label `testflight` an, ohne Name und E-Mail der Tester. Absturzberichte und Screenshots liegen im Zweig `testflight-feedback`. Sofort abrufen: Actions, „TestFlight-Feedback“, Run workflow.
+
 ## Wenn der Upload scheitert
 
 - „Es fehlen Secrets“: Schritt 4.
