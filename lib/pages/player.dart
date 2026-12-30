@@ -38,7 +38,7 @@ class _PlayerSeiteState extends State<PlayerSeite> {
   @override
   void initState() {
     super.initState();
-    SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
+    ausrichten(quer: true);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     play.addListener(_wechsel);
     _zeige();
@@ -50,7 +50,7 @@ class _PlayerSeiteState extends State<PlayerSeite> {
     _weg?.cancel();
     _hudWeg?.cancel();
     _sprungWeg?.cancel();
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    ausrichten();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
   }
@@ -71,6 +71,8 @@ class _PlayerSeiteState extends State<PlayerSeite> {
     if (_zu) return;
     _zu = true;
     if (stopp) play.stop();
+    // Vor dem Ausblenden drehen, sonst liegt die Seite dahinter noch quer
+    ausrichten();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) Navigator.of(context).pop();
     });
@@ -210,14 +212,14 @@ class _PlayerSeiteState extends State<PlayerSeite> {
                   ),
                 ),
                 Positioned(
-                  left: links, right: rechts, top: 20,
-                  child: Row(spacing: 14, children: [
+                  left: links - 2, right: rechts - 2, top: 18,
+                  child: Row(spacing: 12, children: [
                     Rund('back', 'Zurück', glas: true, ic: 20, onTap: _schliesse),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(m?.title ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(18, line: 23, color: Farben.weiss)),
                       if (play.subtitle.isNotEmpty) Text(play.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: txt(13, line: 18, color: Farben.weiss.withValues(alpha: .85))),
                     ])),
-                    Row(spacing: 10, children: [
+                    Row(spacing: 6, children: [
                       if (!app.offline) Rund('cast', 'Abspielen auf', glas: true, onTap: () => _oeffne('dev')),
                       Rund('pip', 'Bild in Bild', glas: true, onTap: _pip),
                       Rund('lock', 'Sperren', glas: true, onTap: () {
@@ -323,8 +325,8 @@ class _PlayerSeiteState extends State<PlayerSeite> {
   Widget _naechste(Media n) => Auftritt(
         0, key: ValueKey(n.id),
         child: Container(
-          width: 330, padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: const Color(0xEB161A24), borderRadius: BorderRadius.circular(32), border: Border.all(color: Farben.bildrand)),
-          child: Column(spacing: 12, children: [
+          width: 330, padding: const EdgeInsets.fromLTRB(12, 12, 12, 8), decoration: BoxDecoration(color: const Color(0xEB161A24), borderRadius: BorderRadius.circular(32), border: Border.all(color: Farben.bildrand)),
+          child: Column(spacing: 8, children: [
             Row(spacing: 12, children: [
               SizedBox(width: 112, child: Bildkachel(n.image, r: 20)),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -346,7 +348,7 @@ class _PlayerSeiteState extends State<PlayerSeite> {
       key: ValueKey(k), clipBehavior: Clip.antiAlias, decoration: BoxDecoration(color: Farben.feld, borderRadius: BorderRadius.circular(r), border: Border.all(color: Farben.bildrand)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(24, 14, 14, 10),
+          padding: const EdgeInsets.fromLTRB(24, 10, 10, 6),
           child: Row(children: [
             Expanded(child: Text(switch (k) { 'dev' => 'Abspielen auf', 'eps' => m?.season == null || m!.season == 0 ? 'Extras' : 'Staffel ${m.season}', _ => 'Einstellungen' }, style: disp(20, line: 26, color: Farben.weiss))),
             Rund('close', 'Schließen', size: 40, ic: 16, onTap: () => _oeffne(null)),

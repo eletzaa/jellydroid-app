@@ -66,6 +66,9 @@ class Nacht extends StatelessWidget {
 /// Maße, die in mehreren Bausteinen vorkommen.
 class Mass {
   static const rand = 20.0, luecke = 12.0, kasten = 26.0, bild = 16.0, zeile = 54.0;
+
+  /// Kleinste Tippfläche und größte Breite von Formularen auf Tablets.
+  static const tipp = 48.0, schmal = 600.0;
 }
 
 class Zeit {

@@ -23,7 +23,7 @@ class EinstellungenSeite extends StatelessWidget {
         listenable: Listenable.merge([app, tv]),
         builder: (context, _) {
           final f = Farben.of(context), an = ['pReq', 'pEp', 'pDl'].where(app.wahl.b).length;
-          return Seite(children: [
+          return Seite(schmal: true, children: [
             const Unterkopf('Einstellungen'),
             Druck(
               onTap: () => profilBlatt(context), scale: .985,
@@ -133,7 +133,7 @@ class _KontenSeiteState extends State<KontenSeite> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: app,
-        builder: (context, _) => Seite(children: [
+        builder: (context, _) => Seite(schmal: true, children: [
           const Unterkopf('Konten'),
           Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 14), child: Feld(label: 'Jellyfin', controller: _jf, hint: 'https://', adresse: true, action: TextInputAction.done, onChanged: (_) => setState(() {}), onDone: (_) => _speichern(true))),
           Kasten([
@@ -170,7 +170,7 @@ class WiedergabeSeite extends StatelessWidget {
         builder: (context, _) {
           Widget d(String k, String t, List<String> o) => Auswahl(t, o, app.wahl.i(k), (i) => app.wahl.set(k, i));
           Widget s(String k, String t) => Schalter(t, app.wahl.b(k), (v) => app.wahl.set(k, v));
-          return Seite(children: [
+          return Seite(schmal: true, children: [
             const Unterkopf('Wiedergabe'),
             Kasten([d('wifi', 'Im WLAN', Wahlen.wege), d('cell', 'Mobilfunk', Wahlen.wege), d('castq', 'Beim Übertragen', Wahlen.wege)], title: 'Qualität'),
             Kasten([d('lang', 'Ton', Wahlen.ton), d('sub', 'Untertitel', Wahlen.untertitel)], title: 'Sprache'),
@@ -187,7 +187,7 @@ class DownloadsEinstellen extends StatelessWidget {
         listenable: app,
         builder: (context, _) {
           Widget s(String k, String t) => Schalter(t, app.wahl.b(k), (v) => app.wahl.set(k, v));
-          return Seite(children: [
+          return Seite(schmal: true, children: [
             const Unterkopf('Downloads'),
             Kasten([Auswahl('Qualität', Wahlen.laden, app.wahl.i('dlq'), (i) => app.wahl.set('dlq', i)), s('dlw', 'Nur im WLAN laden')]),
             Kasten([s('auto', 'Nächste 3 Folgen automatisch laden'), s('del', 'Gesehene Folgen löschen')], title: 'Serien'),
@@ -225,7 +225,7 @@ class MitteilungenListe extends StatelessWidget {
 class MitteilungenSeite extends StatelessWidget {
   const MitteilungenSeite({super.key});
   @override
-  Widget build(BuildContext context) => const Seite(children: [Unterkopf('Mitteilungen'), MitteilungenListe()]);
+  Widget build(BuildContext context) => const Seite(schmal: true, children: [Unterkopf('Mitteilungen'), MitteilungenListe()]);
 }
 
 class LizenzenSeite extends StatefulWidget {
@@ -249,7 +249,7 @@ class _LizenzenSeiteState extends State<LizenzenSeite> {
   @override
   Widget build(BuildContext context) {
     final k = _p.keys.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
-    return Seite(children: [
+    return Seite(schmal: true, children: [
       const Unterkopf('Lizenzen'),
       const Kasten([Zeile('Jellydroid', value: 'GPL-3.0')]),
       if (k.isNotEmpty) Kasten([for (final p in k) Zeile(p, onTap: () => zeigeBlatt(context, p, (c) => Text(_p[p]!.map((e) => e.paragraphs.map((x) => x.text).join('\n\n')).join('\n\n\n'), style: txt(13, line: 18, color: Farben.of(c).dim))))]),

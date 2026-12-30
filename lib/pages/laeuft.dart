@@ -142,7 +142,7 @@ class _LaeuftSeiteState extends State<LaeuftSeite> {
                       padding: EdgeInsets.fromLTRB(24, mq.viewPadding.top, 24, 24 + mq.viewPadding.bottom),
                       child: ConstrainedBox(
                         constraints: BoxConstraints(minHeight: (box.maxHeight - mq.viewPadding.top - 24 - mq.viewPadding.bottom).clamp(0, double.infinity)),
-                        child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                        child: Schmal(child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                             Fensterkopf(s.geraet, unter: s.art),
                             const SizedBox(height: 14),
@@ -166,11 +166,11 @@ class _LaeuftSeiteState extends State<LaeuftSeite> {
                             }),
                             const SizedBox(height: 10),
                             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                              if (s.folge) Rund('prev', 'Vorige Folge', onTap: s.prev ? () => s.go(-1) : null) else const SizedBox(width: 44),
+                              if (s.folge) Rund('prev', 'Vorige Folge', onTap: s.prev ? () => s.go(-1) : null) else const SizedBox(width: Mass.tipp),
                               Rund('rw', '10 Sekunden zurück', size: 52, ic: 27, onTap: () => s.jump(-10)),
                               Rund(s.playing ? 'pause' : 'play', s.playing ? 'Pause' : 'Abspielen', size: 76, hell: true, onTap: s.toggle),
                               Rund('ff', '10 Sekunden vor', size: 52, ic: 27, onTap: () => s.jump(10)),
-                              if (s.folge) Rund('next', 'Nächste Folge', onTap: s.next ? () => s.go(1) : null) else const SizedBox(width: 44),
+                              if (s.folge) Rund('next', 'Nächste Folge', onTap: s.next ? () => s.go(1) : null) else const SizedBox(width: Mass.tipp),
                             ]),
                           ]),
                           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -196,7 +196,7 @@ class _LaeuftSeiteState extends State<LaeuftSeite> {
                               }),
                             ]),
                           ]),
-                        ]),
+                        ])),
                       ),
                     ),
                   ),
@@ -224,7 +224,7 @@ class Fensterkopf extends StatelessWidget {
           Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(16, line: 21, color: f.ink)),
           if (unter.isNotEmpty) Text(unter, style: txt(12, line: 14, color: f.dim)),
         ])),
-        if (istIos && play.airplay) const Rund('airplay', 'AirPlay', on: true, onTap: Native.airplay) else const SizedBox(width: 44),
+        if (istIos && play.airplay) const Rund('airplay', 'AirPlay', on: true, onTap: Native.airplay) else const SizedBox(width: Mass.tipp),
       ]),
     );
   }

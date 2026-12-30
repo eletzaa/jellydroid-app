@@ -113,9 +113,9 @@ class _MediathekSeiteState extends State<MediathekSeite> {
               else ...[
                 if (t != 2)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
                     child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      Druck(onTap: _sortieren, label: 'Sortieren', child: SizedBox(height: 44, child: Row(spacing: 8, children: [Text(Wahlen.sortierung[app.wahl.i('sort')], style: disp(15, w: FontWeight.w500, line: 20, color: f.ink)), const Winkel(false, size: 24)]))),
+                      Druck(onTap: _sortieren, label: 'Sortieren', child: SizedBox(height: Mass.tipp, child: Row(spacing: 8, children: [Text(Wahlen.sortierung[app.wahl.i('sort')], style: disp(15, w: FontWeight.w500, line: 20, color: f.ink)), const Winkel(false, size: 24)]))),
                       Text('${_anzahl + extra.length} Titel${t < 2 && app.wahl.b('unseen') ? ' ungesehen' : ''}', style: txt(13, line: 18, color: f.dim, ziffern: true)),
                     ]),
                   ),

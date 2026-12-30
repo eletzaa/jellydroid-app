@@ -164,7 +164,7 @@ class _FernseherSeiteState extends State<FernseherSeite> {
           final pad = app.wahl.i('pad'), v = _vol ?? (tv.muted ? 0.0 : (tv.volume ?? 0) / 100);
           return Seite(children: [
             kopf,
-            Padding(
+            Schmal(child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 14, children: [
                 Umschalter(const ['Wischfeld', 'Tasten'], pad, (i) => app.wahl.set('pad', i)),
@@ -188,7 +188,7 @@ class _FernseherSeiteState extends State<FernseherSeite> {
                   ]),
                 ),
               ]),
-            ),
+            )),
             const SizedBox(height: 14),
             ListenableBuilder(
               listenable: tvApps,
@@ -480,7 +480,7 @@ class _TvEinstellungenState extends State<TvEinstellungen> {
         listenable: tv,
         builder: (context, _) {
           final c = _c, players = [for (final p in c?['players'] as List? ?? []) (p['id'] as String, p['label'] as String)];
-          return Seite(children: [
+          return Seite(schmal: true, children: [
             Unterkopf(tv.name),
             if (tv.connected && c != null) ...[
               Kasten([ChipKasten(const ['Dynamisch', 'Dunkel', 'Hell'], const ['AUTO', 'DARK', 'LIGHT'].indexOf(c['theme'] ?? 'AUTO'), (i) => _tu({'theme': const ['AUTO', 'DARK', 'LIGHT'][i]}))], title: 'Design am Fernseher'),
@@ -510,5 +510,5 @@ class ChipKasten extends StatelessWidget {
   final int cur;
   final ValueChanged<int> onPick;
   @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12), child: Row(spacing: 8, children: [for (final (i, n) in names.indexed) Chip2(n, sel: i == cur, onTap: () => onPick(i))]));
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10), child: Row(spacing: 8, children: [for (final (i, n) in names.indexed) Chip2(n, sel: i == cur, onTap: () => onPick(i))]));
 }

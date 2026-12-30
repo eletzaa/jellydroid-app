@@ -175,6 +175,9 @@ class _EinrichtenSeiteState extends State<EinrichtenSeite> {
     if (mounted) setState(() => _busy = false);
   }
 
+  /// Eine alte Meldung passt nicht mehr, sobald etwas geändert ist.
+  void _getippt(String _) => setState(() => _fehler = null);
+
   void _weiter() {
     switch (_k) {
       case 1:
@@ -261,13 +264,14 @@ class _EinrichtenSeiteState extends State<EinrichtenSeite> {
             ? _willkommen(context)
             : Grund(
                 child: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+                  child: Schmal(child: Padding(
+                    // „Weiter“ bleibt über der Tastatur
+                    padding: EdgeInsets.fromLTRB(24, 0, 24, 12 + MediaQuery.viewInsetsOf(context).bottom),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       SizedBox(
                         height: 60,
                         child: Stack(alignment: Alignment.center, children: [
-                          Align(alignment: Alignment.centerLeft, child: Transform.translate(offset: const Offset(-8, 0), child: Rund('back', 'Zurück', ic: 20, onTap: _zurueck))),
+                          Align(alignment: Alignment.centerLeft, child: Transform.translate(offset: const Offset(-10, 0), child: Rund('back', 'Zurück', ic: 20, onTap: _zurueck))),
                           if (!widget.nurTv && _k < 6) _Schritte(_k),
                         ]),
                       ),
@@ -289,7 +293,7 @@ class _EinrichtenSeiteState extends State<EinrichtenSeite> {
                       ),
                       ..._unten(),
                     ]),
-                  ),
+                  )),
                 ),
               ),
       );
@@ -301,7 +305,7 @@ class _EinrichtenSeiteState extends State<EinrichtenSeite> {
             const Positioned(left: -60, right: -60, top: -30, child: _Mosaik()),
             Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: const [0, .2, .52, .72], colors: [Farben.nacht.bg.withValues(alpha: 0), Farben.nacht.bg.withValues(alpha: 0), Farben.nacht.bg.withValues(alpha: .75), Farben.nacht.bg])))),
             SafeArea(
-              child: Padding(
+              child: Schmal(child: Padding(
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
                 child: Column(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Text('Jellydroid', textAlign: TextAlign.center, style: disp(50, w: FontWeight.w700, line: 56, spacing: -.035, color: Farben.weiss)),
@@ -311,7 +315,7 @@ class _EinrichtenSeiteState extends State<EinrichtenSeite> {
                   const SizedBox(height: 10),
                   Knopf('Vom Fernseher übernehmen', icon: 'scan', wide: true, h: 54, busy: _busy, onTap: () => _scanne(ueber: true)),
                 ]),
-              ),
+              )),
             ),
           ]),
         ),
@@ -322,7 +326,7 @@ class _EinrichtenSeiteState extends State<EinrichtenSeite> {
     Widget ueber(String s) => Padding(padding: const EdgeInsets.only(top: 20, bottom: 10), child: Text(s, style: disp(16, line: 20, color: f.ink)));
     return switch (_k) {
       1 => [
-          Feld(label: 'Adresse', controller: _jf, hint: 'https://', adresse: true, action: TextInputAction.go, onChanged: (_) => setState(() {}), onDone: (_) => _weiter()),
+          Feld(label: 'Adresse', controller: _jf, hint: 'https://', adresse: true, action: TextInputAction.go, onChanged: _getippt, onDone: (_) => _weiter()),
           if (_server.isNotEmpty) ueber('Im Heimnetz gefunden'),
           for (final (n, a) in _server) _Fund(n, Uri.tryParse(a)?.host ?? a, 'play', () {
             _jf.text = a;
@@ -331,14 +335,14 @@ class _EinrichtenSeiteState extends State<EinrichtenSeite> {
         ],
       2 => [AnmeldeForm(onDone: () => _zu(3))],
       3 => [
-          Feld(label: 'Adresse', controller: _sr, hint: 'https://', adresse: true, action: TextInputAction.go, onChanged: (_) => setState(() {}), onDone: (_) => _weiter()),
+          Feld(label: 'Adresse', controller: _sr, hint: 'https://', adresse: true, action: TextInputAction.go, onChanged: _getippt, onDone: (_) => _weiter()),
           const SizedBox(height: 14),
           Kasten([Schalter('Mit dem Jellyfin-Konto anmelden', _mitJf, (v) => setState(() => _mitJf = v))], pad: EdgeInsets.zero),
           Aufklapp(
             open: !_mitJf,
             child: Padding(padding: const EdgeInsets.only(top: 14), child: Column(spacing: 14, children: [
-              Feld(label: 'E-Mail oder Benutzer', controller: _u, action: TextInputAction.next, onChanged: (_) => setState(() {})),
-              Feld(label: 'Passwort', controller: _p, passwort: true, action: TextInputAction.go, onDone: (_) => _weiter()),
+              Feld(label: 'E-Mail oder Benutzer', controller: _u, action: TextInputAction.next, onChanged: _getippt),
+              Feld(label: 'Passwort', controller: _p, passwort: true, action: TextInputAction.go, onChanged: _getippt, onDone: (_) => _weiter()),
             ])),
           ),
         ],
@@ -497,6 +501,8 @@ class _AnmeldeFormState extends State<AnmeldeForm> {
     }
   }
 
+  void _getippt(String _) => setState(() => _fehler = null);
+
   Future<void> _los() async {
     if (_busy || _u.text.trim().isEmpty) return;
     setState(() {
@@ -532,8 +538,8 @@ class _AnmeldeFormState extends State<AnmeldeForm> {
       ] else ...[
         const SizedBox(height: 20),
         AutofillGroup(child: Column(spacing: 14, children: [
-          Feld(label: 'Benutzer', controller: _u, action: TextInputAction.next, onChanged: (_) => setState(() {})),
-          Feld(label: 'Passwort', controller: _p, passwort: true, action: TextInputAction.go, onDone: (_) => _los()),
+          Feld(label: 'Benutzer', controller: _u, action: TextInputAction.next, onChanged: _getippt),
+          Feld(label: 'Passwort', controller: _p, passwort: true, action: TextInputAction.go, unten: 100, onChanged: _getippt, onDone: (_) => _los()),
         ])),
         if (_fehler != null) Padding(padding: const EdgeInsets.only(top: 14), child: Text(_fehler!, style: txt(15, line: 20, color: f.erText))),
         const SizedBox(height: 20),
@@ -547,7 +553,7 @@ class AnmeldenSeite extends StatelessWidget {
   const AnmeldenSeite({super.key, this.benutzer = ''});
   final String benutzer;
   @override
-  Widget build(BuildContext context) => Seite(children: [
+  Widget build(BuildContext context) => Seite(schmal: true, children: [
         const Unterkopf('Anmelden'),
         Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: AnmeldeForm(benutzer: benutzer, onDone: () {
           app.refresh(force: true);

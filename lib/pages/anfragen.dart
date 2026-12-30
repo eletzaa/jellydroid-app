@@ -16,7 +16,7 @@ class AnfragenSeite extends StatelessWidget {
         listenable: app,
         builder: (context, _) {
           final f = Farben.of(context);
-          return Seite(onRefresh: app.loadRequests, children: [
+          return Seite(schmal: true, onRefresh: app.loadRequests, children: [
             const Unterkopf('Deine Anfragen'),
             if (app.requests.isEmpty) const Leer('clock', 'Noch keine Anfragen'),
             for (final (i, m) in app.requests.indexed)

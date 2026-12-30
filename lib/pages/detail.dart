@@ -115,20 +115,21 @@ class _DetailSeiteState extends State<DetailSeite> {
         builder: (context, _) {
           final f = Farben.of(context), x = _serieArt ? _folge ?? m : m, seen = _serieArt ? (_serie ?? m).played : m.played, wl = app.isMarked(_serie ?? m), dl = downloads.of(x.id), z = ziel;
           final ueber = m.overview ?? _serie?.overview, leute = m.people.isNotEmpty ? m.people : _serie?.people ?? const <Person>[], trailer = m.trailer ?? _serie?.trailer;
+          final bild = MediaQuery.sizeOf(context).width >= 700 ? 440.0 : 330.0;
           final dienst = services.where((s) => s.key == m.service).firstOrNull;
           return Seite(oben: false, controller: _rolle, children: [
             // Der Text darunter liegt 54 über dem Bild
             SizedBox(
-              height: 276,
-              child: OverflowBox(maxHeight: 330, minHeight: 330, alignment: Alignment.topCenter, child: Stack(children: [
+              height: bild - 54,
+              child: OverflowBox(maxHeight: bild, minHeight: bild, alignment: Alignment.topCenter, child: Stack(children: [
                 Positioned.fill(child: Titelbild(m.backdrop, ersatz: m.image)),
                 Positioned(
-                  left: 16, right: 16, top: MediaQuery.viewPaddingOf(context).top + 6,
+                  left: 14, right: 14, top: MediaQuery.viewPaddingOf(context).top + 4,
                   child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Rund('back', 'Zurück', glas: true, ic: 20, onTap: () => Navigator.of(context).pop()), if (!_fehlt) const GeraeteKnopf(glas: true)]),
                 ),
               ])),
             ),
-            Padding(
+            Schmal(links: true, child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 26),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Semantics(header: true, child: Text(m.title, style: disp(34, w: FontWeight.w700, line: 38, spacing: -.03, color: f.ink))),
@@ -180,10 +181,10 @@ class _DetailSeiteState extends State<DetailSeite> {
                   const SizedBox(height: 20),
                   if (ueber != null) Text(ueber, style: txt(16, line: 24, color: f.a(.88))),
                 ]),
-            ),
+            )),
             if (_serieArt && !_fehlt && _folgen.isNotEmpty) _staffeln(context),
             if (_fehlt && m.seasons.isNotEmpty)
-              Kasten([for (final s in m.seasons) Zeile('Staffel ${s.number}', value: s.status >= 5 ? 'Vorhanden' : s.status >= 2 ? 'Angefragt' : '${s.episodes} Folgen')], title: 'Staffeln'),
+              Schmal(links: true, child: Kasten([for (final s in m.seasons) Zeile('Staffel ${s.number}', value: s.status >= 5 ? 'Vorhanden' : s.status >= 2 ? 'Angefragt' : '${s.episodes} Folgen')], title: 'Staffeln')),
             if (leute.isNotEmpty)
               Reihe('Besetzung', h: 112, children: [
                 for (final p in leute)
@@ -195,7 +196,7 @@ class _DetailSeiteState extends State<DetailSeite> {
                     ])),
                   ),
               ]),
-            if (_datei != null) _dateiinfo(_datei!, f),
+            if (_datei != null) Schmal(links: true, child: _dateiinfo(_datei!, f)),
             if (_aehnlich.isNotEmpty) Reihe('Ähnliche Titel', h: Kachel.hoehe(200), children: [for (final a in _aehnlich) Kachel(a, w: 200)]),
           ]);
         },
@@ -226,7 +227,7 @@ class _DetailSeiteState extends State<DetailSeite> {
     final s = nr.contains(_staffel) ? _staffel! : nr.first, l = _folgen.where((e) => (e.season ?? 0) == s).toList();
     String name(int n) => n == 0 ? 'Extras' : 'Staffel $n';
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 26),
+      padding: const EdgeInsets.fromLTRB(20, 0, 16, 26),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Liste(
           options: nr.map(name).toList(), current: nr.indexOf(s), links: true, onPick: (i) => setState(() => _staffel = nr[i]),

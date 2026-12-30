@@ -1,6 +1,22 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart';
 
 import '../ui/bausteine.dart';
+
+/// Display ab 600 dp an der kurzen Seite.
+bool get breit {
+  final d = WidgetsBinding.instance.platformDispatcher.displays.firstOrNull;
+  return d != null && d.size.shortestSide / d.devicePixelRatio >= 600;
+}
+
+/// Telefone zeigen die App hochkant und den Player quer. Tablets und aufgeklappte Geräte drehen frei.
+void ausrichten({bool quer = false}) {
+  SystemChrome.setPreferredOrientations(breit
+      ? const []
+      : quer
+          ? const [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]
+          : const [DeviceOrientation.portraitUp]);
+}
 
 /// Seitenwechsel innerhalb der App. Auf dem iPhone mit Zurückwischen vom Rand.
 Route<T> weg<T>(Widget page) => istIos
