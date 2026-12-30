@@ -7,7 +7,7 @@ sim, ordner = sys.argv[1], pathlib.Path(sys.argv[2])
 ordner.mkdir(parents=True, exist_ok=True)
 lauf = lambda *a: subprocess.run(a, check=True, capture_output=True, text=True).stdout.strip()
 szene = pathlib.Path(lauf('xcrun', 'simctl', 'get_app_container', sim, 'de.jellydroid.app', 'data')) / 'Documents/szene.txt'
-schluss = time.time() + 240
+schluss = time.time() + 600
 while time.time() < schluss:
     name = szene.read_text().strip() if szene.exists() else ''
     if not name:
@@ -20,6 +20,9 @@ while time.time() < schluss:
     lauf('xcrun', 'simctl', 'io', sim, 'screenshot', '--mask=alpha', str(roh))
     szene.unlink()
     b = Image.open(roh).convert('RGBA')
+    # Der Player läuft quer, das Bildschirmfoto bleibt hochkant
+    if name == 'player':
+        b = b.rotate(90, expand=True)
     b.thumbnail((1500, 1500))
     b.save(ordner / f'{name}.webp', quality=86, method=6)
     # Artefakte sind nicht überall ladbar, das Log schon

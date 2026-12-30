@@ -172,7 +172,9 @@ Future<void> _vorfuehren() async {
   play.start(folge).ignore();
   await Future<void>.delayed(const Duration(seconds: 6));
   oeffnePlayer();
-  await _bild('player', warten: 2200);
+  // Beim Abspielen blendet sich die Bedienung nach 5 Sekunden aus
+  await play.toggle();
+  await _bild('player', warten: 3000);
   await play.stop();
   await _bild('ende');
 }
