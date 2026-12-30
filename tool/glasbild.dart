@@ -38,7 +38,7 @@ Future<void> main() async {
             Chips(const ['Alle', 'Filme', 'Serien', 'Dokus', 'Kinder'], 1, (_) {}),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-              child: Row(spacing: 8, children: [Knopf('Abspielen', icon: 'play', primary: true, onTap: () {}), Knopf('Laden', icon: 'install', onTap: () {}), Rund('check', 'Gesehen', size: 48, on: true, onTap: () {}), const Rund('trash', 'Löschen', size: 48)]),
+              child: Row(spacing: 8, children: [Knopf('Abspielen', icon: 'play', primary: true, onTap: () {}), Knopf('Laden', icon: 'install', onTap: () {}), Rund('check', 'Gesehen', size: 48, on: true, onTap: () {})]),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),

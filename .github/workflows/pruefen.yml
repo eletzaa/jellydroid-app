@@ -139,10 +139,13 @@ jobs:
             sleep 15 && bild ios scale=300:-1
           fi
           flutter build ios --simulator --debug -t tool/glasbild.dart && starte
-          sleep 12 && bild glas-dunkel scale=520:-1 && bild rand-app-dunkel crop=iw:500:0:0
-          sleep 20 && bild glas-hell scale=520:-1 && bild rand-app-hell crop=iw:500:0:0
+          sleep 12 && bild glas-dunkel scale=520:-1
+          sleep 20 && bild glas-hell scale=520:-1
           sleep 18 && bild glas-blatt scale=520:-1
           # Rand oben neben dem Original von iOS
+          flutter build ios --simulator --debug -t tool/randbild.dart && starte
+          sleep 5
+          for n in 1 2 3 4 5 6; do bild rand-app-$n crop=iw:1500:0:0,scale=804:-1; sleep 7; done
           P=$RUNNER_TEMP/Rand.app && mkdir -p $P
           xcrun -sdk iphonesimulator swiftc -parse-as-library -target arm64-apple-ios26.0-simulator tool/randvergleich.swift -o $P/Rand
           plutil -create xml1 $P/Info.plist

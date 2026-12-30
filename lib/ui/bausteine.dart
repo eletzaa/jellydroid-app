@@ -113,8 +113,8 @@ class Leistenglas extends StatelessWidget {
   }
 }
 
-/// Oberer Rand: was unter Uhr und Dynamic Island rollt, wird weich, der Übergang läuft nach unten aus.
-/// Erst da, wenn die Seite gerollt ist.
+/// Oberer Rand wie bei iOS 26: was unter Uhr und Dynamic Island rollt, wird weich und läuft nach unten aus.
+/// Höhe und Verlauf sind am Original gemessen (tool/randvergleich.swift). Erst da, wenn die Seite gerollt ist.
 class Randblur extends StatefulWidget {
   const Randblur({super.key, required this.child});
   final Widget child;
@@ -124,7 +124,8 @@ class Randblur extends StatefulWidget {
 
 class _RandblurState extends State<Randblur> {
   final _t = ValueNotifier(0.0);
-  static const _stufen = 8, _staerke = 12.0;
+  static const _stufen = 12, _staerke = 6.0;
+  static const _orte = [0.0, .1, .2, .28, .44, .54, .64, .74, .84, 1.0], _deckung = [.83, .81, .75, .68, .48, .33, .20, .10, .04, .0];
 
   @override
   void dispose() {
@@ -132,18 +133,23 @@ class _RandblurState extends State<Randblur> {
     super.dispose();
   }
 
-  bool _rollt(ScrollMetrics m) {
-    if (m.axis == Axis.vertical) _t.value = (m.pixels / 40).clamp(0, 1);
+  bool _rollt(int tiefe, ScrollMetrics m) {
+    if (tiefe == 0 && m.axis == Axis.vertical) _t.value = (m.pixels / 24).clamp(0, 1);
     return false;
+  }
+
+  static double _an(double u) {
+    final i = _orte.lastIndexWhere((o) => o <= u).clamp(0, _orte.length - 2);
+    return _deckung[i] + (_deckung[i + 1] - _deckung[i]) * (u - _orte[i]) / (_orte[i + 1] - _orte[i]);
   }
 
   @override
   Widget build(BuildContext context) {
-    final oben = MediaQuery.viewPaddingOf(context).top, h = oben + 20, bg = Farben.of(context).bg;
+    final oben = MediaQuery.viewPaddingOf(context).top, h = oben + 44, bg = Farben.of(context).bg;
     return Stack(children: [
       NotificationListener<ScrollMetricsNotification>(
-        onNotification: (n) => n.depth == 0 && _rollt(n.metrics),
-        child: NotificationListener<ScrollUpdateNotification>(onNotification: (n) => n.depth == 0 && _rollt(n.metrics), child: widget.child),
+        onNotification: (n) => _rollt(n.depth, n.metrics),
+        child: NotificationListener<ScrollUpdateNotification>(onNotification: (n) => _rollt(n.depth, n.metrics), child: widget.child),
       ),
       if (oben > 0)
         Positioned(
@@ -158,9 +164,9 @@ class _RandblurState extends State<Randblur> {
                         for (var i = 0; i < _stufen; i++)
                           Positioned(
                             left: 0, right: 0, top: h * i / _stufen, height: h / _stufen,
-                            child: ClipRect(child: BackdropFilter.grouped(filter: ImageFilter.blur(sigmaX: _weich(i) * t, sigmaY: _weich(i) * t), child: const SizedBox.expand())),
+                            child: ClipRect(child: BackdropFilter.grouped(filter: ImageFilter.blur(sigmaX: _staerke * t * _an((i + .5) / _stufen), sigmaY: _staerke * t * _an((i + .5) / _stufen)), child: const SizedBox.expand())),
                           ),
-                        Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [bg.withValues(alpha: .55 * t), bg.withValues(alpha: 0)])))),
+                        Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: _orte, colors: [for (final d in _deckung) bg.withValues(alpha: d * t)])))),
                       ]),
                     ),
             ),
@@ -168,8 +174,6 @@ class _RandblurState extends State<Randblur> {
         ),
     ]);
   }
-
-  static double _weich(int i) => _staerke * math.pow(1 - i / _stufen, 1.4).toDouble();
 }
 
 /// Glas wächst beim Drücken, flache Flächen geben nach.

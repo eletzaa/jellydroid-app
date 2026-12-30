@@ -121,4 +121,23 @@ void main() {
     expect(t.getTopLeft(find.text('Film 0')).dy, t.getTopLeft(find.text('Film 5')).dy);
     expect(t.getRect(find.byType(Kachel).last).right, 1260);
   });
+
+  testWidgets('Blur oben erst beim Rollen', (t) async {
+    handy(t);
+    t.view.viewPadding = const FakeViewPadding(top: 50);
+    await t.pumpWidget(huelle(Randblur(child: ListView(children: [for (var i = 0; i < 40; i++) SizedBox(height: 60, child: Text('$i'))]))));
+    await t.pump();
+    expect(find.byType(BackdropFilter), findsNothing);
+    await t.drag(find.byType(ListView), const Offset(0, -200));
+    await t.pump();
+    expect(find.byType(BackdropFilter), findsWidgets);
+  });
+
+  testWidgets('Blur oben auch bei schon gerollter Seite', (t) async {
+    handy(t);
+    t.view.viewPadding = const FakeViewPadding(top: 50);
+    await t.pumpWidget(huelle(Randblur(child: ListView(controller: ScrollController(initialScrollOffset: 60), children: [for (var i = 0; i < 40; i++) SizedBox(height: 60, child: Text('$i'))]))));
+    await t.pump();
+    expect(find.byType(BackdropFilter), findsWidgets);
+  });
 }
