@@ -59,7 +59,7 @@
   "57": "_Oval",
   "58": "home_user_jellydroidtv_handy_ios_runner_generatedpluginregistrant_h",
   "59": "Glas.swift",
-  "60": "UIKit",
+  "60": "AppDelegate",
   "61": "Glastaste",
   "62": "GlasFactory",
   "63": "steps",
@@ -98,16 +98,8 @@
   "96": "_SeerrPasswort",
   "97": "_TvWahl",
   "98": "Any",
-  "99": "FernseherSeite",
   "100": "VideoView",
-  "101": "_Tastatur",
   "102": "TvEinstellungen",
-  "103": "_JellydroidState",
   "104": "EinrichtenSeite",
-  "105": "_Laut",
-  "106": "_Wiederhole",
-  "107": "LaeuftSeite",
-  "108": "App",
-  "109": "AppDelegate",
-  "110": "Wischfeld"
+  "107": "LaeuftSeite"
 }

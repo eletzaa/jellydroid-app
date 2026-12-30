@@ -1,18 +1,18 @@
 # Graph Report - jellydroid-app  (2026-12-30)
 
 ## Corpus Check
-- 76 files · ~57,991 words
+- 76 files · ~58,317 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 41 file(s) not represented in the graph (top: .xml 12, .ttf 6, (none) 5)
 - WARNING: 41 of 139 files seen (29%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 2143 nodes · 3057 edges · 111 communities (69 shown, 42 thin omitted)
+- 2151 nodes · 3070 edges · 103 communities (69 shown, 34 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 16 edges (avg confidence: 0.79)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1887452a`
+- Built from commit: `06cfa854`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -73,7 +73,7 @@
 - iphone
 - _Oval
 - Glas.swift
-- UIKit
+- AppDelegate
 - Glastaste
 - GlasFactory
 - steps
@@ -99,18 +99,10 @@
 - GlasTabs
 - _SeerrPasswort
 - _TvWahl
-- FernseherSeite
 - VideoView
-- _Tastatur
 - TvEinstellungen
-- _JellydroidState
 - EinrichtenSeite
-- _Laut
-- _Wiederhole
 - LaeuftSeite
-- App
-- AppDelegate
-- Wischfeld
 
 ## God Nodes (most connected - your core abstractions)
 1. `PlayerBridge` - 47 edges
@@ -121,8 +113,8 @@
 6. `Glasrand` - 16 edges
 7. `GlasFactory` - 11 edges
 8. `signieren()` - 11 edges
-9. `Glastabs` - 10 edges
-10. `Art` - 10 edges
+9. `Art` - 10 edges
+10. `farbe()` - 10 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `punkt()` --calls--> `stand()`  [INFERRED]
@@ -135,7 +127,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (111 total, 42 thin omitted)
+## Communities (103 total, 34 thin omitted)
 
 ### Community 0 - "bausteine.dart"
 Cohesion: 0.01
@@ -155,7 +147,7 @@ Nodes (53): channels, childCount, clock, codec, contains, end, episodes, externa
 
 ### Community 5 - "einrichten.dart"
 Cohesion: 0.03
-Nodes (58): Pairing, _art, _b, benutzer, _bisVerbunden, build, _busy, _c (+50 more)
+Nodes (57): Pairing, _art, _b, benutzer, _bisVerbunden, build, _busy, _c (+49 more)
 
 ### Community 6 - "app.dart"
 Cohesion: 0.04
@@ -171,7 +163,7 @@ Nodes (45): active, _again, _app, _ask, _at, _buf, CastFrame, _clear (+37 more)
 
 ### Community 9 - "laeuft.dart"
 Cohesion: 0.04
-Nodes (44): art, audio, blurry, build, createState, dispose, dur, Fensterkopf (+36 more)
+Nodes (45): art, audio, blurry, build, createState, dispose, dur, Fensterkopf (+37 more)
 
 ### Community 10 - "core/downloads.dart"
 Cohesion: 0.04
@@ -179,7 +171,7 @@ Nodes (45): add, after, bitrate, _dir, done, Download, estimate, file (+37 more)
 
 ### Community 11 - "fernseher.dart"
 Cohesion: 0.04
-Nodes (43): a, _alleApps, _an, AppKachel, AppReihe, banner, build, c (+35 more)
+Nodes (51): a, _alleApps, _an, AppKachel, AppReihe, banner, build, c (+43 more)
 
 ### Community 12 - "player.dart"
 Cohesion: 0.05
@@ -191,15 +183,15 @@ Nodes (38): dependencies, background_downloader, bonsoir, cached_network_image, 
 
 ### Community 14 - "StatelessWidget"
 Cohesion: 0.05
-Nodes (38): AnmeldenSeite, Aufklapp, Auftritt, Auswahl, Avatar, Balken, Bild, Bildkachel (+30 more)
+Nodes (39): AnmeldenSeite, _Mosaik, Aufklapp, Auftritt, Auswahl, Avatar, Balken, Bild (+31 more)
 
 ### Community 15 - "seerr.dart"
 Cohesion: 0.06
 Nodes (30): adopt, _ago, check, _cookie, detail, _finish, _list, loggedIn (+22 more)
 
 ### Community 16 - "StatefulWidget"
-Cohesion: 0.08
-Nodes (33): GeraeteListe, _GeraeteListeState, DetailSeite, _DetailSeiteState, KontenSeite, _KontenSeiteState, LizenzenSeite, _LizenzenSeiteState (+25 more)
+Cohesion: 0.07
+Nodes (37): Jellydroid, _JellydroidState, GeraeteListe, _GeraeteListeState, DetailSeite, _DetailSeiteState, KontenSeite, _KontenSeiteState (+29 more)
 
 ### Community 18 - "store.dart"
 Cohesion: 0.10
@@ -207,7 +199,7 @@ Nodes (13): deviceId, init, json, _mobile, prefs, randomBytes, randomId, _rnd (+
 
 ### Community 19 - "kacheln.dart"
 Cohesion: 0.06
-Nodes (21): auf, Bildzeile, build, da, ersatz, Gesehen, hoehe, jetzt (+13 more)
+Nodes (22): Media, auf, Bildzeile, build, da, ersatz, Gesehen, hoehe (+14 more)
 
 ### Community 20 - "detail.dart"
 Cohesion: 0.06
@@ -243,7 +235,7 @@ Nodes (21): abspielen, airplayGewaehlt, anfrageBlatt, build, chromecast, createS
 
 ### Community 28 - "mediathek.dart"
 Cohesion: 0.08
-Nodes (21): Media, _anzahl, build, children, createState, dispose, _f, _fehler (+13 more)
+Nodes (20): _anzahl, build, children, createState, dispose, _f, _fehler, initState (+12 more)
 
 ### Community 29 - "notify.dart"
 Cohesion: 0.10
@@ -262,7 +254,7 @@ Cohesion: 0.10
 Nodes (15): alle, build, createState, DownloadsEinstellen, EinstellungenSeite, initState, _jf, MitteilungenListe (+7 more)
 
 ### Community 33 - "wege.dart"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (16): ausrichten, aussen, didPop, didPush, didRemove, didReplace, innen, mediathekTeil (+8 more)
 
 ### Community 34 - "discovery.dart"
@@ -270,20 +262,20 @@ Cohesion: 0.12
 Nodes (11): _all, attrs, _d, Found, host, port, restart, start (+3 more)
 
 ### Community 35 - "cast_test.dart"
-Cohesion: 0.08
-Nodes (16): _antwort, Empfaenger, gestartet, letzte, log, main, medien, s (+8 more)
+Cohesion: 0.12
+Nodes (13): _antwort, Empfaenger, gestartet, letzte, log, main, medien, s (+5 more)
 
 ### Community 37 - "feedback.yml"
-Cohesion: 0.07
-Nodes (26): name, runs-on, steps, timeout-minutes, concurrency, group, ASC_ISSUER_ID, ASC_KEY_ID (+18 more)
+Cohesion: 0.06
+Nodes (31): name, runs-on, steps, timeout-minutes, concurrency, group, ASC_ISSUER_ID, ASC_KEY_ID (+23 more)
 
 ### Community 38 - "iPhone-App zu TestFlight"
 Cohesion: 0.13
 Nodes (13): Bauen, Jellydroid für iPhone und Android, Lizenz, 1. App-ID anlegen, 2. App in App Store Connect anlegen, 3. API-Schlüssel, 4. Secrets eintragen, 5. Hochladen (+5 more)
 
 ### Community 39 - "integration_test/player_test.dart"
-Cohesion: 0.10
-Nodes (10): arten, fehler, main, oeffne, pos, server, stand, warte (+2 more)
+Cohesion: 0.13
+Nodes (9): arten, fehler, main, oeffne, pos, server, stand, warte (+1 more)
 
 ### Community 42 - "icons.dart"
 Cohesion: 0.12
@@ -299,7 +291,7 @@ Nodes (15): env, FLUTTER, name, runs-on, steps, timeout-minutes, jobs, ios (+7 m
 
 ### Community 45 - "feedback.py"
 Cohesion: 0.08
-Nodes (21): apple(), b64(), bekannte(), github(), hole(), kurz(), main(), marke() (+13 more)
+Nodes (22): apple(), b64(), bekannte(), geheim(), github(), hole(), kurz(), main() (+14 more)
 
 ### Community 47 - "ChangeNotifier"
 Cohesion: 0.22
@@ -341,9 +333,9 @@ Nodes (9): nur_bild, default, description, type, on, pull_request, workflow_disp
 Cohesion: 0.21
 Nodes (6): CoreText, Glasflaeche, Glasschalter, Glastabs, Glaswahl, Leer
 
-### Community 60 - "UIKit"
-Cohesion: 0.13
-Nodes (8): Flutter, SceneDelegate, RunnerTests, Testing, farbe(), Seite, UIKit, workmanager_apple
+### Community 60 - "AppDelegate"
+Cohesion: 0.06
+Nodes (10): Flutter, AppDelegate, SceneDelegate, RunnerTests, Testing, App, farbe(), Seite (+2 more)
 
 ### Community 61 - "Glastaste"
 Cohesion: 0.18
@@ -362,7 +354,7 @@ Cohesion: 0.19
 Nodes (5): AVFoundation, AVKit, VideoFactory, VideoHost, MediaPlayer
 
 ### Community 66 - "package:cupertino_ui/cupertino_ui.dart"
-Cohesion: 0.16
+Cohesion: 0.15
 Nodes (3): huelle, main, main
 
 ### Community 67 - "_NativState"
@@ -406,32 +398,32 @@ Cohesion: 0.08
 Nodes (23): _alle, _anmelden, build, createState, _da, dispose, _fehler, _feld (+15 more)
 
 ### Community 92 - "update_test.dart"
-Cohesion: 0.18
-Nodes (5): an, call, letzte, main, _Tv
+Cohesion: 0.10
+Nodes (9): main, hex, main, un, an, call, letzte, main (+1 more)
 
 ### Community 100 - "VideoView"
 Cohesion: 0.22
 Nodes (3): VideoView, .layerClass, .playerLayer
 
 ## Knowledge Gaps
-- **1133 isolated node(s):** `_a`, `abstand`, `action`, `actions`, `adresse` (+1128 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1497 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **42 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **1134 isolated node(s):** `CoreText`, `glas`, `glastaste`, `glastabs`, `glasschalter` (+1129 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1500 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **34 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Glastaste` connect `Glastaste` to `Glasrand`, `Glas.swift`, `String`, `Taste`?**
-  _High betweenness centrality (0.060) - this node is a cross-community bridge._
-- **What connects `_a`, `abstand`, `action` to the rest of the system?**
-  _1133 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _High betweenness centrality (0.049) - this node is a cross-community bridge._
+- **What connects `CoreText`, `glas`, `glastaste` to the rest of the system?**
+  _1134 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `bausteine.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.013513513513513514 - nodes in this community are weakly interconnected._
 - **Why does `PlayerBridge` connect `PlayerBridge` to `Glas.swift`, `VideoView`, `.make`, `.handle`, `VideoView`, `Any`, `VideoView`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+  _High betweenness centrality (0.032) - this node is a cross-community bridge._
 - **Should `tv.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.0273972602739726 - nodes in this community are weakly interconnected._
-- **Why does `Art` connect `GlasFactory` to `String`?**
-  _High betweenness centrality (0.016) - this node is a cross-community bridge._
+- **Why does `Glastabs` connect `Glas.swift` to `String`, `.tabBar`?**
+  _High betweenness centrality (0.020) - this node is a cross-community bridge._
 - **Should `play.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.0273972602739726 - nodes in this community are weakly interconnected._

@@ -52,6 +52,8 @@ Future<void> main() async {
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             _ort('klapp', (t) => Klappknopf('Staffel 1', open: false, onTap: t)),
             _ort('halten', (t) => Rund('pause', 'Anhalten', size: 52, onTap: () {}, onLong: t)),
+            Rund('play', 'Abspielen', size: 52, hell: true, onTap: () {}),
+            Rund('tv', 'Phil', on: true, onTap: () {}),
             _ort('laden', (t) => Rund('install', 'Laden', size: 40, onTap: t)),
           ]),
           const SizedBox(height: 16),
@@ -60,7 +62,7 @@ Future<void> main() async {
                       t();
                       set(() => _an = v);
                     })),
-                _ort('auswahl', (t) => Auswahl('Qualität', const ['Original', '1080p'], 0, (_) => t())),
+                _ort('auswahl', (t) => Auswahl('Qualität', const ['Original · 1080p · 9,9 Mbit/s und mehr', '1080p'], 0, (_) => t())),
                 Stufen('Tempo', '1×', (_) {}),
               ])),
           for (var i = 1; i < 60; i++) Bildzeile2(i),

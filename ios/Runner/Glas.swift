@@ -386,6 +386,7 @@ private final class Glastaste: NSObject, FlutterPlatformView {
       }
       c.attributedTitle = AttributedString(t, attributes: AttributeContainer(stil))
       c.titleAlignment = .center
+      if !(a["mitte"] as? Bool ?? false) { c.titleLineBreakMode = .byTruncatingTail }
       // Rundungen der Textbreite dürfen nicht zum Umbruch führen
       if hinten { links = max(0, links - 2) } else { rechts = max(0, rechts - 3) }
       let sym = busy || c.image != nil
@@ -408,7 +409,10 @@ private final class Glastaste: NSObject, FlutterPlatformView {
     let vorher = a["name"] as? String, wechsel = !a.isEmpty && vorher != neu["name"] as? String
     a = neu
     let c = aussehen()
-    box.overrideUserInterfaceStyle = a["dunkel"] as? Bool ?? true ? .dark : .light
+    // iOS färbt Schrift auf Glas nach dem Modus. Dunkle Schrift braucht deshalb Hell, auch in der dunklen App
+    var dunkel = a["dunkel"] as? Bool ?? true, weiss: CGFloat = 0
+    if a["schriftfarbe"] is NSNumber, farbe(["farbe": a["schriftfarbe"]!]).getWhite(&weiss, alpha: nil) { dunkel = weiss > 0.5 }
+    box.overrideUserInterfaceStyle = dunkel ? .dark : .light
     knopf.accessibilityLabel = a["label"] as? String
     knopf.accessibilityTraits = a["gewaehlt"] as? Bool ?? false ? [.button, .selected] : .button
     knopf.isEnabled = a["an"] as? Bool ?? true

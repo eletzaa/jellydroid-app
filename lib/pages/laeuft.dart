@@ -103,6 +103,9 @@ class _LaeuftSeiteState extends State<LaeuftSeite> {
     }
   }
 
+  /// „German - Dolby Digital+ - 5.1 - Default“ wird „German · Dolby Digital+ · 5.1“.
+  static String _spur(String s) => s.split(' - ').where((t) => t != 'Default').join(' · ');
+
   void _lautstaerke(Fern s, double v, {bool ende = false}) {
     if (!ende && DateTime.now().difference(_laut) < const Duration(milliseconds: 120)) return;
     _laut = DateTime.now();
@@ -132,10 +135,11 @@ class _LaeuftSeiteState extends State<LaeuftSeite> {
                   // Schein in den Farben des Bildes
                   Positioned(
                     left: -60, right: -60, top: -40, height: mq.size.height * .62,
-                    child: ShaderMask(
+                    // Der weiche Rand des Bildes liefe sonst unter der Maske als heller Streifen weiter
+                    child: ClipRect(child: ShaderMask(
                       blendMode: BlendMode.dstIn, shaderCallback: (r) => const RadialGradient(radius: .5, colors: [Color(0x80000000), Color(0x00000000)]).createShader(r),
                       child: ImageFiltered(imageFilter: blurry, child: Bild(s.image)),
-                    ),
+                    )),
                   ),
                   LayoutBuilder(
                     builder: (context, box) => SingleChildScrollView(
@@ -183,13 +187,13 @@ class _LaeuftSeiteState extends State<LaeuftSeite> {
                             if (s.tv && _tv.player?.error != null) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(_tv.player!.error!, textAlign: TextAlign.center, style: txt(14, line: 19, color: f.erText))),
                             const SizedBox(height: 8),
                             Kasten([
-                              if (s.audios.isNotEmpty) Auswahl('Tonspur', [for (final a in s.audios) a.$2], s.audios.indexWhere((a) => a.$1 == s.audio), (i) => s.setAudio(s.audios[i].$1)),
-                              Auswahl('Untertitel', ['Aus', for (final a in s.subs) a.$2], s.subs.indexWhere((a) => a.$1 == s.sub) + 1, (i) => s.setSub(i == 0 ? -1 : s.subs[i - 1].$1)),
+                              if (s.audios.isNotEmpty) Auswahl('Tonspur', [for (final a in s.audios) _spur(a.$2)], s.audios.indexWhere((a) => a.$1 == s.audio), (i) => s.setAudio(s.audios[i].$1)),
+                              Auswahl('Untertitel', ['Aus', for (final a in s.subs) _spur(a.$2)], s.subs.indexWhere((a) => a.$1 == s.sub) + 1, (i) => s.setSub(i == 0 ? -1 : s.subs[i - 1].$1)),
                               if (s.qualities.isNotEmpty) Auswahl('Qualität', s.qualities, s.quality, s.setQuality),
                             ], pad: EdgeInsets.zero),
                             const SizedBox(height: 16),
                             Row(spacing: 10, children: [
-                              Expanded(child: Knopf(istIos ? 'Auf dem iPhone weiter' : 'Auf dem Telefon weiter', icon: 'phone', wide: true, onTap: hierWeiter)),
+                              Expanded(child: Knopf(istIos ? 'Auf dem iPhone weiterschauen' : 'Auf dem Telefon weiterschauen', icon: 'phone', wide: true, onTap: hierWeiter)),
                               Rund('close', 'Beenden', size: 48, ic: 20, onTap: () async {
                                 await s.stop();
                                 if (vollbild == 'laeuft') aussen.currentState!.pop();

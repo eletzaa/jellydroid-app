@@ -449,7 +449,7 @@ class Auswahl extends StatelessWidget {
       builder: (context, open, toggle) => Zeile(
         text, onTap: options.isEmpty ? null : toggle,
         right: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 200),
+          constraints: const BoxConstraints(maxWidth: 220),
           child: Klappknopf(options.isEmpty ? 'Keine' : options[i], open: open, onTap: options.isEmpty ? null : toggle, h: 36, groesse: 14, w: FontWeight.w500, links: 14, abstand: 8),
         ),
       ),
