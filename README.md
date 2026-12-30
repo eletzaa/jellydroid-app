@@ -2,6 +2,10 @@
 
 Eigene App für Filme und Serien aus Jellyfin, mit eigenem Player, Downloads, Anfragen über Seerr und Fernbedienung für den [Jellydroid-Fernseher](https://github.com/eletzaa/jellydroidtv). Ein Code für beide Systeme, gebaut mit Flutter.
 
+## Download
+
+**[Jellydroid für Android herunterladen](https://github.com/eletzaa/jellydroid-app/raw/main/ausgabe/Jellydroid.apk)** (APK, 44 MB)
+
 | Ordner | Inhalt |
 |---|---|
 | `lib/core` | Jellyfin, Seerr, Fernseher, Chromecast, Downloads, Mitteilungen |
