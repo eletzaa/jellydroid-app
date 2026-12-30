@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/scheduler.dart' show timeDilation;
 import 'package:jellydroid/core/app.dart';
 import 'package:jellydroid/core/store.dart';
 import 'package:jellydroid/player/native.dart';
@@ -65,11 +66,36 @@ Future<void> main() async {
                 _ort('auswahl', (t) => Auswahl('Qualität', const ['Original · 1080p · 9,9 Mbit/s und mehr', '1080p'], 0, (_) => t())),
                 Stufen('Tempo', '1×', (_) {}),
               ])),
+          Builder(builder: (c) => Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                _ort('weiter', (t) => Knopf('Seite öffnen', onTap: () => _oeffne(c, t))),
+                for (final i in ['tv', 'mark', 'check', 'info']) Rund(i, i, size: 40, onTap: () {}),
+              ])),
           for (var i = 1; i < 60; i++) Bildzeile2(i),
         ]),
       ),
     ),
   ));
+}
+
+/// Seitenwechsel in Zeitlupe, damit Bilder mittendrin gelingen.
+void _oeffne(BuildContext c, VoidCallback t) {
+  t();
+  timeDilation = 12;
+  Navigator.of(c).push(CupertinoPageRoute<void>(
+    builder: (c) => Grund(
+      child: ListView(padding: const EdgeInsets.fromLTRB(20, 90, 20, 0), children: [
+        Align(alignment: Alignment.centerLeft, child: _ort('raus', (t) => Rund('back', 'Zurück', onTap: () => Navigator.of(c).pop()))),
+        const SizedBox(height: 20),
+        Kasten(title: 'Phil', pad: EdgeInsets.zero, [
+          for (var i = 1; i < 6; i++) Zeile('Eine Zeile mit längerem Text $i', value: 'V1.$i'),
+          Schalter('Schalter', true, (_) {}),
+        ]),
+        const SizedBox(height: 20),
+        Knopf('Weiterschauen', icon: 'play', primary: true, wide: true, onTap: () {}),
+        for (var i = 1; i < 6; i++) Bildzeile2(i),
+      ]),
+    ),
+  )).then((_) => Future.delayed(const Duration(seconds: 8), () => timeDilation = 1));
 }
 
 /// Folgenzeile mit Ladeknopf wie auf der Serienseite.
