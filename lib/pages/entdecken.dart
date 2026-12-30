@@ -5,6 +5,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import '../core/app.dart';
 import '../core/models.dart';
 import '../ui/bausteine.dart';
+import '../ui/liquid.dart';
 import '../ui/kacheln.dart';
 import 'abspielen.dart';
 import 'anfragen.dart';
@@ -53,9 +54,9 @@ class _EntdeckenSeiteState extends State<EntdeckenSeite> {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
               child: Druck(
                 onTap: () => seite(const SucheSeite()), scale: .985, label: 'Suchen',
-                child: Container(
-                  height: 48, padding: const EdgeInsets.symmetric(horizontal: 18), decoration: BoxDecoration(color: f.a(.08), borderRadius: BorderRadius.circular(24), border: Border.all(color: f.a(.2))),
-                  child: Row(spacing: 12, children: [Ic('search', size: 20, color: f.ink), Text('Filme, Serien, Personen', style: txt(16, line: 21, color: f.dim))]),
+                child: Griff(
+                  r: 24, flach: BoxDecoration(color: f.a(.08), borderRadius: BorderRadius.circular(24), border: Border.all(color: f.a(.2))),
+                  child: Container(height: 48, padding: const EdgeInsets.symmetric(horizontal: 18), child: Row(spacing: 12, children: [Ic('search', size: 20, color: f.ink), Text('Filme, Serien, Personen', style: txt(16, line: 21, color: f.dim))])),
                 ),
               ),
             ),
@@ -142,7 +143,7 @@ class _SucheSeiteState extends State<SucheSeite> {
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 6, 16, 14),
               child: Row(spacing: 10, children: [
-                Rund('back', 'Zurück', ic: 20, onTap: () => Navigator.of(context).pop()),
+                Glaskopf(child: Rund('back', 'Zurück', ic: 20, onTap: () => Navigator.of(context).pop())),
                 Expanded(child: Feld(
                   controller: _c, hint: 'Filme, Serien, Personen', h: 48, auto: widget.q.isEmpty, action: TextInputAction.search, onChanged: (_) => _tippt(), onDone: (_) => app.searched(_q),
                   lead: Padding(padding: const EdgeInsets.only(left: 16), child: Ic('search', size: 19, color: f.ink)),

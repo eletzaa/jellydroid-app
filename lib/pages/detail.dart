@@ -233,9 +233,9 @@ class _DetailSeiteState extends State<DetailSeite> {
           options: nr.map(name).toList(), current: nr.indexOf(s), links: true, onPick: (i) => setState(() => _staffel = nr[i]),
           builder: (_, open, toggle) => Druck(
             onTap: nr.length > 1 ? toggle : null, label: name(s),
-            child: Container(
-              height: 48, padding: EdgeInsets.fromLTRB(20, 0, nr.length > 1 ? 8 : 20, 0), decoration: BoxDecoration(color: f.a(.10), borderRadius: BorderRadius.circular(24), border: Border.all(color: f.a(.16))),
-              child: Row(mainAxisSize: MainAxisSize.min, spacing: 16, children: [Text(name(s), style: disp(18, line: 23, color: f.ink)), if (nr.length > 1) Winkel(open, size: 32)]),
+            child: Griff(
+              r: 24, flach: BoxDecoration(color: f.a(.10), borderRadius: BorderRadius.circular(24), border: Border.all(color: f.a(.16))),
+              child: Container(height: 48, padding: EdgeInsets.fromLTRB(20, 0, nr.length > 1 ? 8 : 20, 0), child: Row(mainAxisSize: MainAxisSize.min, spacing: 16, children: [Text(name(s), style: disp(18, line: 23, color: f.ink)), if (nr.length > 1) Winkel(open, size: 32)])),
             ),
           ),
         ),

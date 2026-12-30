@@ -127,9 +127,9 @@ jobs:
           flutter build ios --simulator --debug && starte
           sleep 15 && bild ios scale=300:-1
           flutter build ios --simulator --debug -t tool/glasbild.dart && starte
-          sleep 12 && bild glas-dunkel scale=440:-1
-          sleep 20 && bild glas-hell scale=440:-1
-          sleep 18 && bild glas-blatt scale=440:-1
+          sleep 12 && bild glas-dunkel scale=520:-1
+          sleep 20 && bild glas-hell scale=520:-1
+          sleep 18 && bild glas-blatt scale=520:-1
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:

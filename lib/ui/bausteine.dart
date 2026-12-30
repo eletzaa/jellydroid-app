@@ -59,18 +59,34 @@ class _DruckState extends State<Druck> {
 BoxDecoration _flaeche(Farben f, {double r = 24, double a = .10, double b = .16}) =>
     BoxDecoration(color: f.a(a), borderRadius: BorderRadius.circular(r), border: b == 0 ? null : Border.all(color: f.a(b)));
 
-/// Weichzeichner für schwebende Flächen.
-class Glas extends StatelessWidget {
-  const Glas({super.key, required this.child, this.r = 24, this.blur = 14, this.color, this.border, this.echt = false});
+/// Fläche eines Bedienelements: ab iOS 26 Liquid Glass, sonst [flach]. [farbe] tönt das Glas.
+class Griff extends StatelessWidget {
+  const Griff({super.key, required this.child, required this.r, required this.flach, this.farbe, this.dunkel, this.clip = Clip.none});
   final Widget child;
+  final double r;
+  final BoxDecoration flach;
+  final Color? farbe;
+  final bool? dunkel;
+  final Clip clip;
 
-  /// Bedienelement: ab iOS 26 aus Liquid Glass. Nicht für Flächen im Inhalt.
-  final bool echt;
+  @override
+  Widget build(BuildContext context) => Native.glas
+      ? Stack(fit: StackFit.passthrough, children: [
+          Positioned.fill(child: Glasbild(r: r, dunkel: dunkel ?? Farben.of(context).dark, farbe: farbe)),
+          clip == Clip.none ? child : ClipRRect(borderRadius: BorderRadius.circular(r), clipBehavior: clip, child: child),
+        ])
+      : AnimatedContainer(duration: Zeit.von(context, Zeit.kurz), decoration: flach, clipBehavior: clip, child: child);
+}
+
+/// Schwebende Flächen auf Bildern: Liquid Glass ab iOS 26, sonst Milchglas.
+class Glas extends StatelessWidget {
+  const Glas({super.key, required this.child, this.r = 24, this.blur = 14, this.color, this.border});
+  final Widget child;
   final double r, blur;
   final Color? color, border;
 
   @override
-  Widget build(BuildContext context) => echt && Native.glas ? Stack(fit: StackFit.passthrough, children: [Positioned.fill(child: Glasbild(r: r, dunkel: true)), child]) : ClipRRect(
+  Widget build(BuildContext context) => Native.glas ? Stack(fit: StackFit.passthrough, children: [Positioned.fill(child: Glasbild(r: r, dunkel: true)), child]) : ClipRRect(
         borderRadius: BorderRadius.circular(r),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
@@ -96,6 +112,9 @@ class Leistenglas extends StatelessWidget {
     return Stack(fit: StackFit.passthrough, children: [Positioned.fill(child: Glasbild(r: r, dunkel: f.dark)), child]);
   }
 }
+
+/// Glas wächst beim Drücken, flache Flächen geben nach.
+double _druck({bool wide = false}) => Native.glas ? (wide ? 1.02 : 1.05) : (wide ? .98 : .96);
 
 /// Textknopf: Kapsel mit eigenem Kreis fürs Symbol, überall 4 Abstand.
 class Knopf extends StatelessWidget {
@@ -126,16 +145,20 @@ class Knopf extends StatelessWidget {
       if (wide) Expanded(child: Padding(padding: EdgeInsets.only(right: kreis == null ? 0 : slot * .7), child: label)) else Flexible(child: label),
     ]);
     final pad = EdgeInsets.only(left: kreis == null ? (small ? 16 : 22) : 4, right: small ? 16 : 22);
+    final aus = onTap == null && !busy;
+    Widget blass(Widget c) => AnimatedOpacity(opacity: aus ? .4 : 1, duration: Zeit.kurz, child: c);
+    // Glas selbst verträgt keine Deckkraft, dort wird nur die Schrift blass
+    final kern = Container(constraints: BoxConstraints(minHeight: h), padding: pad, child: Native.glas ? blass(inhalt) : inhalt);
     Widget w = glas && !primary
-        ? Glas(r: h / 2, echt: true, child: Container(constraints: BoxConstraints(minHeight: h), padding: pad, child: inhalt))
-        : Container(
-            constraints: BoxConstraints(minHeight: h), padding: pad,
-            decoration: primary ? BoxDecoration(color: f.ink, borderRadius: BorderRadius.circular(h / 2)) : _flaeche(f, r: h / 2),
-            child: inhalt,
+        ? Glas(r: h / 2, child: kern)
+        : Griff(
+            r: h / 2, farbe: primary ? f.ink.withValues(alpha: aus ? .3 : 1) : null,
+            flach: primary ? BoxDecoration(color: f.ink, borderRadius: BorderRadius.circular(h / 2)) : _flaeche(f, r: h / 2),
+            child: kern,
           );
-    w = AnimatedOpacity(opacity: onTap == null && !busy ? .4 : 1, duration: Zeit.kurz, child: w);
+    if (!Native.glas) w = blass(w);
     if (h < Mass.tipp) w = Padding(padding: EdgeInsets.symmetric(vertical: (Mass.tipp - h) / 2), child: w);
-    return Druck(onTap: busy ? null : onTap, label: text, scale: wide ? .98 : .96, child: w);
+    return Druck(onTap: busy ? null : onTap, label: text, scale: _druck(wide: wide), child: w);
   }
 }
 
@@ -153,8 +176,9 @@ class Rund extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = Farben.of(context), fg = on || hell ? Farben.okInk : glas ? Farben.weiss : f.ink, g = ic ?? (size <= 40 ? 18 : size >= 70 ? 34 : size >= 50 ? 24 : 21);
-    if (Native.glas && !on && !hell && !leer && onLong == null && size >= Mass.tipp && (glas || Glaskopf.da(context))) {
-      return GlasTaste(icon, label, size: size, ic: g, dunkel: glas || f.dark, onTap: onTap);
+    if (Native.glas && !on && !hell && !leer && onLong == null && size >= 44 && (glas || Glaskopf.da(context))) {
+      final t = GlasTaste(icon, label, size: size, ic: g, dunkel: glas || f.dark, onTap: onTap);
+      return size >= Mass.tipp ? t : SizedBox.square(dimension: Mass.tipp, child: Center(child: t));
     }
     final kind = SizedBox.square(
       dimension: size,
@@ -169,6 +193,8 @@ class Rund extends StatelessWidget {
     final Widget w;
     if (glas && !on) {
       w = Glas(r: size / 2, child: kind);
+    } else if (Native.glas && !leer) {
+      w = Griff(r: size / 2, dunkel: glas || f.dark, flach: const BoxDecoration(), farbe: on ? Farben.ok : hell ? Farben.weiss : null, child: kind);
     } else {
       w = AnimatedContainer(
         duration: Zeit.von(context, Zeit.kurz),
@@ -182,7 +208,7 @@ class Rund extends StatelessWidget {
         child: kind,
       );
     }
-    return Druck(onTap: onTap, onLong: onLong, label: label, child: size >= Mass.tipp ? w : SizedBox.square(dimension: Mass.tipp, child: Center(child: w)));
+    return Druck(onTap: onTap, onLong: onLong, label: label, scale: _druck(), child: size >= Mass.tipp ? w : SizedBox.square(dimension: Mass.tipp, child: Center(child: w)));
   }
 }
 
@@ -196,14 +222,12 @@ class Chip2 extends StatelessWidget {
   Widget build(BuildContext context) {
     final f = Farben.of(context);
     return Druck(
-      onTap: onTap, label: text, selected: sel,
+      onTap: onTap, label: text, selected: sel, scale: _druck(),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
-        child: AnimatedContainer(
-          duration: Zeit.von(context, Zeit.kurz),
-          height: 36, padding: const EdgeInsets.symmetric(horizontal: 16), alignment: Alignment.center,
-          decoration: BoxDecoration(color: sel ? Farben.ok : f.a(.10), borderRadius: BorderRadius.circular(18)),
-          child: Text(text, style: disp(15, w: FontWeight.w500, line: 20, color: sel ? Farben.okInk : f.ink)),
+        child: Griff(
+          r: 18, farbe: sel ? Farben.ok : null, flach: BoxDecoration(color: sel ? Farben.ok : f.a(.10), borderRadius: BorderRadius.circular(18)),
+          child: Container(height: 36, padding: const EdgeInsets.symmetric(horizontal: 16), alignment: Alignment.center, child: Text(text, style: disp(15, w: FontWeight.w500, line: 20, color: sel ? Farben.okInk : f.ink))),
         ),
       ),
     );
@@ -324,7 +348,7 @@ class Schalter extends StatelessWidget {
         HapticFeedback.selectionClick();
         onChange(!on);
       },
-      right: AnimatedContainer(
+      right: Native.glas ? GlasSchalter(on, dunkel: f.dark, farbe: Farben.schalter) : AnimatedContainer(
         duration: Zeit.von(context, Zeit.kurz), width: 52, height: 32, padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(color: on ? Farben.schalter : f.a(.18), borderRadius: BorderRadius.circular(16)),
         child: AnimatedAlign(
@@ -353,13 +377,12 @@ class Auswahl extends StatelessWidget {
         text, onTap: options.isEmpty ? null : toggle,
         right: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 200),
-          child: Container(
-            height: 36, padding: const EdgeInsets.fromLTRB(14, 0, 4, 0),
-            decoration: BoxDecoration(color: f.a(.12), borderRadius: BorderRadius.circular(18)),
-            child: Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: [
+          child: Griff(
+            r: 18, flach: BoxDecoration(color: f.a(.12), borderRadius: BorderRadius.circular(18)),
+            child: Container(height: 36, padding: const EdgeInsets.fromLTRB(14, 0, 4, 0), child: Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: [
               Flexible(child: Text(options.isEmpty ? 'Keine' : options[i], maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(14, w: FontWeight.w500, line: 18, color: f.ink))),
               Winkel(open, size: 28),
-            ]),
+            ])),
           ),
         ),
       ),
@@ -456,10 +479,9 @@ class _ListeState extends State<Liste> with SingleTickerProviderStateMixin {
                     child: ScaleTransition(
                       scale: Tween(begin: .95, end: 1.0).animate(CurvedAnimation(parent: _a, curve: Zeit.weich)),
                       alignment: Alignment(widget.links ? -1 : 1, _hoch ? 1 : -1),
-                      child: Container(
-                        constraints: BoxConstraints(minWidth: 210, maxWidth: 320, maxHeight: _max), padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(color: f.blatt, borderRadius: BorderRadius.circular(26), border: Border.all(color: f.a(.14)), boxShadow: [BoxShadow(color: f.schatten, blurRadius: 50, spreadRadius: -12, offset: const Offset(0, 20))]),
-                        child: ClipRRect(
+                      child: Griff(
+                        r: 26, flach: BoxDecoration(color: f.blatt, borderRadius: BorderRadius.circular(26), border: Border.all(color: f.a(.14)), boxShadow: [BoxShadow(color: f.schatten, blurRadius: 50, spreadRadius: -12, offset: const Offset(0, 20))]),
+                        child: Container(constraints: BoxConstraints(minWidth: 210, maxWidth: 320, maxHeight: _max), padding: const EdgeInsets.all(8), child: ClipRRect(
                           borderRadius: BorderRadius.circular(18),
                           child: SingleChildScrollView(
                             controller: ScrollController(initialScrollOffset: math.max(0, math.min(widget.current * Mass.tipp - _max / 2 + 30, widget.options.length * Mass.tipp + 16 - _max))),
@@ -477,7 +499,7 @@ class _ListeState extends State<Liste> with SingleTickerProviderStateMixin {
                               ]),
                             ),
                           ),
-                        ),
+                        )),
                       ),
                     ),
                   ),
@@ -507,7 +529,7 @@ class Stufen extends StatelessWidget {
         );
     // Die Kapsel ist 44 hoch, die Tippflächen reichen 2 darüber hinaus
     return Zeile(text, right: Stack(children: [
-      Positioned.fill(child: Padding(padding: const EdgeInsets.all(2), child: DecoratedBox(decoration: BoxDecoration(color: f.a(.10), borderRadius: BorderRadius.circular(22))))),
+      Positioned.fill(child: Padding(padding: const EdgeInsets.all(2), child: Griff(r: 22, flach: BoxDecoration(color: f.a(.10), borderRadius: BorderRadius.circular(22)), child: const SizedBox.expand()))),
       Row(mainAxisSize: MainAxisSize.min, children: [
         k('minus', 'weniger', -1),
         ConstrainedBox(constraints: const BoxConstraints(minWidth: 54), child: Text(value, textAlign: TextAlign.center, style: disp(14, w: FontWeight.w500, line: 18, color: f.ink, ziffern: true))),
@@ -566,18 +588,19 @@ class Wahl extends StatelessWidget {
       onTap: onTap, scale: .985, selected: sel,
       child: AnimatedOpacity(
         opacity: onTap == null ? .45 : 1, duration: Zeit.kurz,
-        child: AnimatedContainer(
-          duration: Zeit.von(context, Zeit.kurz), constraints: const BoxConstraints(minHeight: 50), margin: const EdgeInsets.symmetric(horizontal: 6), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-          decoration: BoxDecoration(color: sel ? Farben.ok : Farben.ok.withValues(alpha: 0), borderRadius: BorderRadius.circular(20)),
+        child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: _markiert(Container(
+          constraints: const BoxConstraints(minHeight: 50), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
           child: Row(spacing: 12, children: [
             if (icon != null) Ic(icon!, size: 22, color: d),
             Expanded(child: Text(text, style: txt(16, line: 21, color: fg))),
             if (value != null) Text(value!, style: txt(15, line: 20, color: d, ziffern: true)),
           ]),
-        ),
+        ))),
       ),
     );
   }
+
+  Widget _markiert(Widget w) => Native.glas && !sel ? w : Griff(r: 20, farbe: Farben.ok, flach: BoxDecoration(color: sel ? Farben.ok : Farben.ok.withValues(alpha: 0), borderRadius: BorderRadius.circular(20)), child: w);
 }
 
 /// Kasten um [Wahl]-Zeilen: Radius 26 = 20 + 6.
@@ -599,6 +622,7 @@ class Umschalter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = Farben.of(context);
+    if (Native.glas) return SizedBox(height: Mass.tipp, child: Padding(padding: const EdgeInsets.symmetric(vertical: 2), child: GlasWahl(names, cur: current, onTap: onPick, dunkel: f.dark)));
     return SizedBox(
       height: Mass.tipp,
       child: Stack(children: [
@@ -639,14 +663,14 @@ class Feld extends StatelessWidget {
       label: label ?? hint,
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: h),
-        child: CupertinoTextField(
+        child: Griff(r: h / 2, flach: BoxDecoration(color: f.a(.08), borderRadius: BorderRadius.circular(h / 2), border: Border.all(color: f.a(.2))), child: CupertinoTextField(
           scrollPadding: EdgeInsets.fromLTRB(20, 20, 20, unten),
           controller: controller, focusNode: focus, autofocus: auto, obscureText: passwort, onChanged: onChanged, onSubmitted: onDone, placeholder: hint, prefix: lead, suffix: trail,
           autocorrect: false, enableSuggestions: !adresse && !passwort, textCapitalization: TextCapitalization.none, keyboardType: adresse ? TextInputType.url : TextInputType.text, textInputAction: action, autofillHints: fill,
           padding: EdgeInsets.fromLTRB(lead == null ? 20 : 10, (h - 23) / 2, trail == null ? 20 : 8, (h - 23) / 2), cursorColor: f.ink, keyboardAppearance: f.dark ? Brightness.dark : Brightness.light,
           style: txt(16, line: 21, color: f.ink), placeholderStyle: txt(16, line: 21, color: f.a(.5)),
-          decoration: BoxDecoration(color: f.a(.08), borderRadius: BorderRadius.circular(h / 2), border: Border.all(color: f.a(.2))),
-        ),
+          decoration: null,
+        )),
       ),
     );
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -889,7 +913,16 @@ class _SchieberState extends State<Schieber> {
                   ]),
                 ),
               ),
-              if (!widget.dick)
+              // Wie bei iOS 26: ruhend ein weißer Knauf, beim Ziehen eine Linse aus Glas
+              if (Native.glas && (!widget.dick || _v != null))
+                Positioned(
+                  left: (w * v - 18).clamp(-6, math.max(-6, w - 30)),
+                  child: AnimatedScale(
+                    scale: _v == null ? 1 : 1.35, duration: Zeit.von(context, Zeit.kurz), curve: Zeit.federn,
+                    child: SizedBox(width: 36, height: 22, child: _v == null ? const DecoratedBox(decoration: BoxDecoration(color: Farben.weiss, borderRadius: BorderRadius.all(Radius.circular(11)), boxShadow: [BoxShadow(color: Color(0x4D000000), blurRadius: 4, offset: Offset(0, 1))])) : Glasbild(r: 11, dunkel: f.dark, klar: true)),
+                  ),
+                )
+              else if (!widget.dick)
                 Positioned(
                   left: w * v - 8,
                   child: AnimatedScale(scale: _v == null ? 1 : 1.4, duration: Zeit.von(context, Zeit.kurz), curve: Zeit.federn, child: Container(width: 16, height: 16, decoration: BoxDecoration(shape: BoxShape.circle, color: f.ink))),
@@ -1211,9 +1244,9 @@ class Meldung {
               ),
               child: Semantics(
                 liveRegion: true,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12), decoration: BoxDecoration(color: Farben.meldung, borderRadius: BorderRadius.circular(22)),
-                  child: Text(text, textAlign: TextAlign.center, style: txt(14, line: 19, color: Farben.weiss)),
+                child: Griff(
+                  r: 22, dunkel: true, flach: BoxDecoration(color: Farben.meldung, borderRadius: BorderRadius.circular(22)),
+                  child: Padding(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12), child: Text(text, textAlign: TextAlign.center, style: txt(14, line: 19, color: Farben.weiss))),
                 ),
               ),
             ),

@@ -1,4 +1,4 @@
-// Leiste und kleiner Player über bunten Flächen, für das Bild aus dem Simulator (pruefen.yml).
+// Alle Bedienelemente auf einer Seite, für das Bild aus dem Simulator (pruefen.yml).
 // ignore_for_file: depend_on_referenced_packages
 import 'dart:async';
 
@@ -9,6 +9,7 @@ import 'package:jellydroid/core/tv.dart';
 import 'package:jellydroid/pages/shell.dart';
 import 'package:jellydroid/player/native.dart';
 import 'package:jellydroid/ui/bausteine.dart';
+import 'package:jellydroid/ui/icons.dart';
 
 final _nav = GlobalKey<NavigatorState>();
 
@@ -29,12 +30,29 @@ Future<void> main() async {
       builder: (_, c) => Design(farben: h ? Farben.tag : Farben.nacht, child: c!),
       home: Grund(
         child: Stack(children: [
-          GridView.count(
-            crossAxisCount: 3, padding: const EdgeInsets.all(12), mainAxisSpacing: 12, crossAxisSpacing: 12,
-            children: [for (var n = 0; n < 30; n++) Container(alignment: Alignment.center, decoration: BoxDecoration(color: Farben.avatare[n % 8], borderRadius: BorderRadius.circular(16)), child: Text('$n', style: disp(34, color: Farben.weiss)))],
-          ),
-          Positioned(left: 0, right: 0, top: 60, child: Unterkopf('Testfilm', right: Rund('cast', 'Abspielen auf', onTap: () {}))),
-          Center(child: Row(mainAxisSize: MainAxisSize.min, spacing: 16, children: [Rund('back', 'Zurück', glas: true, onTap: () {}), Rund('play', 'Abspielen', glas: true, size: 76, onTap: () {}), Knopf('Trailer', icon: 'play', glas: true, onTap: () {})])),
+          ListView(padding: const EdgeInsets.only(top: 60), children: [
+            Unterkopf('Testfilm', right: Rund('cast', 'Abspielen auf', onTap: () {})),
+            Chips(const ['Alle', 'Filme', 'Serien', 'Dokus', 'Kinder'], 1, (_) {}),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+              child: Row(spacing: 8, children: [Knopf('Abspielen', icon: 'play', primary: true, onTap: () {}), Knopf('Laden', icon: 'install', onTap: () {}), Rund('check', 'Gesehen', size: 48, on: true, onTap: () {}), const Rund('trash', 'Löschen', size: 48)]),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(children: [
+                Kasten([Schalter('Automatisch weiter', true, (_) {}), Schalter('Nur im WLAN', false, (_) {}), Auswahl('Qualität', const ['Original', '1080p'], 0, (_) {}), Stufen('Tempo', '1×', (_) {})]),
+                Umschalter(const ['Wischfeld', 'Tasten'], 0, (_) {}),
+                const SizedBox(height: 12),
+                Feld(controller: TextEditingController(), hint: 'Filme, Serien, Personen', lead: const Padding(padding: EdgeInsets.only(left: 16), child: Ic('search', size: 19))),
+                Schieber(.4, onChange: (_) {}),
+              ]),
+            ),
+            Row(spacing: 12, children: [
+              const SizedBox(width: 4),
+              for (final (n, k) in [Rund('back', 'Zurück', glas: true, onTap: () {}), Rund('play', 'Abspielen', glas: true, size: 76, onTap: () {}), Knopf('Trailer', icon: 'play', glas: true, onTap: () {})].indexed)
+                Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Farben.avatare[n + 2], borderRadius: BorderRadius.circular(16)), child: k),
+            ]),
+          ]),
           const Positioned(left: 0, right: 0, bottom: 0, child: Leiste()),
         ]),
       ),

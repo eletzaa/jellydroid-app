@@ -1,9 +1,9 @@
 import Flutter
 import UIKit
 
-/// Liquid Glass von iOS 26: Flächen, runde Knöpfe und die Tableiste.
+/// Liquid Glass von iOS 26: Flächen, runde Knöpfe, Schalter, Umschalter und die Tableiste.
 final class GlasFactory: NSObject, FlutterPlatformViewFactory {
-  enum Art: String, CaseIterable { case glas, glastaste, glastabs }
+  enum Art: String, CaseIterable { case glas, glastaste, glastabs, glasschalter, glaswahl }
 
   static var da: Bool {
     if #available(iOS 26.0, *) { return true }
@@ -29,9 +29,11 @@ final class GlasFactory: NSObject, FlutterPlatformViewFactory {
     if #available(iOS 26.0, *) {
       let kanal = FlutterMethodChannel(name: "jellydroid/\(art.rawValue)/\(id)", binaryMessenger: messenger)
       switch art {
-      case .glas: return Glasflaeche(a)
+      case .glas: return Glasflaeche(a, kanal)
       case .glastaste: return Glastaste(a, kanal)
       case .glastabs: return Glastabs(a, kanal)
+      case .glasschalter: return Glasschalter(a, kanal)
+      case .glaswahl: return Glaswahl(a, kanal)
       }
     }
     return Leer()
@@ -56,16 +58,84 @@ private func symbol(_ d: Any?, _ a: [String: Any]) -> UIImage? {
 
 @available(iOS 26.0, *)
 private final class Glasflaeche: NSObject, FlutterPlatformView {
-  private let glass = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
+  private let glass = UIVisualEffectView()
 
-  init(_ a: [String: Any]) {
+  init(_ a: [String: Any], _ kanal: FlutterMethodChannel) {
     super.init()
     glass.isUserInteractionEnabled = false
+    setze(a)
+    kanal.setMethodCallHandler { [weak self] c, result in
+      UIView.animate(withDuration: 0.2) { self?.setze(c.arguments as? [String: Any] ?? [:]) }
+      result(nil)
+    }
+  }
+
+  private func setze(_ a: [String: Any]) {
+    let e = UIGlassEffect(style: a["klar"] as? Bool ?? false ? .clear : .regular)
+    if a["farbe"] is NSNumber { e.tintColor = farbe(a) }
     glass.overrideUserInterfaceStyle = a["dunkel"] as? Bool ?? true ? .dark : .light
+    glass.effect = e
     glass.cornerConfiguration = .corners(radius: .fixed((a["r"] as? NSNumber)?.doubleValue ?? 0))
   }
 
   func view() -> UIView { glass }
+}
+
+@available(iOS 26.0, *)
+private final class Glasschalter: NSObject, FlutterPlatformView {
+  private let box = UIView()
+  private let schalter = UISwitch()
+
+  init(_ a: [String: Any], _ kanal: FlutterMethodChannel) {
+    super.init()
+    box.isUserInteractionEnabled = false
+    // Die Zeile meldet den Zustand schon
+    box.accessibilityElementsHidden = true
+    schalter.translatesAutoresizingMaskIntoConstraints = false
+    box.addSubview(schalter)
+    NSLayoutConstraint.activate([schalter.trailingAnchor.constraint(equalTo: box.trailingAnchor), schalter.centerYAnchor.constraint(equalTo: box.centerYAnchor)])
+    setze(a, false)
+    kanal.setMethodCallHandler { [weak self] c, result in
+      self?.setze(c.arguments as? [String: Any] ?? [:], true)
+      result(nil)
+    }
+  }
+
+  private func setze(_ a: [String: Any], _ weich: Bool) {
+    box.overrideUserInterfaceStyle = a["dunkel"] as? Bool ?? true ? .dark : .light
+    schalter.onTintColor = farbe(a)
+    schalter.setOn(a["an"] as? Bool ?? false, animated: weich)
+  }
+
+  func view() -> UIView { box }
+}
+
+@available(iOS 26.0, *)
+private final class Glaswahl: NSObject, FlutterPlatformView {
+  private let wahl = UISegmentedControl()
+
+  init(_ a: [String: Any], _ kanal: FlutterMethodChannel) {
+    super.init()
+    wahl.setTitleTextAttributes([.font: UIFont.systemFont(ofSize: 15, weight: .medium)], for: .normal)
+    wahl.addAction(UIAction { [weak self] _ in kanal.invokeMethod("tipp", arguments: self?.wahl.selectedSegmentIndex ?? 0) }, for: .valueChanged)
+    setze(a)
+    kanal.setMethodCallHandler { [weak self] c, result in
+      self?.setze(c.arguments as? [String: Any] ?? [:])
+      result(nil)
+    }
+  }
+
+  private func setze(_ a: [String: Any]) {
+    wahl.overrideUserInterfaceStyle = a["dunkel"] as? Bool ?? true ? .dark : .light
+    let namen = a["namen"] as? [String] ?? [], cur = (a["cur"] as? NSNumber)?.intValue ?? 0
+    if (0..<wahl.numberOfSegments).map({ wahl.titleForSegment(at: $0) ?? "" }) != namen {
+      wahl.removeAllSegments()
+      for (n, t) in namen.enumerated() { wahl.insertSegment(withTitle: t, at: n, animated: false) }
+    }
+    if cur < namen.count, wahl.selectedSegmentIndex != cur { wahl.selectedSegmentIndex = cur }
+  }
+
+  func view() -> UIView { wahl }
 }
 
 @available(iOS 26.0, *)

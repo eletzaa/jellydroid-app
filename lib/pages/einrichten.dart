@@ -403,14 +403,14 @@ class _Fund extends StatelessWidget {
     final f = Farben.of(context);
     return Druck(
       onTap: onTap, scale: .985,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 72), margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.symmetric(horizontal: 18), decoration: BoxDecoration(color: f.a(.08), borderRadius: BorderRadius.circular(26)),
-        child: Row(spacing: 14, children: [
+      child: Padding(padding: const EdgeInsets.only(bottom: 10), child: Griff(
+        r: 26, flach: BoxDecoration(color: f.a(.08), borderRadius: BorderRadius.circular(26)),
+        child: Container(constraints: const BoxConstraints(minHeight: 72), padding: const EdgeInsets.symmetric(horizontal: 18), child: Row(spacing: 14, children: [
           Ic(icon, size: 22, color: f.ink),
           Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: disp(16, line: 21, color: f.ink)), Text(sub, style: txt(13, line: 18, color: f.dim))])),
           Ic('chevR', size: 14, color: f.a(.5)),
-        ]),
-      ),
+        ])),
+      )),
     );
   }
 }
@@ -666,7 +666,7 @@ class _TvWahlState extends State<_TvWahl> {
     if (_p != null) {
       Widget taste(String c, {double h = 58}) => Druck(
             onTap: () => _taste(c), label: c == '<' ? 'Löschen' : c,
-            child: Container(height: h, alignment: Alignment.center, decoration: BoxDecoration(color: f.a(.09), borderRadius: BorderRadius.circular(29)), child: c == '<' ? Ic('back', size: 18, color: f.ink) : Text(c, style: disp(22, line: 28, color: f.ink))),
+            child: Griff(r: h / 2, flach: BoxDecoration(color: f.a(.09), borderRadius: BorderRadius.circular(29)), child: Container(height: h, alignment: Alignment.center, child: c == '<' ? Ic('back', size: 18, color: f.ink) : Text(c, style: disp(22, line: 28, color: f.ink)))),
           );
       const z = '123456789ABCDEF0';
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

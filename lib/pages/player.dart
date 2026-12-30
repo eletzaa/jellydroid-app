@@ -239,7 +239,7 @@ class _PlayerSeiteState extends State<PlayerSeite> {
                       SizedBox.square(
                         dimension: 76,
                         child: play.loading && _zieht == null
-                            ? const Glas(r: 38, echt: true, child: Center(child: Dreher(size: 34)))
+                            ? const Glas(r: 38, child: Center(child: Dreher(size: 34)))
                             : Rund(play.playing ? 'pause' : 'play', play.playing ? 'Pause' : 'Abspielen', size: 76, ic: 36, glas: true, onTap: () => play.toggle()),
                       ),
                       Rund('ff', '10 Sekunden vor', size: 56, ic: 28, glas: true, onTap: () => play.jump(10)),
@@ -309,9 +309,9 @@ class _PlayerSeiteState extends State<PlayerSeite> {
     ]);
   }
 
-  Widget _hudBild() => Container(
-        width: 48, height: 170, padding: const EdgeInsets.symmetric(vertical: 14), decoration: BoxDecoration(color: const Color(0xB3141821), borderRadius: BorderRadius.circular(24)),
-        child: Column(spacing: 10, children: [
+  Widget _hudBild() => Griff(
+        r: 24, flach: BoxDecoration(color: const Color(0xB3141821), borderRadius: BorderRadius.circular(24)),
+        child: Container(width: 48, height: 170, padding: const EdgeInsets.symmetric(vertical: 14), child: Column(spacing: 10, children: [
           Expanded(
             child: Container(
               width: 6, alignment: Alignment.bottomCenter, decoration: BoxDecoration(color: Farben.weiss.withValues(alpha: .25), borderRadius: BorderRadius.circular(3)),
@@ -319,14 +319,14 @@ class _PlayerSeiteState extends State<PlayerSeite> {
             ),
           ),
           Ic(_hell ? 'sun' : 'speaker', size: 20, color: Farben.weiss),
-        ]),
+        ])),
       );
 
   Widget _naechste(Media n) => Auftritt(
         0, key: ValueKey(n.id),
-        child: Container(
-          width: 330, padding: const EdgeInsets.fromLTRB(12, 12, 12, 8), decoration: BoxDecoration(color: const Color(0xEB161A24), borderRadius: BorderRadius.circular(32), border: Border.all(color: Farben.bildrand)),
-          child: Column(spacing: 8, children: [
+        child: Griff(
+          r: 32, flach: BoxDecoration(color: const Color(0xEB161A24), borderRadius: BorderRadius.circular(32), border: Border.all(color: Farben.bildrand)),
+          child: Container(width: 330, padding: const EdgeInsets.fromLTRB(12, 12, 12, 8), child: Column(spacing: 8, children: [
             Row(spacing: 12, children: [
               SizedBox(width: 112, child: Bildkachel(n.image, r: 20)),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -338,14 +338,14 @@ class _PlayerSeiteState extends State<PlayerSeite> {
               Expanded(child: Knopf(play.ended ? 'Schließen' : 'Abspann', h: 40, wide: true, onTap: () => play.ended ? _schliesse() : setState(() => _bleibt = play.item?.id))),
               Expanded(child: Knopf('Abspielen', icon: 'play', primary: true, h: 40, wide: true, onTap: () => play.go(1))),
             ]),
-          ]),
+          ])),
         ),
       );
 
   Widget _feldBild(String k) {
     final m = play.item, r = istIos ? 42.0 : 32.0;
-    return Container(
-      key: ValueKey(k), clipBehavior: Clip.antiAlias, decoration: BoxDecoration(color: Farben.feld, borderRadius: BorderRadius.circular(r), border: Border.all(color: Farben.bildrand)),
+    return Griff(
+      key: ValueKey(k), r: r, clip: Clip.antiAlias, flach: BoxDecoration(color: Farben.feld, borderRadius: BorderRadius.circular(r), border: Border.all(color: Farben.bildrand)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 10, 10, 6),

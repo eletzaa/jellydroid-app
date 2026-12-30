@@ -12,29 +12,18 @@ import 'icons.dart';
 const _codec = StandardMessageCodec();
 final _tippen = {Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new)};
 
-/// Glas als Fläche. Berührungen gehen an Flutter.
-class Glasbild extends StatelessWidget {
-  const Glasbild({super.key, required this.r, required this.dunkel});
-  final double r;
-  final bool dunkel;
-
-  @override
-  Widget build(BuildContext context) => UiKitView(
-        key: ValueKey(dunkel), viewType: 'jellydroid/glas', hitTestBehavior: PlatformViewHitTestBehavior.transparent,
-        creationParams: {'r': r, 'dunkel': dunkel}, creationParamsCodec: _codec,
-      );
-}
-
 /// Gemeinsamer Teil von Knopf und Leiste: Symbole als Bild laden, Zustand schicken, Tippen melden.
 abstract class _NativState<T extends StatefulWidget> extends State<T> {
   MethodChannel? _kanal;
   Map<String, Uint8List>? _bilder;
+  Map<String, Object?>? _zuletzt;
   double _dpr = 0;
 
   String get art;
-  List<(String, double)> get symbole;
+  bool get tippbar => true;
+  List<(String, double)> get symbole => const [];
   Map<String, Object?> zustand(Map<String, Uint8List> bilder);
-  void getippt(int n);
+  void getippt(int n) {}
 
   @override
   void didChangeDependencies() {
@@ -61,21 +50,32 @@ abstract class _NativState<T extends StatefulWidget> extends State<T> {
       if (!mounted || !listEquals(s, symbole)) return;
       setState(() => _bilder = b);
     }
-    _kanal?.invokeMethod('set', _werte).ignore();
+    _schicken();
   }
+
+  void _schicken() {
+    final w = _werte;
+    if (_kanal == null || _gleich(w, _zuletzt)) return;
+    _zuletzt = w;
+    _kanal!.invokeMethod('set', w).ignore();
+  }
+
+  static bool _gleich(Map<String, Object?> a, Map<String, Object?>? b) =>
+      b != null && a.length == b.length && a.entries.every((e) => e.value is List ? listEquals(e.value as List, b[e.key] as List?) : e.value == b[e.key]);
 
   Map<String, Object?> get _werte => {...zustand(_bilder!), 'dpr': _dpr};
 
   Widget nativ() => _bilder == null
       ? const SizedBox.expand()
       : UiKitView(
-          viewType: 'jellydroid/$art', gestureRecognizers: _tippen, creationParams: _werte, creationParamsCodec: _codec,
+          viewType: 'jellydroid/$art', gestureRecognizers: tippbar ? _tippen : const {}, hitTestBehavior: tippbar ? PlatformViewHitTestBehavior.opaque : PlatformViewHitTestBehavior.transparent,
+          creationParams: _zuletzt = _werte, creationParamsCodec: _codec,
           onPlatformViewCreated: (id) {
             _kanal = MethodChannel('jellydroid/$art/$id')
               ..setMethodCallHandler((c) async {
                 if (mounted && c.method == 'tipp') getippt(c.arguments as int);
-              })
-              ..invokeMethod('set', _werte).ignore();
+              });
+            _schicken();
           },
         );
 
@@ -84,6 +84,75 @@ abstract class _NativState<T extends StatefulWidget> extends State<T> {
     _kanal?.setMethodCallHandler(null);
     super.dispose();
   }
+}
+
+/// Glas als Fläche, [farbe] tönt es. Berührungen gehen an Flutter.
+class Glasbild extends StatefulWidget {
+  const Glasbild({super.key, required this.r, required this.dunkel, this.farbe, this.klar = false});
+  final double r;
+  final bool dunkel, klar;
+  final Color? farbe;
+
+  @override
+  State<Glasbild> createState() => _GlasbildState();
+}
+
+class _GlasbildState extends _NativState<Glasbild> {
+  @override
+  String get art => 'glas';
+  @override
+  bool get tippbar => false;
+  @override
+  Map<String, Object?> zustand(Map<String, Uint8List> b) => {'r': widget.r, 'dunkel': widget.dunkel, 'farbe': widget.farbe?.toARGB32(), 'klar': widget.klar};
+
+  @override
+  Widget build(BuildContext context) => nativ();
+}
+
+/// Schalter von iOS. Umgelegt wird er über die ganze Zeile.
+class GlasSchalter extends StatefulWidget {
+  const GlasSchalter(this.an, {super.key, required this.dunkel, required this.farbe});
+  final bool an, dunkel;
+  final Color farbe;
+
+  @override
+  State<GlasSchalter> createState() => _GlasSchalterState();
+}
+
+class _GlasSchalterState extends _NativState<GlasSchalter> {
+  @override
+  String get art => 'glasschalter';
+  @override
+  bool get tippbar => false;
+  @override
+  Map<String, Object?> zustand(Map<String, Uint8List> b) => {'an': widget.an, 'dunkel': widget.dunkel, 'farbe': widget.farbe.toARGB32()};
+
+  @override
+  Widget build(BuildContext context) => SizedBox(width: 64, height: 32, child: nativ());
+}
+
+/// Umschalter von iOS mit gleitender Glaslinse.
+class GlasWahl extends StatefulWidget {
+  const GlasWahl(this.namen, {super.key, required this.cur, required this.onTap, required this.dunkel});
+  final List<String> namen;
+  final int cur;
+  final ValueChanged<int> onTap;
+  final bool dunkel;
+
+  @override
+  State<GlasWahl> createState() => _GlasWahlState();
+}
+
+class _GlasWahlState extends _NativState<GlasWahl> {
+  @override
+  String get art => 'glaswahl';
+  @override
+  Map<String, Object?> zustand(Map<String, Uint8List> b) => {'namen': widget.namen, 'cur': widget.cur, 'dunkel': widget.dunkel};
+  @override
+  void getippt(int n) => widget.onTap(n);
+
+  @override
+  Widget build(BuildContext context) => nativ();
 }
 
 /// Runder Glasknopf. Beim Drücken wächst er über seinen Rand, dafür ist die Ansicht etwas größer.
