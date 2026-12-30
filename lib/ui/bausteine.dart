@@ -1,0 +1,1191 @@
+import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
+
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart';
+
+import 'icons.dart';
+import 'plattform.dart';
+import 'theme.dart';
+
+export 'icons.dart';
+export 'plattform.dart' show istIos;
+export 'theme.dart';
+
+/// Druckgefühl aller Knöpfe: auf 0,96 verkleinern, beim Loslassen zurückfedern.
+class Druck extends StatefulWidget {
+  const Druck({super.key, required this.child, this.onTap, this.onLong, this.label, this.selected, this.toggled, this.scale = .96, this.hit = HitTestBehavior.opaque});
+  final Widget child;
+  final VoidCallback? onTap, onLong;
+  final String? label;
+  final bool? selected, toggled;
+  final double scale;
+  final HitTestBehavior hit;
+
+  @override
+  State<Druck> createState() => _DruckState();
+}
+
+class _DruckState extends State<Druck> {
+  bool _down = false;
+  void _set(bool v) {
+    if (_down != v && mounted) setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true, label: widget.label, selected: widget.selected, toggled: widget.toggled, enabled: widget.onTap != null, excludeSemantics: widget.label != null, onTap: widget.onTap,
+        child: GestureDetector(
+          behavior: widget.hit,
+          onTapDown: widget.onTap == null ? null : (_) => _set(true),
+          onTapUp: (_) => _set(false),
+          onTapCancel: () => _set(false),
+          onTap: widget.onTap,
+          onLongPress: widget.onLong,
+          child: AnimatedScale(
+            scale: _down ? widget.scale : 1,
+            duration: Zeit.von(context, _down ? Zeit.druck : Zeit.feder),
+            curve: _down ? Zeit.weich : Zeit.federn,
+            child: widget.child,
+          ),
+        ),
+      );
+}
+
+BoxDecoration _flaeche(Farben f, {double r = 24, double a = .10, double b = .16}) =>
+    BoxDecoration(color: f.a(a), borderRadius: BorderRadius.circular(r), border: b == 0 ? null : Border.all(color: f.a(b)));
+
+/// Weichzeichner für schwebende Flächen.
+class Glas extends StatelessWidget {
+  const Glas({super.key, required this.child, this.r = 24, this.blur = 14, this.color, this.border});
+  final Widget child;
+  final double r, blur;
+  final Color? color, border;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(r),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+          child: DecoratedBox(
+            position: DecorationPosition.background,
+            decoration: BoxDecoration(color: color ?? Farben.bildglas, borderRadius: BorderRadius.circular(r), border: Border.all(color: border ?? Farben.bildrand)),
+            child: child,
+          ),
+        ),
+      );
+}
+
+/// Textknopf: Kapsel mit eigenem Kreis fürs Symbol, überall 4 Abstand.
+class Knopf extends StatelessWidget {
+  const Knopf(this.text, {super.key, this.icon, this.onTap, this.primary = false, this.wide = false, this.h = 48, this.glas = false, this.busy = false});
+  final String text;
+  final String? icon;
+  final VoidCallback? onTap;
+  final bool primary, wide, glas, busy;
+  final double h;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context), fg = primary ? f.inv : glas ? Farben.weiss : f.ink, slot = h - 8, small = h <= 40;
+    final kreis = icon == null && !busy
+        ? null
+        : Container(
+            width: slot, height: slot, alignment: Alignment.center,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: primary ? f.inv.withValues(alpha: .14) : fg.withValues(alpha: .12)),
+            child: AnimatedSwitcher(
+              duration: Zeit.von(context, Zeit.kurz),
+              child: busy ? Dreher(key: const ValueKey(0), size: small ? 14 : 18, color: fg) : Ic(icon!, key: ValueKey(icon), size: small ? 16 : 20, color: fg),
+            ),
+          );
+    final label = Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: disp(small ? 14 : 16, line: 20, color: fg));
+    final inhalt = Row(mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+      ?kreis,
+      if (kreis != null) const SizedBox(width: 10),
+      if (wide) Expanded(child: Padding(padding: EdgeInsets.only(right: kreis == null ? 0 : slot * .7), child: label)) else Flexible(child: label),
+    ]);
+    final pad = EdgeInsets.only(left: kreis == null ? (small ? 16 : 22) : 4, right: small ? 16 : 22);
+    Widget w = glas && !primary
+        ? Glas(r: h / 2, child: Container(height: h, padding: pad, child: inhalt))
+        : Container(
+            height: h, padding: pad,
+            decoration: primary ? BoxDecoration(color: f.ink, borderRadius: BorderRadius.circular(h / 2)) : _flaeche(f, r: h / 2),
+            child: inhalt,
+          );
+    w = AnimatedOpacity(opacity: onTap == null && !busy ? .4 : 1, duration: Zeit.kurz, child: w);
+    return Druck(onTap: busy ? null : onTap, label: text, scale: wide ? .98 : .96, child: w);
+  }
+}
+
+/// Runder Symbolknopf.
+class Rund extends StatelessWidget {
+  const Rund(this.icon, this.label, {super.key, this.onTap, this.onLong, this.size = 44, this.ic, this.on = false, this.glas = false, this.leer = false, this.hell = false});
+  final String icon, label;
+  final VoidCallback? onTap, onLong;
+  final double size;
+  final double? ic;
+
+  /// Aktiv = grün. [glas] auf Bildern, [leer] ohne Fläche, [hell] = großer weißer Abspielknopf.
+  final bool on, glas, leer, hell;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context), fg = on || hell ? Farben.okInk : glas ? Farben.weiss : f.ink;
+    final kind = SizedBox.square(
+      dimension: size,
+      child: Center(
+        child: AnimatedSwitcher(
+          duration: Zeit.von(context, Zeit.kurz),
+          transitionBuilder: (c, a) => FadeTransition(opacity: a, child: ScaleTransition(scale: Tween(begin: .8, end: 1.0).animate(a), child: c)),
+          child: Ic(icon, key: ValueKey('$icon$on'), size: ic ?? (size <= 40 ? 18 : size >= 70 ? 34 : size >= 50 ? 24 : 21), color: fg),
+        ),
+      ),
+    );
+    final Widget w;
+    if (glas && !on) {
+      w = Glas(r: size / 2, child: kind);
+    } else {
+      w = AnimatedContainer(
+        duration: Zeit.von(context, Zeit.kurz),
+        decoration: on
+            ? const ShapeDecoration(color: Farben.ok, shape: CircleBorder())
+            : hell
+                ? const ShapeDecoration(color: Farben.weiss, shape: CircleBorder())
+                : leer
+                    ? const ShapeDecoration(color: Color(0x00000000), shape: CircleBorder())
+                    : ShapeDecoration(color: f.a(.10), shape: CircleBorder(side: BorderSide(color: f.a(.16)))),
+        child: kind,
+      );
+    }
+    // Trefferfläche mindestens 44
+    final rand = math.max(0.0, (44 - size) / 2);
+    return Druck(onTap: onTap, onLong: onLong, label: label, child: rand == 0 ? w : SizedBox(width: size, height: 44, child: Center(child: w)));
+  }
+}
+
+class Chip2 extends StatelessWidget {
+  const Chip2(this.text, {super.key, required this.sel, required this.onTap});
+  final String text;
+  final bool sel;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context);
+    return Druck(
+      onTap: onTap, label: text, selected: sel,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: AnimatedContainer(
+          duration: Zeit.von(context, Zeit.kurz),
+          height: 36, padding: const EdgeInsets.symmetric(horizontal: 16), alignment: Alignment.center,
+          decoration: BoxDecoration(color: sel ? Farben.ok : f.a(.10), borderRadius: BorderRadius.circular(18)),
+          child: Text(text, style: disp(15, w: FontWeight.w500, line: 20, color: sel ? Farben.okInk : f.ink)),
+        ),
+      ),
+    );
+  }
+}
+
+/// Waagerechte Auswahl. Der gewählte Chip rückt ins Bild.
+class Chips extends StatefulWidget {
+  const Chips(this.names, this.current, this.onPick, {super.key, this.pad = const EdgeInsets.fromLTRB(Mass.rand, 0, Mass.rand, 14)});
+  final List<String> names;
+  final int current;
+  final ValueChanged<int> onPick;
+  final EdgeInsets pad;
+
+  @override
+  State<Chips> createState() => _ChipsState();
+}
+
+class _ChipsState extends State<Chips> {
+  final _keys = <int, GlobalKey>{};
+
+  void _show() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        final c = _keys[widget.current]?.currentContext;
+        if (c != null && mounted) Scrollable.ensureVisible(c, alignment: .5, duration: Zeit.von(context, Zeit.kurz), curve: Zeit.weich);
+      });
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.current > 0) _show();
+  }
+
+  @override
+  void didUpdateWidget(Chips old) {
+    super.didUpdateWidget(old);
+    if (old.current != widget.current) _show();
+  }
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal, padding: widget.pad,
+        child: Row(spacing: 8, children: [
+          for (final (i, n) in widget.names.indexed) Chip2(n, key: _keys[i] ??= GlobalKey(), sel: i == widget.current, onTap: () => widget.onPick(i)),
+        ]),
+      );
+}
+
+// ---------- Zeilen ----------
+
+/// Kasten mit Zeilen, Radius 26.
+class Kasten extends StatelessWidget {
+  const Kasten(this.children, {super.key, this.title, this.pad = const EdgeInsets.fromLTRB(Mass.rand, 0, Mass.rand, 26), this.linien = true});
+  final List<Widget> children;
+  final String? title;
+  final EdgeInsets pad;
+  final bool linien;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context);
+    return Padding(
+      padding: pad,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (title != null) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(title!, style: disp(17, line: 22, color: f.ink))),
+        Container(
+          decoration: _flaeche(f, r: Mass.kasten, a: .07, b: .08),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (final (i, c) in children.indexed) ...[
+              if (i > 0 && linien) Container(height: 1, margin: const EdgeInsets.symmetric(horizontal: 18), color: f.a(.08)),
+              c,
+            ],
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+class Zeile extends StatelessWidget {
+  const Zeile(this.text, {super.key, this.value, this.icon, this.onTap, this.right, this.pfeil = true, this.selected, this.toggled});
+  final String text;
+  final String? value, icon;
+  final VoidCallback? onTap;
+  final Widget? right;
+  final bool pfeil;
+  final bool? selected, toggled;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context);
+    final w = Container(
+      constraints: const BoxConstraints(minHeight: Mass.zeile), padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
+      child: Row(spacing: 12, children: [
+        if (icon != null) Ic(icon!, color: f.dim),
+        Expanded(child: Text(text, style: txt(16, line: 21, color: f.ink))),
+        if (value != null) Flexible(flex: 0, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 190), child: Text(value!, maxLines: 1, overflow: TextOverflow.ellipsis, style: txt(15, line: 20, color: f.dim, ziffern: true)))),
+        ?right,
+        if (right == null && pfeil && onTap != null) Ic('chevR', size: 14, color: f.a(.5)),
+      ]),
+    );
+    return onTap == null ? w : Druck(onTap: onTap, scale: .985, selected: selected, toggled: toggled, child: w);
+  }
+}
+
+class Schalter extends StatelessWidget {
+  const Schalter(this.text, this.on, this.onChange, {super.key, this.icon});
+  final String text;
+  final String? icon;
+  final bool on;
+  final ValueChanged<bool> onChange;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context);
+    return Zeile(
+      text, icon: icon, toggled: on,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onChange(!on);
+      },
+      right: AnimatedContainer(
+        duration: Zeit.von(context, Zeit.kurz), width: 52, height: 32, padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(color: on ? Farben.schalter : f.a(.18), borderRadius: BorderRadius.circular(16)),
+        child: AnimatedAlign(
+          duration: Zeit.von(context, Zeit.feder), curve: Zeit.federn, alignment: on ? Alignment.centerRight : Alignment.centerLeft,
+          child: Container(width: 26, height: 26, decoration: const BoxDecoration(shape: BoxShape.circle, color: Farben.weiss, boxShadow: [BoxShadow(color: Color(0x4D000000), blurRadius: 3, offset: Offset(0, 1))])),
+        ),
+      ),
+    );
+  }
+}
+
+/// Zeile mit Wertpille. Die Liste legt sich über den Inhalt, die Auswahl ist grün.
+class Auswahl extends StatelessWidget {
+  const Auswahl(this.text, this.options, this.current, this.onPick, {super.key});
+  final String text;
+  final List<String> options;
+  final int current;
+  final ValueChanged<int> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context), i = current.clamp(0, math.max(0, options.length - 1)).toInt();
+    return Liste(
+      options: options, current: i, onPick: onPick,
+      builder: (context, open, toggle) => Zeile(
+        text, onTap: options.isEmpty ? null : toggle,
+        right: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 200),
+          child: Container(
+            height: 36, padding: const EdgeInsets.fromLTRB(14, 0, 4, 0),
+            decoration: BoxDecoration(color: f.a(.12), borderRadius: BorderRadius.circular(18)),
+            child: Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: [
+              Flexible(child: Text(options.isEmpty ? 'Keine' : options[i], maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(14, w: FontWeight.w500, line: 18, color: f.ink))),
+              Winkel(open, size: 28),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Pfeil im Kreis, dreht sich beim Öffnen.
+class Winkel extends StatelessWidget {
+  const Winkel(this.open, {super.key, this.size = 28});
+  final bool open;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => AnimatedRotation(
+        turns: open ? .5 : 0, duration: Zeit.von(context, Zeit.kurz), curve: Zeit.weich,
+        child: Container(width: size, height: size, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: Farben.of(context).a(.12)), child: Ic('chevD', size: size * .44)),
+      );
+}
+
+/// Aufklappliste, die aus ihrem Auslöser wächst.
+class Liste extends StatefulWidget {
+  const Liste({super.key, required this.options, required this.current, required this.onPick, required this.builder, this.links = false});
+  final List<String> options;
+  final int current;
+  final ValueChanged<int> onPick;
+  final Widget Function(BuildContext, bool open, VoidCallback toggle) builder;
+  final bool links;
+
+  @override
+  State<Liste> createState() => _ListeState();
+}
+
+class _ListeState extends State<Liste> with SingleTickerProviderStateMixin {
+  final _portal = OverlayPortalController(), _link = LayerLink();
+  late final _a = AnimationController(vsync: this, duration: Zeit.kurz, reverseDuration: const Duration(milliseconds: 150));
+  bool _open = false, _hoch = false;
+  double _max = 300;
+
+  @override
+  void dispose() {
+    _a.dispose();
+    super.dispose();
+  }
+
+  void _toggle() => _open ? _close() : _show();
+
+  void _show() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final box = context.findRenderObject()! as RenderBox, over = Overlay.of(context).context.findRenderObject()! as RenderBox;
+    final y = box.localToGlobal(Offset.zero, ancestor: over).dy, pad = MediaQuery.viewPaddingOf(context);
+    final unten = over.size.height - y - box.size.height - math.max(12, pad.bottom), oben = y - math.max(12, pad.top);
+    final want = widget.options.length * 44.0 + 16;
+    _hoch = want > unten && oben > unten;
+    _max = math.max(110, math.min(want, _hoch ? oben : unten));
+    setState(() => _open = true);
+    _portal.show();
+    Zeit.ruhig(context) ? _a.value = 1 : _a.forward(from: 0);
+  }
+
+  Future<void> _close([int? pick]) async {
+    if (!_open) return;
+    setState(() => _open = false);
+    if (pick != null) widget.onPick(pick);
+    await _a.reverse();
+    if (mounted && !_open) _portal.hide();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context);
+    return PopScope(
+      canPop: !_open,
+      onPopInvokedWithResult: (did, _) {
+        if (!did) _close();
+      },
+      child: CompositedTransformTarget(
+        link: _link,
+        child: OverlayPortal(
+          controller: _portal,
+          overlayChildBuilder: (_) => Design(
+            farben: f,
+            child: Stack(children: [
+              Positioned.fill(child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: _close, excludeFromSemantics: true)),
+              CompositedTransformFollower(
+                link: _link, showWhenUnlinked: false,
+                targetAnchor: _hoch ? (widget.links ? Alignment.topLeft : Alignment.topRight) : (widget.links ? Alignment.bottomLeft : Alignment.bottomRight),
+                followerAnchor: _hoch ? (widget.links ? Alignment.bottomLeft : Alignment.bottomRight) : (widget.links ? Alignment.topLeft : Alignment.topRight),
+                offset: Offset(widget.links ? 0 : -8, _hoch ? -4 : 4),
+                child: Align(
+                  alignment: _hoch ? (widget.links ? Alignment.bottomLeft : Alignment.bottomRight) : (widget.links ? Alignment.topLeft : Alignment.topRight),
+                  child: FadeTransition(
+                    opacity: _a,
+                    child: ScaleTransition(
+                      scale: Tween(begin: .95, end: 1.0).animate(CurvedAnimation(parent: _a, curve: Zeit.weich)),
+                      alignment: Alignment(widget.links ? -1 : 1, _hoch ? 1 : -1),
+                      child: Container(
+                        constraints: BoxConstraints(minWidth: 210, maxWidth: 320, maxHeight: _max), padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(color: f.blatt, borderRadius: BorderRadius.circular(26), border: Border.all(color: f.a(.14)), boxShadow: [BoxShadow(color: f.schatten, blurRadius: 50, spreadRadius: -12, offset: const Offset(0, 20))]),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(18),
+                          child: SingleChildScrollView(
+                            controller: ScrollController(initialScrollOffset: math.max(0, math.min(widget.current * 44.0 - _max / 2 + 30, widget.options.length * 44.0 + 16 - _max))),
+                            child: IntrinsicWidth(
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                                for (final (i, o) in widget.options.indexed)
+                                  Druck(
+                                    onTap: () => _close(i), label: o, selected: i == widget.current, scale: .98,
+                                    child: Container(
+                                      height: 44, padding: const EdgeInsets.symmetric(horizontal: 16), alignment: Alignment.centerLeft,
+                                      decoration: BoxDecoration(color: i == widget.current ? Farben.ok : null, borderRadius: BorderRadius.circular(18)),
+                                      child: Text(o, maxLines: 1, overflow: TextOverflow.ellipsis, style: txt(15, line: 20, color: i == widget.current ? Farben.okInk : f.ink)),
+                                    ),
+                                  ),
+                              ]),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ]),
+          ),
+          child: widget.builder(context, _open, _toggle),
+        ),
+      ),
+    );
+  }
+}
+
+/// Zeile mit Minus und Plus.
+class Stufen extends StatelessWidget {
+  const Stufen(this.text, this.value, this.onStep, {super.key});
+  final String text, value;
+  final ValueChanged<int> onStep;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context);
+    Widget k(String i, String l, int d) => _Halten(
+          onStep: () => onStep(d), label: '$text $l',
+          child: Container(width: 36, height: 36, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: f.a(.12)), child: Ic(i, size: 14, color: f.ink)),
+        );
+    return Zeile(text, right: Container(
+      height: 44, padding: const EdgeInsets.all(4), decoration: BoxDecoration(color: f.a(.10), borderRadius: BorderRadius.circular(22)),
+      child: Row(mainAxisSize: MainAxisSize.min, spacing: 4, children: [
+        k('minus', 'weniger', -1),
+        ConstrainedBox(constraints: const BoxConstraints(minWidth: 58), child: Text(value, textAlign: TextAlign.center, style: disp(14, w: FontWeight.w500, line: 18, color: f.ink, ziffern: true))),
+        k('plus', 'mehr', 1),
+      ]),
+    ));
+  }
+}
+
+/// Knopf, der beim Halten weiterzählt.
+class _Halten extends StatefulWidget {
+  const _Halten({required this.onStep, required this.label, required this.child});
+  final VoidCallback onStep;
+  final String label;
+  final Widget child;
+  @override
+  State<_Halten> createState() => _HaltenState();
+}
+
+class _HaltenState extends State<_Halten> {
+  Timer? _t;
+  void _stop() {
+    _t?.cancel();
+    _t = null;
+  }
+
+  @override
+  void dispose() {
+    _stop();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+        onPointerUp: (_) => _stop(), onPointerCancel: (_) => _stop(),
+        child: Druck(
+          onTap: widget.onStep, label: widget.label,
+          onLong: () => _t = Timer.periodic(const Duration(milliseconds: 90), (_) => widget.onStep()),
+          child: widget.child,
+        ),
+      );
+}
+
+/// Zeile, die als Ganzes ausgewählt wird (Geräte, Staffeln, Sortierung).
+class Wahl extends StatelessWidget {
+  const Wahl(this.text, {super.key, required this.sel, this.onTap, this.icon, this.value});
+  final String text;
+  final String? icon, value;
+  final bool sel;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context), fg = sel ? Farben.okInk : f.ink, d = sel ? Farben.okInk.withValues(alpha: .7) : f.dim;
+    return Druck(
+      onTap: onTap, scale: .985, selected: sel,
+      child: AnimatedOpacity(
+        opacity: onTap == null ? .45 : 1, duration: Zeit.kurz,
+        child: AnimatedContainer(
+          duration: Zeit.von(context, Zeit.kurz), constraints: const BoxConstraints(minHeight: 50), margin: const EdgeInsets.symmetric(horizontal: 6), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+          decoration: BoxDecoration(color: sel ? Farben.ok : Farben.ok.withValues(alpha: 0), borderRadius: BorderRadius.circular(20)),
+          child: Row(spacing: 12, children: [
+            if (icon != null) Ic(icon!, size: 22, color: d),
+            Expanded(child: Text(text, style: txt(16, line: 21, color: fg))),
+            if (value != null) Text(value!, style: txt(15, line: 20, color: d, ziffern: true)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Kasten um [Wahl]-Zeilen: Radius 26 = 20 + 6.
+class WahlKasten extends StatelessWidget {
+  const WahlKasten(this.children, {super.key, this.unten = 14});
+  final List<Widget> children;
+  final double unten;
+  @override
+  Widget build(BuildContext context) => Kasten([Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Column(children: children))], pad: EdgeInsets.only(bottom: unten));
+}
+
+/// Zwei Hälften mit gleitender Markierung.
+class Umschalter extends StatelessWidget {
+  const Umschalter(this.names, this.current, this.onPick, {super.key});
+  final List<String> names;
+  final int current;
+  final ValueChanged<int> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context);
+    return Container(
+      height: 44, padding: const EdgeInsets.all(4), decoration: BoxDecoration(color: f.a(.08), borderRadius: BorderRadius.circular(22)),
+      child: Stack(children: [
+        AnimatedAlign(
+          duration: Zeit.von(context, Zeit.feder), curve: Zeit.federn, alignment: Alignment(names.length < 2 ? 0 : current * 2 / (names.length - 1) - 1, 0),
+          child: FractionallySizedBox(widthFactor: 1 / names.length, child: DecoratedBox(decoration: BoxDecoration(color: f.a(.18), borderRadius: BorderRadius.circular(18)), child: const SizedBox.expand())),
+        ),
+        Row(children: [
+          for (final (i, n) in names.indexed)
+            Expanded(child: Druck(onTap: () => onPick(i), label: n, selected: i == current, child: Center(child: Text(n, style: disp(15, w: FontWeight.w500, line: 20, color: f.ink))))),
+        ]),
+      ]),
+    );
+  }
+}
+
+class Feld extends StatelessWidget {
+  const Feld({super.key, this.label, required this.controller, this.hint, this.onChanged, this.onDone, this.passwort = false, this.auto = false, this.adresse = false, this.lead, this.trail, this.h = 52, this.focus, this.action, this.fill});
+  final String? label, hint;
+  final TextEditingController controller;
+  final ValueChanged<String>? onChanged, onDone;
+  final bool passwort, auto, adresse;
+  final Widget? lead, trail;
+  final double h;
+  final FocusNode? focus;
+  final TextInputAction? action;
+  final Iterable<String>? fill;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (label != null) Padding(padding: const EdgeInsets.fromLTRB(20, 0, 0, 8), child: Text(label!, style: txt(14, line: 20, color: f.dim))),
+      SizedBox(
+        height: h,
+        child: CupertinoTextField(
+          controller: controller, focusNode: focus, autofocus: auto, obscureText: passwort, onChanged: onChanged, onSubmitted: onDone, placeholder: hint, prefix: lead, suffix: trail,
+          autocorrect: false, enableSuggestions: !adresse && !passwort, textCapitalization: TextCapitalization.none, keyboardType: adresse ? TextInputType.url : TextInputType.text, textInputAction: action, autofillHints: fill,
+          padding: EdgeInsets.only(left: lead == null ? 20 : 10, right: trail == null ? 20 : 8), cursorColor: f.ink, keyboardAppearance: f.dark ? Brightness.dark : Brightness.light,
+          style: txt(16, line: 21, color: f.ink), placeholderStyle: txt(16, line: 21, color: f.a(.5)),
+          decoration: BoxDecoration(color: f.a(.08), borderRadius: BorderRadius.circular(h / 2), border: Border.all(color: f.a(.2))),
+        ),
+      ),
+    ]);
+  }
+}
+
+// ---------- Anzeigen ----------
+
+class Verbunden extends StatelessWidget {
+  const Verbunden(this.ok, {super.key});
+  final bool ok;
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context), c = ok ? f.okText : f.erText;
+    return Container(
+      height: 28, padding: const EdgeInsets.symmetric(horizontal: 11), decoration: BoxDecoration(color: ok ? Farben.okFlaeche : Farben.erFlaeche, borderRadius: BorderRadius.circular(14)),
+      child: Row(mainAxisSize: MainAxisSize.min, spacing: 7, children: [
+        Container(width: 7, height: 7, decoration: BoxDecoration(shape: BoxShape.circle, color: c)),
+        Text(ok ? 'Verbunden' : 'Getrennt', style: txt(13, w: FontWeight.w500, line: 17, color: c)),
+      ]),
+    );
+  }
+}
+
+class Leer extends StatelessWidget {
+  const Leer(this.icon, this.title, {super.key, this.children = const []});
+  final String icon, title;
+  final List<Widget> children;
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(32, 90, 32, 0),
+      child: Column(spacing: 14, children: [
+        Container(width: 84, height: 84, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: f.a(.08)), child: Ic(icon, size: 34, color: f.dim)),
+        Text(title, textAlign: TextAlign.center, style: disp(20, line: 26, color: f.ink)),
+        ...children,
+      ]),
+    );
+  }
+}
+
+class Dreher extends StatefulWidget {
+  const Dreher({super.key, this.size = 28, this.color});
+  final double size;
+  final Color? color;
+  @override
+  State<Dreher> createState() => _DreherState();
+}
+
+class _DreherState extends State<Dreher> with SingleTickerProviderStateMixin {
+  late final _a = AnimationController(vsync: this, duration: const Duration(milliseconds: 800))..repeat();
+  @override
+  void dispose() {
+    _a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RotationTransition(turns: _a, child: CustomPaint(size: Size.square(widget.size), painter: _Bogen(widget.color ?? Farben.of(context).ink)));
+}
+
+class _Bogen extends CustomPainter {
+  _Bogen(this.c);
+  final Color c;
+  @override
+  void paint(Canvas canvas, Size s) {
+    final w = s.width * .11;
+    canvas.drawArc((Offset.zero & s).deflate(w / 2), -math.pi / 2, math.pi * 1.5, false, Paint()..color = c..strokeWidth = w..strokeCap = StrokeCap.round..style = PaintingStyle.stroke);
+  }
+
+  @override
+  bool shouldRepaint(_Bogen o) => o.c != c;
+}
+
+Color namensfarbe(String name) {
+  var h = 0;
+  for (final c in name.trim().toLowerCase().runes) {
+    h = (h * 31 + c) & 0xFFFFFFFF;
+  }
+  return Farben.avatare[h % 8];
+}
+
+/// Kreis mit Anfangsbuchstaben in fester Farbe, darüber das Foto, wenn es eins gibt.
+class Avatar extends StatelessWidget {
+  const Avatar(this.name, this.size, {super.key, this.image, this.zwei = false});
+  final String name;
+  final double size;
+  final String? image;
+  final bool zwei;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = name.trim().split(RegExp(r'\s+')), t = name.trim().isEmpty ? '?' : zwei && w.length > 1 ? '${w.first.characters.first}${w.last.characters.first}' : w.first.characters.first;
+    return ClipOval(
+      child: Container(
+        width: size, height: size, color: namensfarbe(name), alignment: Alignment.center,
+        child: Stack(alignment: Alignment.center, fit: StackFit.expand, children: [
+          Center(child: Text(t.toUpperCase(), style: disp(size * .4, line: size * .4, color: Farben.weiss))),
+          if (image != null) CachedNetworkImage(imageUrl: image!, fit: BoxFit.cover, errorWidget: (_, _, _) => const SizedBox(), fadeInDuration: Zeit.kurz),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Bild aus dem Netz oder aus einem Download, weich eingeblendet.
+class Bild extends StatelessWidget {
+  const Bild(this.url, {super.key, this.fit = BoxFit.cover, this.ersatz, this.align = Alignment.center});
+  final String? url, ersatz;
+  final BoxFit fit;
+  final Alignment align;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context), leer = ColoredBox(color: f.ph, child: const SizedBox.expand());
+    if (url == null) return leer;
+    if (url!.startsWith('/')) return Image.file(datei(url!), fit: fit, alignment: align, width: double.infinity, height: double.infinity, errorBuilder: (_, _, _) => leer);
+    return CachedNetworkImage(
+      imageUrl: url!, fit: fit, alignment: align, width: double.infinity, height: double.infinity, fadeInDuration: Zeit.kurz, fadeOutDuration: Duration.zero,
+      placeholder: (_, _) => leer, errorWidget: (_, _, _) => ersatz == null ? leer : Bild(ersatz, fit: fit, align: align),
+    );
+  }
+}
+
+/// 16:9 mit Radius 16.
+class Bildkachel extends StatelessWidget {
+  const Bildkachel(this.url, {super.key, this.r = Mass.bild, this.children = const [], this.ersatz});
+  final String? url, ersatz;
+  final double r;
+  final List<Widget> children;
+  @override
+  Widget build(BuildContext context) => AspectRatio(
+        aspectRatio: 16 / 9,
+        child: ClipRRect(borderRadius: BorderRadius.circular(r), child: Stack(fit: StackFit.expand, children: [Bild(url, ersatz: ersatz), ...children])),
+      );
+}
+
+/// Dünner Fortschritt, z. B. unter "Weiterschauen".
+class Balken extends StatelessWidget {
+  const Balken(this.value, {super.key, this.color, this.back, this.h = 4});
+  final double value, h;
+  final Color? color, back;
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(h / 2),
+      child: Container(
+        height: h, color: back ?? f.a(.22), alignment: Alignment.centerLeft,
+        child: FractionallySizedBox(widthFactor: value.clamp(0, 1), child: DecoratedBox(decoration: BoxDecoration(color: color ?? f.ink, borderRadius: BorderRadius.circular(h / 2)), child: const SizedBox.expand())),
+      ),
+    );
+  }
+}
+
+class Marke extends StatelessWidget {
+  const Marke(this.text, {super.key, this.stern = false});
+  final String text;
+  final bool stern;
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context);
+    return Container(
+      height: 24, padding: const EdgeInsets.symmetric(horizontal: 9), decoration: BoxDecoration(color: f.a(.12), borderRadius: BorderRadius.circular(12)),
+      child: Center(widthFactor: 1, child: Text(stern ? '★ $text' : text, style: txt(12.5, w: FontWeight.w500, line: 16, color: stern ? f.warm : f.ink))),
+    );
+  }
+}
+
+/// Schieber für Position und Lautstärke. [dick] = ohne Knauf.
+class Schieber extends StatefulWidget {
+  const Schieber(this.value, {super.key, required this.onChange, this.onEnd, this.label = 'Position', this.dick = false, this.marks = const [], this.buffer = 0, this.track});
+  final double value, buffer;
+  final ValueChanged<double> onChange;
+  final ValueChanged<double>? onEnd;
+  final String label;
+  final bool dick;
+  final List<double> marks;
+  final Color? track;
+
+  @override
+  State<Schieber> createState() => _SchieberState();
+}
+
+class _SchieberState extends State<Schieber> {
+  double? _v;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context), v = (_v ?? widget.value).clamp(0.0, 1.0), h = widget.dick ? 10.0 : 6.0;
+    return LayoutBuilder(builder: (context, box) {
+      final w = box.maxWidth;
+      void move(double x) {
+        final n = (x / w).clamp(0.0, 1.0);
+        setState(() => _v = n);
+        widget.onChange(n);
+      }
+
+      void end() {
+        final n = _v;
+        if (n == null) return;
+        setState(() => _v = null);
+        widget.onEnd?.call(n);
+      }
+
+      void step(double d) {
+        final n = (widget.value + d).clamp(0.0, 1.0);
+        widget.onChange(n);
+        widget.onEnd?.call(n);
+      }
+
+      return Semantics(
+        slider: true, label: widget.label, value: '${(v * 100).round()} %', increasedValue: '', decreasedValue: '', onIncrease: () => step(.04), onDecrease: () => step(-.04),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onHorizontalDragStart: (d) => move(d.localPosition.dx),
+          onHorizontalDragUpdate: (d) => move(d.localPosition.dx),
+          onHorizontalDragEnd: (_) => end(), onHorizontalDragCancel: end,
+          onTapUp: (d) {
+            move(d.localPosition.dx);
+            end();
+          },
+          child: SizedBox(
+            height: 44,
+            child: Stack(clipBehavior: Clip.none, alignment: Alignment.centerLeft, children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(h / 2),
+                child: SizedBox(
+                  height: h, width: w,
+                  child: Stack(children: [
+                    Positioned.fill(child: ColoredBox(color: widget.track ?? f.a(.2))),
+                    if (widget.buffer > 0) Positioned(left: 0, top: 0, bottom: 0, width: w * widget.buffer.clamp(0, 1), child: ColoredBox(color: f.a(.22))),
+                    Positioned(left: 0, top: 0, bottom: 0, width: w * v, child: ColoredBox(color: f.ink)),
+                    for (final m in widget.marks) Positioned(left: w * m - 1.5, top: 0, bottom: 0, width: 3, child: const ColoredBox(color: Color(0x8C000000))),
+                  ]),
+                ),
+              ),
+              if (!widget.dick)
+                Positioned(
+                  left: w * v - 8,
+                  child: AnimatedScale(scale: _v == null ? 1 : 1.4, duration: Zeit.von(context, Zeit.kurz), curve: Zeit.federn, child: Container(width: 16, height: 16, decoration: BoxDecoration(shape: BoxShape.circle, color: f.ink))),
+                ),
+            ]),
+          ),
+        ),
+      );
+    });
+  }
+}
+
+/// Zahl, deren Ziffern beim Ändern rollen.
+class Rollzahl extends StatelessWidget {
+  const Rollzahl(this.text, this.style, {super.key});
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = style.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+    final h = (s.fontSize ?? 14) * (s.height ?? 1.2);
+    return Semantics(
+      label: text,
+      child: ExcludeSemantics(
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          for (final (i, c) in text.split('').indexed)
+            if (int.tryParse(c) case final int d)
+              ClipRect(
+                child: SizedBox(
+                  height: h,
+                  child: TweenAnimationBuilder(
+                    key: ValueKey(text.length - i), tween: Tween(end: d.toDouble()), duration: Zeit.von(context, const Duration(milliseconds: 500)), curve: Zeit.weich,
+                    builder: (_, v, _) => Stack(clipBehavior: Clip.none, children: [
+                      Opacity(opacity: 0, child: Text('0', style: s)),
+                      for (var n = 0; n < 10; n++)
+                        if ((n - v).abs() < 1) Positioned(top: (n - v) * h, child: Text('$n', style: s)),
+                    ]),
+                  ),
+                ),
+              )
+            else
+              Text(c, style: s),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Höhe, die weich auf- und zugeht.
+class Aufklapp extends StatelessWidget {
+  const Aufklapp({super.key, required this.open, required this.child});
+  final bool open;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => ClipRect(
+        child: AnimatedAlign(
+          duration: Zeit.von(context, const Duration(milliseconds: 420)), curve: Zeit.weich, alignment: Alignment.topCenter, heightFactor: open ? 1 : 0,
+          child: ExcludeSemantics(excluding: !open, child: IgnorePointer(ignoring: !open, child: child)),
+        ),
+      );
+}
+
+/// Lässt Listeneinträge gestaffelt von unten erscheinen.
+class Auftritt extends StatelessWidget {
+  const Auftritt(this.index, {super.key, required this.child});
+  final int index;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    if (Zeit.ruhig(context)) return child;
+    final wait = math.min(index, 8) * 40;
+    return TweenAnimationBuilder(
+      tween: Tween(begin: 0.0, end: 1.0), duration: Duration(milliseconds: 240 + wait), curve: Interval(wait / (240 + wait), 1, curve: Zeit.weich),
+      builder: (_, v, c) => Opacity(opacity: v, child: Transform.translate(offset: Offset(0, 8 * (1 - v)), child: c)), child: child,
+    );
+  }
+}
+
+// ---------- Seiten ----------
+
+/// Grund jeder Seite: Hintergrundfarbe mit warmem Schein links.
+class Grund extends StatelessWidget {
+  const Grund({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(color: f.bg),
+      child: DecoratedBox(
+        decoration: BoxDecoration(gradient: RadialGradient(center: const Alignment(-1, -.56), radius: .9, colors: [f.schein, f.schein.withValues(alpha: 0)], stops: const [0, .8], transform: const _Oval())),
+        child: DefaultTextStyle(style: txt(15, line: 20, color: f.ink), child: IconTheme(data: IconThemeData(color: f.ink), child: child)),
+      ),
+    );
+  }
+}
+
+class _Oval extends GradientTransform {
+  const _Oval();
+  @override
+  Matrix4? transform(Rect b, {TextDirection? textDirection}) {
+    final y = b.top + b.height * .22;
+    return Matrix4.identity()..translateByDouble(0, y, 0, 1)..scaleByDouble(1, b.height * .46 / (b.width * .9), 1, 1)..translateByDouble(0, -y, 0, 1);
+  }
+}
+
+/// Kopf der vier Hauptseiten.
+class Kopf extends StatelessWidget {
+  const Kopf(this.title, {super.key, this.actions = const []});
+  final String title;
+  final List<Widget> actions;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 16, 12),
+        child: SizedBox(height: 48, child: Row(spacing: 8, children: [
+          Expanded(child: Semantics(header: true, child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(32, w: FontWeight.w700, line: 38, spacing: -.028, color: Farben.of(context).ink)))),
+          ...actions,
+        ])),
+      );
+}
+
+/// Kopf einer Unterseite mit Zurück.
+class Unterkopf extends StatelessWidget {
+  const Unterkopf(this.title, {super.key, this.right, this.onBack});
+  final String title;
+  final Widget? right;
+  final VoidCallback? onBack;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+        child: Row(spacing: 12, children: [
+          Rund('back', 'Zurück', ic: 20, onTap: onBack ?? () => Navigator.of(context).maybePop()),
+          Expanded(child: Semantics(header: true, child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(22, w: FontWeight.w700, line: 28, spacing: -.02, color: Farben.of(context).ink)))),
+          ?right,
+        ]),
+      );
+}
+
+class Titelzeile extends StatelessWidget {
+  const Titelzeile(this.title, {super.key, this.onTap});
+  final String title;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) {
+    final f = Farben.of(context);
+    final t = Padding(
+      padding: const EdgeInsets.fromLTRB(Mass.rand, 0, Mass.rand, 10),
+      child: Row(spacing: 6, children: [
+        Flexible(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(20, w: FontWeight.w700, line: 26, spacing: -.015, color: f.ink))),
+        if (onTap != null) Ic('chevR', size: 14, color: f.a(.5)),
+      ]),
+    );
+    return onTap == null ? Semantics(header: true, child: t) : Druck(onTap: onTap, scale: .98, child: t);
+  }
+}
+
+/// Waagerechte Reihe mit Überschrift. Die letzte Kachel ist angeschnitten.
+class Reihe extends StatelessWidget {
+  const Reihe(this.title, {super.key, required this.children, required this.h, this.onTap, this.gap = Mass.luecke, this.unten = 26});
+  final String title;
+  final List<Widget> children;
+  final double h, gap, unten;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.only(bottom: unten),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (title.isNotEmpty) Titelzeile(title, onTap: onTap),
+          SizedBox(
+            height: h,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: Mass.rand), itemCount: children.length,
+              separatorBuilder: (_, _) => SizedBox(width: gap), itemBuilder: (_, i) => children[i],
+            ),
+          ),
+        ]),
+      );
+}
+
+/// Blatt von unten. iPhone: schwebend mit Radius 46, Android: bündig mit Radius 28.
+Future<T?> zeigeBlatt<T>(BuildContext context, String title, WidgetBuilder body, {WidgetBuilder? footer}) =>
+    Navigator.of(context, rootNavigator: true).push(_Blattweg<T>(title, body, footer, Farben.of(context)));
+
+class _Blattweg<T> extends PopupRoute<T> {
+  _Blattweg(this.title, this.body, this.footer, this.farben);
+  final String title;
+  final WidgetBuilder body;
+  final WidgetBuilder? footer;
+  final Farben farben;
+
+  @override
+  Color? get barrierColor => Farben.abdunkeln;
+  @override
+  bool get barrierDismissible => true;
+  @override
+  String? get barrierLabel => 'Schließen';
+  @override
+  Duration get transitionDuration => Zeit.feder;
+  @override
+  Duration get reverseTransitionDuration => Zeit.raus;
+
+  @override
+  Widget buildPage(BuildContext context, Animation<double> a, Animation<double> b) => _Blatt(this);
+
+  @override
+  Widget buildTransitions(BuildContext context, Animation<double> a, Animation<double> b, Widget child) {
+    if (Zeit.ruhig(context)) return FadeTransition(opacity: a, child: child);
+    return AnimatedBuilder(
+      animation: a, child: child,
+      builder: (_, c) => FractionalTranslation(translation: Offset(0, 1 - (a.status == AnimationStatus.reverse ? Zeit.weich.flipped.transform(a.value) : Zeit.federn.transform(a.value))), child: c),
+    );
+  }
+}
+
+class _Blatt extends StatefulWidget {
+  const _Blatt(this.r);
+  final _Blattweg r;
+  @override
+  State<_Blatt> createState() => _BlattState();
+}
+
+class _BlattState extends State<_Blatt> {
+  double _drag = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = widget.r.farben, mq = MediaQuery.of(context), ios = istIos;
+    final ecke = ios ? BorderRadius.circular(46) : const BorderRadius.vertical(top: Radius.circular(28));
+    final unten = ios ? 0.0 : mq.viewPadding.bottom, breit = mq.size.width > 560;
+    void ziehen(DragUpdateDetails d) => setState(() => _drag = math.max(-24, _drag + d.delta.dy * (_drag < 0 ? .3 : 1)));
+    void los(DragEndDetails d) {
+      if (_drag > 110 || d.velocity.pixelsPerSecond.dy > 700) {
+        Navigator.of(context).pop();
+      } else {
+        setState(() => _drag = 0);
+      }
+    }
+
+    return Design(
+      farben: f,
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: AnimatedPadding(
+          duration: Zeit.kurz, curve: Zeit.weich, padding: EdgeInsets.only(bottom: mq.viewInsets.bottom),
+          child: Transform.translate(
+            offset: Offset(0, _drag),
+            child: Container(
+              width: breit ? 520 : null, margin: ios ? const EdgeInsets.all(8) : null,
+              constraints: BoxConstraints(maxHeight: (mq.size.height - mq.viewInsets.bottom) * .8),
+              // Nach unten verlängert, damit beim Einfedern keine Lücke aufblitzt
+              decoration: BoxDecoration(color: f.blatt, borderRadius: ecke, border: ios ? Border.all(color: f.a(.10)) : null, boxShadow: ios ? null : [BoxShadow(color: f.blatt, offset: const Offset(0, 40))]),
+              child: ClipRRect(
+                borderRadius: ecke,
+                child: DefaultTextStyle(
+                  style: txt(15, line: 20, color: f.ink),
+                  child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque, onVerticalDragUpdate: ziehen, onVerticalDragEnd: los,
+                      child: Column(children: [
+                        Container(width: 36, height: 5, margin: EdgeInsets.only(top: ios ? 8 : 14), decoration: BoxDecoration(color: f.a(.28), borderRadius: BorderRadius.circular(3))),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 8, 16, 8),
+                          child: Row(children: [
+                            Expanded(child: Semantics(header: true, child: Text(widget.r.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: disp(22, w: FontWeight.w700, line: 28, spacing: -.02, color: f.ink)))),
+                            Rund('close', 'Schließen', size: 40, ic: 16, onTap: () => Navigator.of(context).pop()),
+                          ]),
+                        ),
+                      ]),
+                    ),
+                    Flexible(child: SingleChildScrollView(padding: EdgeInsets.fromLTRB(16, 4, 16, widget.r.footer == null ? 20 + unten : 6), child: Builder(builder: widget.r.body))),
+                    if (widget.r.footer != null) Padding(padding: EdgeInsets.fromLTRB(16, 8, 16, 20 + unten), child: Builder(builder: widget.r.footer!)),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Kurze Meldung über der Leiste.
+class Meldung {
+  static final wurzel = GlobalKey<NavigatorState>();
+  static OverlayEntry? _e;
+  static Timer? _t;
+
+  static void zeige(String text) {
+    final o = wurzel.currentState?.overlay;
+    if (o == null) return;
+    _t?.cancel();
+    _e?.remove();
+    final weg = ValueNotifier(false);
+    late final OverlayEntry e;
+    e = _e = OverlayEntry(builder: (c) {
+      final quer = MediaQuery.orientationOf(c) == Orientation.landscape;
+      return Positioned(
+        left: 24, right: 24, bottom: (quer ? 90 : 182) + MediaQuery.viewInsetsOf(c).bottom,
+        child: IgnorePointer(
+          child: Center(
+            child: ValueListenableBuilder(
+              valueListenable: weg,
+              builder: (_, w, child) => TweenAnimationBuilder(
+                tween: Tween(begin: 0.0, end: w ? 0.0 : 1.0), duration: w ? Zeit.raus : Zeit.kurz, curve: Zeit.weich,
+                builder: (_, v, _) => Opacity(opacity: v, child: Transform.translate(offset: Offset(0, 14 * (1 - v)), child: child)),
+              ),
+              child: Semantics(
+                liveRegion: true,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12), decoration: BoxDecoration(color: Farben.meldung, borderRadius: BorderRadius.circular(22)),
+                  child: Text(text, textAlign: TextAlign.center, style: txt(14, line: 19, color: Farben.weiss)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    });
+    o.insert(e);
+    _t = Timer(const Duration(milliseconds: 2600), () {
+      weg.value = true;
+      _t = Timer(const Duration(milliseconds: 200), () {
+        if (_e == e) {
+          e.remove();
+          _e = null;
+        }
+      });
+    });
+  }
+}

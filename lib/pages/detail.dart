@@ -1,0 +1,300 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../core/app.dart';
+import '../core/cast.dart';
+import '../core/downloads.dart';
+import '../core/models.dart';
+import '../core/seerr.dart';
+import '../core/tv.dart';
+import '../ui/bausteine.dart';
+import '../ui/kacheln.dart';
+import 'abspielen.dart';
+import 'anfragen.dart';
+import 'entdecken.dart';
+import 'shell.dart';
+import 'wege.dart';
+
+class DetailSeite extends StatefulWidget {
+  const DetailSeite(this.m, {super.key});
+  final Media m;
+  @override
+  State<DetailSeite> createState() => _DetailSeiteState();
+}
+
+class _DetailSeiteState extends State<DetailSeite> {
+  late Media m = widget.m;
+
+  /// Folge, mit der es weitergeht.
+  Media? _folge;
+  Media? _serie;
+  Source? _datei;
+  List<Media> _folgen = [], _aehnlich = [];
+  int? _staffel;
+  bool _info = false;
+  final _rolle = ScrollController();
+
+  bool get _serieArt => m.type == 'Series' || m.type == 'Episode';
+  bool get _fehlt => m.isSeerr && !m.inLibrary;
+
+  @override
+  void initState() {
+    super.initState();
+    if (m.isEpisode) _folge = m;
+    _lade();
+  }
+
+  @override
+  void dispose() {
+    _rolle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _lade() async {
+    void set(void Function() f) {
+      if (mounted) setState(f);
+    }
+
+    try {
+      if (m.isSeerr) {
+        app.seerr.similar(m).then((l) => set(() => _aehnlich = app.visible(l))).ignore();
+        final d = await app.seerr.detail(m);
+        if (d != null) {
+          d.requestStatus ??= m.requestStatus;
+          set(() => m = d);
+        }
+        if (_fehlt) return;
+        final jf = await app.jf.item(m.jellyfinId!);
+        set(() => m = jf);
+      } else if (!m.isEpisode) {
+        app.jf.similar(m.id).then((l) => set(() => _aehnlich = l)).ignore();
+        app.jf.item(m.id).then((x) => set(() => m = x)).ignore();
+      }
+      if (_serieArt) {
+        final sid = m.isEpisode ? m.seriesId! : m.id;
+        if (m.isEpisode) {
+          app.jf.similar(sid).then((l) => set(() => _aehnlich = l)).ignore();
+          app.jf.item(sid).then((x) => set(() => _serie = x)).ignore();
+        }
+        final next = m.isEpisode ? Future.value(m) : app.jf.playable(m), all = await app.jf.episodes(sid);
+        set(() => _folgen = all);
+        final n = await next;
+        set(() {
+          _folge = all.where((e) => e.id == n.id).firstOrNull ?? n;
+          _staffel ??= _folge!.season;
+        });
+      }
+      final x = _serieArt ? _folge : m;
+      if (x != null) {
+        final s = await downloads.info(x);
+        set(() => _datei = s);
+      }
+    } catch (e) {
+      debugPrint('Detail: $e');
+    }
+  }
+
+  Future<void> _tu(Future<void> Function() f) async {
+    HapticFeedback.selectionClick();
+    try {
+      final r = f();
+      setState(() {});
+      await r;
+    } catch (e) {
+      Meldung.zeige(App.fehler(e));
+    }
+    if (mounted) setState(() {});
+  }
+
+  void _trailer(String url) => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication).then((ok) => ok ? null : Meldung.zeige('Der Trailer lässt sich nicht öffnen')).catchError((_) => null);
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: Listenable.merge([app, downloads, tv, cast]),
+        builder: (context, _) {
+          final f = Farben.of(context), x = _serieArt ? _folge ?? m : m, seen = _serieArt ? (_serie ?? m).played : m.played, wl = app.isMarked(_serie ?? m), dl = downloads.of(x.id), z = ziel;
+          final ueber = m.overview ?? _serie?.overview, leute = m.people.isNotEmpty ? m.people : _serie?.people ?? const <Person>[], trailer = m.trailer ?? _serie?.trailer;
+          final dienst = services.where((s) => s.key == m.service).firstOrNull;
+          return Seite(oben: false, controller: _rolle, children: [
+            SizedBox(
+              height: 330,
+              child: Stack(children: [
+                Positioned.fill(child: Titelbild(m.backdrop, ersatz: m.image)),
+                Positioned(
+                  left: 16, right: 16, top: MediaQuery.viewPaddingOf(context).top + 6,
+                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Rund('back', 'Zurück', glas: true, ic: 20, onTap: () => Navigator.of(context).pop()), if (!_fehlt) const GeraeteKnopf(glas: true)]),
+                ),
+              ]),
+            ),
+            Transform.translate(
+              offset: const Offset(0, -54),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Semantics(header: true, child: Text(m.title, style: disp(34, w: FontWeight.w700, line: 38, spacing: -.03, color: f.ink))),
+                  if (m.isEpisode) Padding(padding: const EdgeInsets.only(top: 2), child: Text(m.subtitle, style: txt(15, line: 20, color: f.dim))),
+                  if (_marken().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Wrap(spacing: 6, runSpacing: 6, children: _marken())),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text([_serieArt ? 'Serie' : 'Film', if (m.year != null) '${m.year}', if (x.runtime.inMinutes > 0) '${x.runtime.inMinutes} Min', ?(m.genres.firstOrNull ?? _serie?.genres.firstOrNull)].join(' · '), style: txt(14, line: 19, color: f.dim, ziffern: true)),
+                  ),
+                  if (!_fehlt && x.progress > 0) Padding(padding: const EdgeInsets.only(top: 14), child: Restzeit(x)),
+                  const SizedBox(height: 18),
+                  if (_fehlt) ...[
+                    m.statusLabel != null && m.seerr != 4 && m.requestStatus != 3
+                        ? Knopf(m.statusLabel!, icon: 'clock', wide: true, onTap: () => seite(const AnfragenSeite()))
+                        : Knopf('Anfragen', icon: 'plus', primary: true, wide: true, onTap: () => anfrageBlatt(context, m, onDone: () => setState(() {}))),
+                    if (dienst != null) Padding(padding: const EdgeInsets.only(top: 10), child: Knopf('Bei ${dienst.name} suchen', icon: 'search', wide: true, onTap: () => _dienst(dienst))),
+                  ] else
+                    Knopf(
+                      [x.progress > 0 ? 'Weiterschauen' : 'Abspielen', if (z != 'phone') zielName(z) else if (_serieArt && x.label != null && !m.isEpisode) x.label!].join(' · '),
+                      icon: 'play', primary: true, wide: true, onTap: _serieArt && _folge == null ? null : () => abspielen(x),
+                    ),
+                  const SizedBox(height: 18),
+                  Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
+                    if (!_fehlt)
+                      _Tat('install', dl == null ? 'Laden' : dl.done ? 'Geladen' : dl.state == 'fehler' ? 'Fehler' : '${(dl.progress * 100).round()} %', dl != null, () => dl == null ? ladeBlatt(context, x) : zuDownloads()),
+                    _Tat(wl ? 'markon' : 'mark', 'Merken', wl, () => _tu(() => app.mark(_serie ?? m, !wl))),
+                    if (!_fehlt)
+                      _Tat('check', 'Gesehen', seen, () => _tu(() async {
+                            final t = _serie ?? m;
+                            t.played = !seen;
+                            try {
+                              await app.jf.setPlayed(t.id, !seen);
+                              for (final e in _folgen) {
+                                e.played = !seen;
+                              }
+                              app.watched();
+                            } catch (_) {
+                              t.played = seen;
+                              rethrow;
+                            }
+                          })),
+                    if (trailer != null) _Tat('youtube', 'Trailer', false, () => _trailer(trailer)),
+                    _Tat('eyeoff', 'Ausblenden', false, () {
+                      app.hide(_serie ?? m);
+                      Navigator.of(context).pop();
+                      Meldung.zeige('„${m.title}“ ausgeblendet');
+                    }),
+                  ]),
+                  const SizedBox(height: 20),
+                  if (ueber != null) Text(ueber, style: txt(16, line: 24, color: f.a(.88))),
+                ]),
+              ),
+            ),
+            if (_serieArt && !_fehlt && _folgen.isNotEmpty) _staffeln(context),
+            if (_fehlt && m.seasons.isNotEmpty)
+              Kasten([for (final s in m.seasons) Zeile('Staffel ${s.number}', value: s.status >= 5 ? 'Vorhanden' : s.status >= 2 ? 'Angefragt' : '${s.episodes} Folgen')], title: 'Staffeln'),
+            if (leute.isNotEmpty)
+              Reihe('Besetzung', h: 112, children: [
+                for (final p in leute)
+                  SizedBox(
+                    width: 84,
+                    child: Druck(onTap: () => seite(SucheSeite(q: p.name)), label: p.name, child: Column(spacing: 8, children: [
+                      Avatar(p.name, 64, image: p.image, zwei: true),
+                      Text(p.name, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: txt(13, line: 17, color: f.dim)),
+                    ])),
+                  ),
+              ]),
+            if (_datei != null) _dateiinfo(_datei!, f),
+            if (_aehnlich.isNotEmpty) Reihe('Ähnliche Titel', h: Kachel.hoehe(200), children: [for (final a in _aehnlich) Kachel(a, w: 200)]),
+          ]);
+        },
+      );
+
+  void _dienst(StreamService s) {
+    final q = Uri.encodeQueryComponent(m.name);
+    launchUrl(Uri.parse(switch (s.key) { 'netflix' => 'https://www.netflix.com/search?q=$q', 'prime' => 'https://www.primevideo.com/search?phrase=$q', _ => 'https://www.disneyplus.com/de-de/browse/search?q=$q' }), mode: LaunchMode.externalApplication).ignore();
+  }
+
+  List<Widget> _marken() {
+    final d = _datei, ton = d?.audio.where((a) => a.index == _ton(d)).firstOrNull ?? d?.audio.firstOrNull;
+    return [
+      if (m.rating != null && m.rating! > 0) Marke(m.rating!.toStringAsFixed(1).replaceAll('.', ','), stern: true),
+      if (m.fsk != null) Marke(m.fsk!),
+      if (d != null && d.resolution.isNotEmpty) Marke(d.resolution),
+      if (d?.range != null) Marke(d!.range!),
+      if (ton != null) ...[
+        if (ton.label.contains('Atmos')) const Marke('Atmos') else if (ton.channels >= 8) const Marke('7.1') else if (ton.channels >= 6) const Marke('5.1') else if (ton.channels == 2) const Marke('Stereo'),
+      ],
+    ];
+  }
+
+  int _ton(Source? d) => d == null ? -1 : Downloads.prefAudio(d.audio, d.defaultAudio);
+
+  Widget _staffeln(BuildContext context) {
+    final f = Farben.of(context), nr = _folgen.map((e) => e.season ?? 0).toSet().toList()..sort((a, b) => (a == 0 ? 999 : a) - (b == 0 ? 999 : b));
+    final s = nr.contains(_staffel) ? _staffel! : nr.first, l = _folgen.where((e) => (e.season ?? 0) == s).toList();
+    String name(int n) => n == 0 ? 'Extras' : 'Staffel $n';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 26),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Liste(
+          options: nr.map(name).toList(), current: nr.indexOf(s), links: true, onPick: (i) => setState(() => _staffel = nr[i]),
+          builder: (_, open, toggle) => Druck(
+            onTap: nr.length > 1 ? toggle : null, label: name(s),
+            child: Container(
+              height: 48, padding: EdgeInsets.fromLTRB(20, 0, nr.length > 1 ? 8 : 20, 0), decoration: BoxDecoration(color: f.a(.10), borderRadius: BorderRadius.circular(24), border: Border.all(color: f.a(.16))),
+              child: Row(mainAxisSize: MainAxisSize.min, spacing: 16, children: [Text(name(s), style: disp(18, line: 23, color: f.ink)), if (nr.length > 1) Winkel(open, size: 32)]),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        for (final (i, e) in l.indexed)
+          Auftritt(i, key: ValueKey(e.id), child: Bildzeile(
+            image: e.image, ersatz: m.image, title: '${e.episode ?? i + 1}. ${e.name}', jetzt: e.id == _folge?.id, onTap: () => abspielen(e),
+            sub: [if (e.runtime.inMinutes > 0) '${e.runtime.inMinutes} Min', if (e.progress > 0) 'noch ${e.restMin} Min'].join(' · '),
+            auf: [
+              if (e.progress > 0) Positioned(left: 8, right: 8, bottom: 8, child: Balken(e.progress, color: Farben.weiss, back: Farben.weiss.withValues(alpha: .32))),
+              if (e.played) const Positioned(right: 6, top: 6, child: Gesehen()),
+            ],
+            right: Rund(downloads.has(e.id) ? 'check' : 'install', downloads.of(e.id) == null ? 'Folge ${e.episode} laden' : 'Geladen', size: 40, on: downloads.of(e.id) != null, onTap: () => downloads.of(e.id) == null ? ladeBlatt(context, e) : zuDownloads()),
+          )),
+      ]),
+    );
+  }
+
+  Widget _dateiinfo(Source s, Farben f) => Kasten([
+        Zeile('Dateiinfo', onTap: () => setState(() => _info = !_info), right: AnimatedRotation(turns: _info ? .25 : 0, duration: Zeit.kurz, curve: Zeit.weich, child: Ic('chevR', size: 14, color: f.a(.5)))),
+        Aufklapp(
+          open: _info,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Column(children: [
+              for (final (a, b) in [
+                ('Video', [s.video, if (s.width > 0) '${s.width} × ${s.height}', ?s.range].join(' · ')),
+                for (final (i, t) in s.audio.indexed) (i == 0 ? 'Ton' : '', t.label),
+                if (s.subs.isNotEmpty) ('Untertitel', s.subs.map((t) => t.label).toSet().join(', ')),
+                if (s.size > 0) ('Größe', gigabytes(s.size)),
+                if (s.bitrate > 0) ('Bitrate', '${(s.bitrate / 1e6).toStringAsFixed(s.bitrate < 1e7 ? 1 : 0).replaceAll('.', ',')} Mbit/s'),
+                if (s.container.isNotEmpty) ('Container', s.container),
+              ])
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: 16, children: [
+                    Text(a, style: txt(14, line: 19, color: f.dim)),
+                    Expanded(child: Text(b, textAlign: TextAlign.right, style: txt(14, w: FontWeight.w500, line: 19, color: f.ink, ziffern: true))),
+                  ]),
+                ),
+            ]),
+          ),
+        ),
+      ], linien: false);
+}
+
+/// Runder Knopf mit Text darunter.
+class _Tat extends StatelessWidget {
+  const _Tat(this.icon, this.text, this.on, this.onTap);
+  final String icon, text;
+  final bool on;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque, onTap: onTap, excludeFromSemantics: true,
+        child: SizedBox(width: 66, child: Column(spacing: 6, children: [
+          Rund(icon, text, size: 48, ic: 21, on: on, onTap: onTap),
+          ExcludeSemantics(child: Text(text, maxLines: 1, overflow: TextOverflow.visible, softWrap: false, textAlign: TextAlign.center, style: txt(12, line: 15, color: Farben.of(context).dim, ziffern: true))),
+        ])),
+      );
+}

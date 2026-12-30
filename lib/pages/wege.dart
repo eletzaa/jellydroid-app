@@ -1,0 +1,78 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
+
+import '../ui/bausteine.dart';
+
+/// Seitenwechsel innerhalb der App. Auf dem iPhone mit Zurückwischen vom Rand.
+Route<T> weg<T>(Widget page) => istIos
+    ? CupertinoPageRoute<T>(builder: (_) => page)
+    : PageRouteBuilder<T>(
+        transitionDuration: Zeit.kurz, reverseTransitionDuration: Zeit.raus,
+        pageBuilder: (_, _, _) => page,
+        transitionsBuilder: (c, a, _, w) => FadeTransition(
+          opacity: a,
+          child: Zeit.ruhig(c) ? w : SlideTransition(position: Tween(begin: const Offset(.07, 0), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: Zeit.weich)), child: w),
+        ),
+      );
+
+/// Vollbild über allem: Player, "Läuft auf", Einrichtung.
+class Vollbild<T> extends PageRouteBuilder<T> {
+  Vollbild(this.name, Widget page)
+      : super(
+          settings: RouteSettings(name: name), transitionDuration: const Duration(milliseconds: 320), reverseTransitionDuration: Zeit.raus,
+          pageBuilder: (_, _, _) => page,
+          transitionsBuilder: (c, a, _, w) => FadeTransition(
+            opacity: a,
+            child: Zeit.ruhig(c) ? w : SlideTransition(position: Tween(begin: const Offset(0, .05), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: Zeit.weich)), child: w),
+          ),
+        );
+  final String name;
+}
+
+/// Navigator der Hauptseiten. Beim Wechsel des Reiters geht es zurück auf dessen erste Seite.
+final innen = GlobalKey<NavigatorState>();
+final aussen = Meldung.wurzel;
+
+Future<T?> seite<T>(Widget page) => innen.currentState!.push(weg<T>(page));
+
+/// Gerade offenes Vollbild ("player", "laeuft", "einrichten") oder null.
+String? vollbild;
+
+class Vollbildwaechter extends NavigatorObserver {
+  final _stapel = <String>[];
+  void _neu() => vollbild = _stapel.lastOrNull;
+  @override
+  void didPush(Route route, Route? previousRoute) {
+    if (route is Vollbild) _stapel.add(route.name);
+    _neu();
+  }
+
+  @override
+  void didPop(Route route, Route? previousRoute) {
+    if (route is Vollbild) _stapel.remove(route.name);
+    _neu();
+  }
+
+  @override
+  void didRemove(Route route, Route? previousRoute) => didPop(route, previousRoute);
+  @override
+  void didReplace({Route? newRoute, Route? oldRoute}) {
+    if (oldRoute is Vollbild) _stapel.remove(oldRoute.name);
+    if (newRoute is Vollbild) _stapel.add(newRoute.name);
+    _neu();
+  }
+}
+
+/// Reiter: 0 Start, 1 Entdecken, 2 Mediathek, 3 Fernseher.
+final reiter = ValueNotifier(0);
+final mediathekTeil = ValueNotifier(0);
+
+void zuReiter(int i) {
+  aussen.currentState?.popUntil((r) => r.isFirst);
+  innen.currentState?.popUntil((r) => r.isFirst);
+  reiter.value = i;
+}
+
+void zuDownloads() {
+  mediathekTeil.value = 4;
+  zuReiter(2);
+}
