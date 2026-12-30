@@ -171,6 +171,9 @@ Future<void> _vorfuehren() async {
   tv.player = null;
   play.start(folge).ignore();
   await Future<void>.delayed(const Duration(seconds: 6));
+  while (play.loading) {
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+  }
   oeffnePlayer();
   // Beim Abspielen blendet sich die Bedienung nach 5 Sekunden aus
   await play.toggle();
