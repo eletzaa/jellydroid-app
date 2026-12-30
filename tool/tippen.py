@@ -52,6 +52,18 @@ for n in ['zurueck', 'breit', 'neutral', 'halten']:
     time.sleep(1)
     print('HALTEN', n, stand()['zahl'].get(n, 0) - vor)
     if stand()['zahl'].get(n, 0) - vor != 1: schlecht.append('halten ' + n)
+# Seitenwechsel in Zeitlupe: Auf den Bildern dürfen keine Streifen fehlen
+for w in ['weiter', 'raus']:
+    lauf('cliclick', 'c:' + punkt(w))
+    for i in range(4):
+        time.sleep(.5)
+        lauf('xcrun', 'simctl', 'io', sim, 'screenshot', str(ordner / f'{w}{i}.png'))
+    time.sleep(7)
+    for i in range(4):
+        p = ordner / f'{w}{i}.png'
+        lauf('sips', '-Z', '1100', '-s', 'format', 'jpeg', str(p), '--out', str(ordner / 'k.jpg'))
+        print('BILD', f'{w}{i}', base64.b64encode((ordner / 'k.jpg').read_bytes()).decode())
+    bild(w + '-fertig')
 # Schnell am Knopf ziehen rollt die Seite und löst nichts aus. Zum Vergleich daneben, wo kein Knopf ist
 for n, (dx, dy) in {'daneben': (0, 330), 'knopf': (0, 0)}.items():
     vor, r = stand()['zahl'].get('breit', 0), stand()['rolle']
