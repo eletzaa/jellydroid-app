@@ -6,9 +6,11 @@ import 'package:flutter/services.dart';
 
 import '../core/app.dart';
 import '../core/tv.dart';
+import '../core/update.dart';
 import '../ui/bausteine.dart';
 import 'einrichten.dart';
 import 'shell.dart';
+import 'update.dart';
 import 'wege.dart';
 
 class TvApp {
@@ -159,10 +161,11 @@ class _FernseherSeiteState extends State<FernseherSeite> {
             Rund('gear', 'Fernseher einstellen', onTap: () => seite(const TvEinstellungen())),
             Rund('power', tv.on ? 'Ausschalten' : 'Einschalten', on: !tv.on, onTap: () => sende(tv.call('power', {'on': !tv.on}))),
           ]);
-          if (!tv.on) return Seite(children: [kopf, Leer('power', 'Der Fernseher ist aus', children: [Knopf('Einschalten', icon: 'power', primary: true, onTap: () => sende(tv.call('power', {'on': true})))])]);
+          if (!tv.on) return Seite(children: [kopf, const UpdateHinweis(), Leer('power', 'Der Fernseher ist aus', children: [Knopf('Einschalten', icon: 'power', primary: true, onTap: () => sende(tv.call('power', {'on': true})))])]);
           final pad = app.wahl.i('pad'), v = _vol ?? (tv.muted ? 0.0 : (tv.volume ?? 0) / 100);
           return Seite(children: [
             kopf,
+            const UpdateHinweis(),
             Schmal(child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 14, children: [
@@ -467,7 +470,7 @@ class _TvEinstellungenState extends State<TvEinstellungen> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: tv,
+        listenable: Listenable.merge([tv, update]),
         builder: (context, _) {
           final c = _c, players = [for (final p in c?['players'] as List? ?? []) (p['id'] as String, p['label'] as String)];
           return Seite(schmal: true, children: [
@@ -480,6 +483,10 @@ class _TvEinstellungenState extends State<TvEinstellungen> {
               ], title: 'Wiedergabe'),
             ] else
               Kasten([Zeile('Verbindung', right: Verbunden(tv.connected))]),
+            Kasten([
+              Zeile('Updates', icon: 'install', value: update.version != null ? 'V${update.version} verfügbar' : update.installed == null ? null : 'V${update.installed}', onTap: () => seite(const UpdateSeite())),
+              if (update.offen > 0) Zeile('Noch nicht eingerichtet', icon: 'sliders', value: '${update.offen}', onTap: () => seite(const FunktionenSeite())),
+            ], title: 'Jellydroid am Fernseher'),
             Center(child: Knopf('Fernseher entfernen', icon: 'trash', onTap: () => zeigeBlatt(context, '${tv.name} entfernen', (b) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 10, children: [
                   Knopf('Entfernen', icon: 'trash', primary: true, wide: true, onTap: () {
                     Navigator.of(b).pop();
