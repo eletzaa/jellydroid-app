@@ -33,7 +33,7 @@ jobs:
       - run: |
           cd $RUNNER_TEMP
           xcrun simctl io $SIM recordVideo --codec h264 v.mp4 & R=$!
-          sleep 24; kill -INT $R; wait $R || true
-          ffmpeg -v error -i v.mp4 -vf "fps=20,crop=iw:ih*0.13:0:ih*0.09,scale=300:-1,drawtext=text='%{pts\\:flt}':fontsize=12:fontcolor=white,tile=6x50" -frames:v 2 -q:v 5 k%d.jpg || ffmpeg -v error -i v.mp4 -vf "fps=20,crop=iw:ih*0.13:0:ih*0.09,scale=300:-1,tile=6x50" -frames:v 2 -q:v 5 k%d.jpg
+          sleep 44; kill -INT $R; wait $R || true
+          ffmpeg -v error -i v.mp4 -vf "fps=20,crop=iw:ih*0.13:0:ih*0.09,scale=300:-1,drawtext=text='%{pts\\:flt}':fontsize=12:fontcolor=white,tile=6x50" -frames:v 3 -q:v 5 k%d.jpg || ffmpeg -v error -i v.mp4 -vf "fps=20,crop=iw:ih*0.13:0:ih*0.09,scale=300:-1,tile=6x50" -frames:v 3 -q:v 5 k%d.jpg
           ls -la
-          for n in 1 2; do [ -f k$n.jpg ] && echo "BILD k$n $(base64 -i k$n.jpg)"; done
+          for n in 1 2 3; do [ -f k$n.jpg ] && echo "BILD k$n $(base64 -i k$n.jpg)"; done
