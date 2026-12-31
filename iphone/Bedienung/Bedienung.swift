@@ -12,6 +12,13 @@ class Demo: XCTestCase {
     app.launch()
   }
 
+  /// Scheitert ein Test, zeigen Bild und Knöpfe im Log, wo er stand.
+  override func tearDown() async throws {
+    guard let t = testRun, t.failureCount > 0 else { return }
+    bild("fehler-\(name.filter(\.isLetter))", nach: 0)
+    for z in app.debugDescription.split(separator: "\n") where z.contains("Button") { print("LADER", z) }
+  }
+
   func warte(_ s: Double) { RunLoop.current.run(until: Date(timeIntervalSinceNow: s)) }
 
   func bild(_ name: String, nach s: Double = 1.2) {
