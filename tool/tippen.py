@@ -44,6 +44,13 @@ for runde, n in [(r, n) for r in (1, 2) for n in alle]:
     n2 = stand()['zahl'].get(n, 0) - vor - n1
     print('TIPP', runde, n, n1, n2, time.strftime('%X'))
     if runde == 2 and n1 + n2 != 2: schlecht.append(n)
+vor = stand()['zahl'].get('schalter', 0)
+for _ in range(8):
+    lauf('cliclick', 'c:' + punkt('schalter', 160))
+    time.sleep(1.2)
+n = stand()['zahl'].get('schalter', 0) - vor
+print('SCHALTER', n, 'von 8')
+if n != 8: schlecht.append('schalter 8')
 for n in ['zurueck', 'breit', 'neutral', 'halten']:
     vor = stand()['zahl'].get(n, 0)
     p = punkt(n)
