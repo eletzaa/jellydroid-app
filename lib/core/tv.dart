@@ -16,7 +16,7 @@ class TvError implements Exception {
   String toString() => code;
 }
 
-/// Was am Fernseher im Jellydroid-Player läuft.
+/// What is playing in the Jellydroid player on the TV.
 class TvPlayer {
   TvPlayer(this.j) : at = DateTime.now();
   final Map j;
@@ -62,7 +62,7 @@ class PairLink {
   }
 }
 
-/// Laufende Kopplung: [start] zeigt den Code am Fernseher, [prove] schickt ihn zurück.
+/// Running pairing: [start] shows the code on the TV, [prove] sends it back.
 class Pairing {
   Pairing(this.host, this.port);
   final String host;
@@ -93,7 +93,7 @@ class Pairing {
     _key = k.$2;
   }
 
-  /// Bei falschem Code kommt [TvError] mit der Zahl der übrigen Versuche.
+  /// A wrong code throws [TvError] with the number of attempts left.
   Future<void> prove(String code) async {
     _ws!.add(jsonEncode({'t': 'proof', 'mac': base64Encode(hmac(_mac, proofText('phone', code, Store.deviceId, tvId)))}));
     final r = await _next().timeout(const Duration(seconds: 15));
@@ -114,7 +114,7 @@ enum TvLink { none, searching, connected, away, unknown }
 
 final tv = Tv();
 
-/// Verbindung zum gekoppelten Fernseher. Verbindet sich von selbst neu, solange die App offen ist.
+/// Connection to the paired TV. Reconnects by itself as long as the app is open.
 class Tv extends ChangeNotifier {
   final finder = Finder('_jellydroid._tcp');
 
@@ -155,14 +155,14 @@ class Tv extends ChangeNotifier {
     _connect();
   }
 
-  /// App im Vordergrund.
+  /// App in the foreground.
   void resume() {
     active = true;
     _fails = 0;
     if (paired && _ws == null && link != TvLink.unknown) _connect();
   }
 
-  /// App im Hintergrund: Verbindung sauber schließen, iOS würde sie sonst abreißen lassen.
+  /// App in the background: close the connection cleanly, iOS would cut it off otherwise.
   void pause() {
     active = false;
     _retry?.cancel();
@@ -198,7 +198,7 @@ class Tv extends ChangeNotifier {
     notifyListeners();
     finder.start();
     Object? err;
-    // Erst die letzte Adresse, dann was im Heimnetz gefunden wurde
+    // First the last address, then what was found on the home network
     final tried = <String>{};
     for (var round = 0; round < 2 && run == _run; round++) {
       final where = [
@@ -325,7 +325,7 @@ class Tv extends ChangeNotifier {
 
   Future<void> cmd(String what, [int? v]) => call('player', {'do': what, 'v': ?v});
 
-  /// Beendet die Wiedergabe am Fernseher und liefert Titel und Stelle.
+  /// Stops playback on the TV and returns title and position.
   Future<(String id, Duration pos, int? audio, int? sub)> take() async {
     final r = await call('take');
     return (r['itemId'] as String, Duration(milliseconds: (r['pos'] as num).toInt()), r['audio'] as int?, r['sub'] as int?);

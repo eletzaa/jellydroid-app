@@ -3,9 +3,9 @@
 Eigene App für Filme und Serien aus Jellyfin, mit eigenem Player, Downloads, Anfragen über Seerr und Fernbedienung für den [Jellydroid-Fernseher](https://github.com/eletzaa/jellydroidtv). Ein Code für beide Systeme, gebaut mit Flutter.
 
 <p>
-  <img src="docs/bilder/start.webp" width="32%" alt="Start">
-  <img src="docs/bilder/entdecken.webp" width="32%" alt="Entdecken">
-  <img src="docs/bilder/mediathek.webp" width="32%" alt="Mediathek">
+  <img src="docs/images/home.webp" width="32%" alt="Start">
+  <img src="docs/images/discover.webp" width="32%" alt="Entdecken">
+  <img src="docs/images/library.webp" width="32%" alt="Mediathek">
 </p>
 
 ## Download
@@ -25,16 +25,16 @@ Start zeigt Weiterschauen, die nächsten Folgen und Neues aus der Mediathek. Ent
 Die Suche findet Filme, Serien und Personen in Jellyfin und Seerr. Was fehlt, wird angefragt, Serien nach Staffeln und Filme in 1080p oder 4K. „Deine Anfragen“ zeigt, wie weit jede Anfrage ist.
 
 <p>
-  <img src="docs/bilder/detail.webp" width="32%" alt="Detailseite einer Serie">
-  <img src="docs/bilder/suche.webp" width="32%" alt="Suche">
-  <img src="docs/bilder/anfragen.webp" width="32%" alt="Staffeln anfragen">
+  <img src="docs/images/detail.webp" width="32%" alt="Detailseite einer Serie">
+  <img src="docs/images/search.webp" width="32%" alt="Suche">
+  <img src="docs/images/requests.webp" width="32%" alt="Staffeln anfragen">
 </p>
 
 ### Player
 
 Der Player spielt direkt ab, wenn das Handy das Format kann, und lässt sonst den Server umwandeln. Tonspur, Untertitel, Qualität, Tempo, Zoom, Ton-Verzögerung und Sleeptimer sind dabei, ebenso Intro überspringen, nächste Folge und Bild in Bild. Der Fortschritt geht zurück an Jellyfin.
 
-![Player](docs/bilder/player.webp)
+![Player](docs/images/player.webp)
 
 ### Downloads
 
@@ -45,9 +45,9 @@ Filme und Folgen lassen sich im Original, in 1080p oder 720p laden und ohne Inte
 Filme und Serien laufen auf dem Handy, auf dem Jellydroid-Fernseher oder auf einem Chromecast, am iPhone auch über AirPlay. Beim Wechsel geht es an derselben Stelle weiter.
 
 <p>
-  <img src="docs/bilder/downloads.webp" width="32%" alt="Downloads">
-  <img src="docs/bilder/abspielen-auf.webp" width="32%" alt="Gerät wählen">
-  <img src="docs/bilder/laeuft.webp" width="32%" alt="Wiedergabe am Fernseher">
+  <img src="docs/images/downloads.webp" width="32%" alt="Downloads">
+  <img src="docs/images/play-on.webp" width="32%" alt="Gerät wählen">
+  <img src="docs/images/now-playing.webp" width="32%" alt="Wiedergabe am Fernseher">
 </p>
 
 ### Fernbedienung
@@ -57,7 +57,7 @@ Ein QR-Code oder ein Code am Fernseher koppelt die App mit Jellydroid, danach l�
 Gibt es eine neue Version für den Fernseher, zeigt die App das an und startet das Update. Neue Funktionen richtet man danach direkt in der App ein. Das geht ab Jellydroid V1.31.
 
 <p>
-  <img src="docs/bilder/fernseher.webp" width="32%" alt="Fernbedienung">
+  <img src="docs/images/tv.webp" width="32%" alt="Fernbedienung">
 </p>
 
 ### Oberfläche
@@ -77,14 +77,14 @@ Die Bilder zeigen die echte App im iPhone-Simulator mit Platzhaltern statt echte
 | `lib/ui` | Farben, Maße und Bausteine der Oberfläche. Neue Seiten nehmen nur diese |
 | `android/…/PlayerBridge.kt` | Player auf Android (Media3 ExoPlayer) |
 | `integration_test` | Player-Test mit echten Dateien, läuft auf GitHub im Emulator |
-| `docs/bilder` | Screenshots für dieses README |
+| `docs/images` | Screenshots für dieses README |
 
 ## Bauen
 
 Flutter 3.50.4, danach:
 
 - Tests: `flutter analyze && flutter test`
-- Android: `flutter build apk --release --target-platform android-arm64`. Signiert mit demselben Schlüssel wie der Launcher, siehe [BAUEN.md](https://github.com/eletzaa/jellydroidtv/blob/main/BAUEN.md)
+- Android: `flutter build apk --release --target-platform android-arm64`. Signiert mit demselben Schlüssel wie der Launcher, siehe [BUILDING.md](https://github.com/eletzaa/jellydroidtv/blob/main/BUILDING.md)
 - iPhone: `iphone/Jellydroid.xcodeproj` in Xcode 26 öffnen oder über GitHub bauen, siehe [TESTFLIGHT.md](TESTFLIGHT.md)
 
 ## Lizenz

@@ -1,5 +1,5 @@
-# Lädt die App zu TestFlight hoch. Start von Hand: Actions, "TestFlight", Run workflow.
-# Braucht die Secrets APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID und ASC_KEY_P8, siehe TESTFLIGHT.md.
+# Uploads the app to TestFlight. Started by hand: Actions, "TestFlight", Run workflow.
+# Needs the secrets APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8, see TESTFLIGHT.md.
 name: TestFlight
 
 on:
@@ -25,20 +25,20 @@ jobs:
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
     steps:
       - uses: actions/checkout@v7
-      - name: Zugangsdaten prüfen
+      - name: Check credentials
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
-          fehlt=""
-          for n in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do [ -n "${!n}" ] || fehlt="$fehlt $n"; done
-          if [ -n "$fehlt" ]; then echo "::error::Es fehlen Secrets:$fehlt. Anleitung: TESTFLIGHT.md"; exit 1; fi
+          missing=""
+          for n in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do [ -n "${!n}" ] || missing="$missing $n"; done
+          if [ -n "$missing" ]; then echo "::error::Missing secrets:$missing. See TESTFLIGHT.md"; exit 1; fi
           printf '%s\n' "$ASC_KEY_P8" > $RUNNER_TEMP/key.p8
-          grep -q "BEGIN PRIVATE KEY" $RUNNER_TEMP/key.p8 || { echo "::error::ASC_KEY_P8 muss den ganzen Inhalt der .p8-Datei enthalten, mit der Zeile BEGIN PRIVATE KEY"; exit 1; }
-      - name: Archiv bauen
+          grep -q "BEGIN PRIVATE KEY" $RUNNER_TEMP/key.p8 || { echo "::error::ASC_KEY_P8 has to hold the whole content of the .p8 file, including the line BEGIN PRIVATE KEY"; exit 1; }
+      - name: Build archive
         run: |
           xcodebuild archive -project iphone/Jellydroid.xcodeproj -scheme Jellydroid -configuration Release -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/Jellydroid.xcarchive \
             CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=$((GITHUB_RUN_NUMBER + 100)) > $RUNNER_TEMP/archive.log 2>&1 || { grep -E "error:|FAILED" $RUNNER_TEMP/archive.log; tail -40 $RUNNER_TEMP/archive.log | cut -c1-600; exit 1; }
-      - name: Paket erstellen
+      - name: Export package
         run: |
           cat > $RUNNER_TEMP/export.plist <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
@@ -52,15 +52,15 @@ jobs:
           PLIST
           xcodebuild -exportArchive -archivePath $RUNNER_TEMP/Jellydroid.xcarchive -exportOptionsPlist $RUNNER_TEMP/export.plist -exportPath $RUNNER_TEMP/export \
             -allowProvisioningUpdates -authenticationKeyPath $RUNNER_TEMP/key.p8 -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | tee $RUNNER_TEMP/export.log
-      - name: Mit eigenem Zertifikat signieren
-        run: python3 tool/signieren.py $RUNNER_TEMP/export/*.ipa $RUNNER_TEMP/Jellydroid.ipa
-      - name: Hochladen
+      - name: Sign with a certificate of our own
+        run: python3 tool/sign.py $RUNNER_TEMP/export/*.ipa $RUNNER_TEMP/Jellydroid.ipa
+      - name: Upload
         run: |
           mkdir -p ~/.private_keys && cp $RUNNER_TEMP/key.p8 ~/.private_keys/AuthKey_$ASC_KEY_ID.p8
           xcrun altool --upload-app -f $RUNNER_TEMP/Jellydroid.ipa -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" 2>&1 | tee $RUNNER_TEMP/upload.log
           ! grep -qE "ERROR|UPLOAD FAILED" $RUNNER_TEMP/upload.log
-      - name: Zertifikat widerrufen
+      - name: Revoke certificate
         if: always()
-        run: python3 tool/signieren.py aufraeumen
+        run: python3 tool/sign.py cleanup
       - if: always()
         run: rm -rf $RUNNER_TEMP/key.p8 ~/.private_keys

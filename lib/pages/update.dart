@@ -6,51 +6,51 @@ import 'package:url_launcher/url_launcher.dart';
 import '../core/app.dart';
 import '../core/tv.dart';
 import '../core/update.dart';
-import '../ui/bausteine.dart';
+import '../ui/components.dart';
+import 'routes.dart';
 import 'shell.dart';
-import 'wege.dart';
 
-/// Hinweis auf eine neue Version oder auf Funktionen, die nach dem Update einzurichten sind.
-class UpdateHinweis extends StatelessWidget {
-  const UpdateHinweis({super.key});
+/// Notice about a new version or features to set up after the update.
+class UpdateNotice extends StatelessWidget {
+  const UpdateNotice({super.key});
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: update,
         builder: (context, _) {
           final v = update.version;
-          if (v == null && update.ziel == null) return const SizedBox();
-          return Schmal(child: Padding(
-            padding: const EdgeInsets.fromLTRB(Mass.rand, 0, Mass.rand, 22),
-            child: Knopf(update.ziel != null ? 'V${update.ziel} wird installiert' : 'V$v für ${tv.name} ist da', icon: 'install', wide: true, onTap: () => seite(const UpdateSeite())),
+          if (v == null && update.targetVersion == null) return const SizedBox();
+          return FormWidth(child: Padding(
+            padding: const EdgeInsets.fromLTRB(Sizes.margin, 0, Sizes.margin, 22),
+            child: PillButton(update.targetVersion != null ? 'V${update.targetVersion} wird installiert' : 'V$v für ${tv.name} ist da', icon: 'install', wide: true, onTap: () => openPage(const UpdatePage())),
           ));
         },
       );
 }
 
-class UpdateSeite extends StatefulWidget {
-  const UpdateSeite({super.key});
+class UpdatePage extends StatefulWidget {
+  const UpdatePage({super.key});
   @override
-  State<UpdateSeite> createState() => _UpdateSeiteState();
+  State<UpdatePage> createState() => _UpdatePageState();
 }
 
-class _UpdateSeiteState extends State<UpdateSeite> {
-  bool _sucht = false;
+class _UpdatePageState extends State<UpdatePage> {
+  bool _checking = false;
 
   @override
   void initState() {
     super.initState();
-    update.suche();
+    update.check();
   }
 
-  Future<void> _suchen() async {
-    setState(() => _sucht = true);
-    final ok = await update.suche(sofort: true);
-    if (mounted) setState(() => _sucht = false);
+  Future<void> _checkNow() async {
+    setState(() => _checking = true);
+    final ok = await update.check(force: true);
+    if (mounted) setState(() => _checking = false);
     if (!ok) {
-      Meldung.zeige('GitHub ist nicht erreichbar');
+      Notice.show('GitHub ist nicht erreichbar');
     } else if (update.version == null) {
-      Meldung.zeige('${tv.name} ist aktuell');
+      Notice.show('${tv.name} ist aktuell');
     }
   }
 
@@ -58,63 +58,63 @@ class _UpdateSeiteState extends State<UpdateSeite> {
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: Listenable.merge([update, tv]),
         builder: (context, _) {
-          final f = Farben.of(context), v = update.version, laeuft = update.ziel != null, neu = update.neu;
+          final f = Palette.of(context), v = update.version, running = update.targetVersion != null, revision = update.newFeatures;
           Widget text(String t) => Padding(padding: const EdgeInsets.fromLTRB(28, 0, 28, 18), child: Text(t, textAlign: TextAlign.center, style: txt(15, line: 21, color: f.dim)));
-          return Seite(schmal: true, children: [
-            const Unterkopf('Updates'),
-            Kasten([
-              Zeile('Installiert', value: update.installed == null ? 'Unbekannt' : 'V${update.installed}'),
-              if (v != null) Zeile('Verfügbar', value: 'V$v'),
+          return ScrollPage(narrow: true, children: [
+            const SubpageHeader('Updates'),
+            RowBox([
+              ListRow('Installiert', value: update.installed == null ? 'Unbekannt' : 'V${update.installed}'),
+              if (v != null) ListRow('Verfügbar', value: 'V$v'),
             ], title: tv.name),
-            if (neu.isNotEmpty) Kasten([for (final n in neu) Zeile(n)], title: 'Neu in V$v'),
-            if (laeuft) ...[
-              if (update.phase == 'loading') Padding(padding: const EdgeInsets.fromLTRB(40, 0, 40, 14), child: Balken(update.prozent / 100)),
+            if (revision.isNotEmpty) RowBox([for (final n in revision) ListRow(n)], title: 'Neu in V$v'),
+            if (running) ...[
+              if (update.phase == 'loading') Padding(padding: const EdgeInsets.fromLTRB(40, 0, 40, 14), child: ProgressLine(update.percent / 100)),
               text(switch (update.phase) {
-                'loading' => 'Wird geladen · ${update.prozent} %',
+                'loading' => 'Wird geladen · ${update.percent} %',
                 'confirm' => 'Bestätige die Installation am Fernseher',
                 'checking' => 'Wird vorbereitet',
                 _ => 'Wird installiert',
               }),
-              if (update.phase != 'loading' && update.phase != 'confirm') const Center(child: Dreher()),
+              if (update.phase != 'loading' && update.phase != 'confirm') const Center(child: Spinner()),
             ] else ...[
-              if (update.fehler != null) text(update.fehler!),
+              if (update.error != null) text(update.error!),
               if (v == null)
-                Center(child: Knopf('Nach Updates suchen', icon: 'reset', busy: _sucht, onTap: _suchen))
-              else if (!update.kann)
+                Center(child: PillButton('Nach Updates suchen', icon: 'reset', busy: _checking, onTap: _checkNow))
+              else if (!update.supported)
                 text('Installiere V$v einmal über den Installer am PC. Weitere Updates startest du dann hier.')
               else if (!tv.connected)
                 text('Der Fernseher ist nicht erreichbar')
               else
-                Center(child: Knopf('Jetzt aktualisieren', icon: 'install', primary: true, onTap: () => sende(update.starte()))),
+                Center(child: PillButton('Jetzt aktualisieren', icon: 'install', primary: true, onTap: () => runRemote(update.install()))),
             ],
-            if (!laeuft && update.offen > 0) ...[
+            if (!running && update.pending > 0) ...[
               const SizedBox(height: 26),
-              Kasten([Zeile('Noch nicht eingerichtet', value: update.offen == 1 ? '1 Funktion' : '${update.offen} Funktionen', onTap: () => seite(const FunktionenSeite()))], title: update.fertig == null ? 'Einrichtung' : 'V${update.fertig} ist installiert'),
+              RowBox([ListRow('Noch nicht eingerichtet', value: update.pending == 1 ? '1 Funktion' : '${update.pending} Funktionen', onTap: () => openPage(const FeaturesPage()))], title: update.finished == null ? 'Einrichtung' : 'V${update.finished} ist installiert'),
             ],
           ]);
         },
       );
 }
 
-/// Funktionen des Fernsehers einrichten. Welche Felder es gibt, bestimmt der Fernseher.
-class FunktionenSeite extends StatefulWidget {
-  const FunktionenSeite({super.key, this.ruf});
+/// Set up features of the TV. The TV decides which fields there are.
+class FeaturesPage extends StatefulWidget {
+  const FeaturesPage({super.key, this.caller});
 
-  /// Ersatz für den Fernseher im Test.
-  final Future<dynamic> Function(String, [Map<String, dynamic>?])? ruf;
+  /// Stand-in for the TV in tests.
+  final Future<dynamic> Function(String, [Map<String, dynamic>?])? caller;
   @override
-  State<FunktionenSeite> createState() => _FunktionenSeiteState();
+  State<FeaturesPage> createState() => _FeaturesPageState();
 }
 
-class _FunktionenSeiteState extends State<FunktionenSeite> {
-  List<Map> _alle = [];
+class _FeaturesPageState extends State<FeaturesPage> {
+  List<Map> _all = [];
 
-  /// Bleibt fest, solange die Seite offen ist: fertig Eingerichtetes verschwindet nicht unter dem Finger.
-  Set<String>? _zeigen;
-  String? _fehler;
+  /// Stays fixed while the page is open: what has been set up does not vanish under the finger.
+  Set<String>? _shownKeys;
+  String? _error;
   final _text = <String, TextEditingController>{};
-  bool _da = false;
-  Object? _offen;
+  bool _loaded = false;
+  Object? _pending;
 
   @override
   void initState() {
@@ -132,72 +132,72 @@ class _FunktionenSeiteState extends State<FunktionenSeite> {
     super.dispose();
   }
 
-  bool get _verbunden => widget.ruf != null || tv.connected;
+  bool get _connected => widget.caller != null || tv.connected;
 
-  /// Neu laden nach dem Verbinden und wenn am Fernseher etwas eingerichtet wurde.
+  /// Reload after connecting and when something was set up on the TV.
   void _tv() {
     final o = tv.state?['todo'];
-    if (_verbunden && (!_da || o != _offen)) _lade();
-    _da = _verbunden;
-    _offen = o;
+    if (_connected && (!_loaded || o != _pending)) _load();
+    _loaded = _connected;
+    _pending = o;
   }
 
-  Future<void> _lade([Map<String, dynamic>? p]) async {
+  Future<void> _load([Map<String, dynamic>? p]) async {
     try {
-      final r = [for (final x in (await (widget.ruf ?? tv.call)('setup', p))['features'] as List) x as Map];
+      final r = [for (final x in (await (widget.caller ?? tv.call)('setup', p))['features'] as List) x as Map];
       if (!mounted) return;
       setState(() {
-        _alle = r;
-        _fehler = null;
-        _zeigen ??= {for (final x in r) if (x['done'] != true) x['key'] as String};
+        _all = r;
+        _error = null;
+        _shownKeys ??= {for (final x in r) if (x['done'] != true) x['key'] as String};
       });
     } catch (e) {
       if (!mounted) return;
-      if (_zeigen == null) {
-        setState(() => _fehler = App.fehler(e));
+      if (_shownKeys == null) {
+        setState(() => _error = App.errorText(e));
       } else {
-        Meldung.zeige(App.fehler(e));
-        if (p != null) unawaited(_lade());
+        Notice.show(App.errorText(e));
+        if (p != null) unawaited(_load());
       }
     }
   }
 
-  void _setze(Map fn, Map feld, Object wert) {
-    setState(() => feld['value'] = wert);
-    _lade({'key': fn['key'], 'field': feld['id'], 'value': wert});
+  void _setValue(Map fn, Map field, Object value) {
+    setState(() => field['value'] = value);
+    _load({'key': fn['key'], 'field': field['id'], 'value': value});
   }
 
-  Future<void> _anmelden() async {
+  Future<void> _register() async {
     final u = (await tv.call('setup', {'open': 'homeassistant'}))['url'];
     if (u is String) {
       await launchUrl(Uri.parse(u), mode: LaunchMode.externalApplication);
     } else {
-      await _lade();
+      await _load();
     }
   }
 
-  Widget _feld(Map fn, Map x) {
+  Widget _fieldRow(Map fn, Map x) {
     final id = '${fn['key']}.${x['id']}', label = x['label'] as String;
     switch (x['type']) {
       case 'toggle':
-        return Schalter(label, x['value'] == true, (v) => _setze(fn, x, v));
+        return ToggleRow(label, x['value'] == true, (v) => _setValue(fn, x, v));
       case 'choice':
         final o = [for (final y in x['options'] as List) y as Map];
-        return Auswahl(label, [for (final y in o) y['label'] as String], o.indexWhere((y) => y['id'] == x['value']), (i) => _setze(fn, x, o[i]['id']));
+        return Dropdown(label, [for (final y in o) y['label'] as String], o.indexWhere((y) => y['id'] == x['value']), (i) => _setValue(fn, x, o[i]['id']));
       case 'text':
         final c = _text[id] ??= TextEditingController(text: x['value']);
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
           child: Column(spacing: 12, children: [
-            Feld(label: label, controller: c, action: TextInputAction.done, onChanged: (_) => setState(() {}), onDone: (s) => _setze(fn, x, s.trim())),
-            if (c.text.trim() != x['value'] && c.text.trim().isNotEmpty) Knopf('Übernehmen', icon: 'check', primary: true, onTap: () => _setze(fn, x, c.text.trim())),
+            InputField(label: label, controller: c, action: TextInputAction.done, onChanged: (_) => setState(() {}), onDone: (s) => _setValue(fn, x, s.trim())),
+            if (c.text.trim() != x['value'] && c.text.trim().isNotEmpty) PillButton('Übernehmen', icon: 'check', primary: true, onTap: () => _setValue(fn, x, c.text.trim())),
           ]),
         );
       case 'login':
-        return Zeile(label, onTap: () => sende(_anmelden()));
+        return ListRow(label, onTap: () => runRemote(_register()));
       case 'tv':
-        return Zeile(label, value: 'Am Fernseher öffnen', onTap: () => sende(tv.call('setup', {'open': 'tv'})));
-      default: // neuere Fernseher kennen vielleicht mehr
+        return ListRow(label, value: 'Am Fernseher öffnen', onTap: () => runRemote(tv.call('setup', {'open': 'tv'})));
+      default: // newer TVs may know more
         return const SizedBox();
     }
   }
@@ -206,19 +206,19 @@ class _FunktionenSeiteState extends State<FunktionenSeite> {
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: tv,
         builder: (context, _) {
-          final l = _alle.where((x) => _zeigen?.contains(x['key']) ?? false).toList();
-          return Seite(schmal: true, children: [
-            const Unterkopf('Funktionen einrichten'),
-            if (!_verbunden)
-              const Leer('tv', 'Der Fernseher ist nicht erreichbar')
-            else if (_fehler != null)
-              Leer('tv', _fehler!, children: [Knopf('Erneut versuchen', icon: 'reset', primary: true, onTap: _lade)])
-            else if (_zeigen == null)
-              const Padding(padding: EdgeInsets.only(top: 120), child: Center(child: Dreher()))
+          final l = _all.where((x) => _shownKeys?.contains(x['key']) ?? false).toList();
+          return ScrollPage(narrow: true, children: [
+            const SubpageHeader('Funktionen einrichten'),
+            if (!_connected)
+              const EmptyState('tv', 'Der Fernseher ist nicht erreichbar')
+            else if (_error != null)
+              EmptyState('tv', _error!, children: [PillButton('Erneut versuchen', icon: 'reset', primary: true, onTap: _load)])
+            else if (_shownKeys == null)
+              const Padding(padding: EdgeInsets.only(top: 120), child: Center(child: Spinner()))
             else if (l.isEmpty)
-              const Leer('check', 'Alles ist eingerichtet')
+              const EmptyState('check', 'Alles ist eingerichtet')
             else
-              for (final fn in l) Kasten([for (final x in fn['fields'] as List) _feld(fn, x as Map)], title: fn['name']),
+              for (final fn in l) RowBox([for (final x in fn['fields'] as List) _fieldRow(fn, x as Map)], title: fn['name']),
           ]);
         },
       );

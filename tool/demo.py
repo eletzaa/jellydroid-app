@@ -1,56 +1,56 @@
-"""Jellyfin und Seerr mit erfundenen Titeln, für Prüfungen im iPhone-Simulator und die Bilder im README.
-Aufruf: demo.py <Port> [Film]. Die Bilder kommen aus assets/bilder. VERZUG=2 lässt ihn erst nach zwei Sekunden antworten."""
+"""Jellyfin and Seerr with made-up titles, for checks in the iPhone simulator and the pictures in the README.
+Usage: demo.py <port> [film]. The pictures come from assets/bilder. DELAY=2 makes it answer only after two seconds."""
 import http.server, json, os, pathlib, re, sys, time
 from urllib.parse import parse_qs, urlsplit
 
-wurzel = pathlib.Path(__file__).resolve().parent.parent
+root = pathlib.Path(__file__).resolve().parent.parent
 film = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else None
-verzug = float(os.environ.get('VERZUG', 0))
+delay = float(os.environ.get('DELAY', 0))
 ticks = lambda m: round(m * 6e8)
 
 
-def titel(name, bild, jahr, genre, note, min=0, fsk=12, gesehen=0, text='', leute=()):
-    return {'Id': bild, 'Type': 'Movie' if min else 'Series', 'Name': name, 'ProductionYear': jahr, 'Genres': [genre], 'CommunityRating': note, 'OfficialRating': f'DE-{fsk}', 'Overview': text, 'RunTimeTicks': ticks(min),
-            'ChildCount': None if min else 2, 'BackdropImageTags': ['1'], 'People': [{'Type': 'Actor', 'Name': p, 'Id': p} for p in leute], 'RemoteTrailers': [{'Url': 'https://example.org'}],
-            'UserData': {'PlaybackPositionTicks': ticks(min * gesehen)}}
+def title(name, image, year, genre, rating, min=0, fsk=12, watched=0, text='', people=()):
+    return {'Id': image, 'Type': 'Movie' if min else 'Series', 'Name': name, 'ProductionYear': year, 'Genres': [genre], 'CommunityRating': rating, 'OfficialRating': f'DE-{fsk}', 'Overview': text, 'RunTimeTicks': ticks(min),
+            'ChildCount': None if min else 2, 'BackdropImageTags': ['1'], 'People': [{'Type': 'Actor', 'Name': p, 'Id': p} for p in people], 'RemoteTrailers': [{'Url': 'https://example.org'}],
+            'UserData': {'PlaybackPositionTicks': ticks(min * watched)}}
 
 
-TITEL = [
-    titel('Der Leuchtturm', 'meer', 2023, 'Drama', 7.4, 118, gesehen=.65, text='Ein Winter allein auf der Insel: Der neue Wärter merkt bald, dass das Licht nicht nur Schiffe lenkt.', leute=['Hanno Albers', 'Greta Sommer']),
-    titel('Gipfelsturm', 'berge', 2021, 'Abenteuer', 7.1, 97),
-    titel('Mord am Kanal', 'stadt', 2025, 'Krimi', 7.6),
-    titel('Neonstadt', 'neon', 2024, 'Science-Fiction', 8.0),
-    titel('Nordlicht', 'polarlicht', 2024, 'Krimi', 8.1, text='Während über dem Fjord die Polarnacht beginnt, findet Ida im alten Funkhaus eine Nachricht, die zwanzig Jahre zu spät angekommen ist.', leute=['Ida Lund', 'Jonas Berg', 'Mara Holm', 'Erik Dahl']),
-    titel('Sternenstaub', 'weltall', 2025, 'Science-Fiction', 7.9, 131),
-    titel('Stille Wasser', 'see', 2025, 'Krimi', 7.2, 104),
-    titel('Wüstenwind', 'wueste', 2022, 'Abenteuer', 6.9, 112),
+TITLES = [
+    title('Der Leuchtturm', 'meer', 2023, 'Drama', 7.4, 118, watched=.65, text='Ein Winter allein auf der Insel: Der neue Wärter merkt bald, dass das Licht nicht nur Schiffe lenkt.', people=['Hanno Albers', 'Greta Sommer']),
+    title('Gipfelsturm', 'berge', 2021, 'Abenteuer', 7.1, 97),
+    title('Mord am Kanal', 'stadt', 2025, 'Krimi', 7.6),
+    title('Neonstadt', 'neon', 2024, 'Science-Fiction', 8.0),
+    title('Nordlicht', 'polarlicht', 2024, 'Krimi', 8.1, text='Während über dem Fjord die Polarnacht beginnt, findet Ida im alten Funkhaus eine Nachricht, die zwanzig Jahre zu spät angekommen ist.', people=['Ida Lund', 'Jonas Berg', 'Mara Holm', 'Erik Dahl']),
+    title('Sternenstaub', 'weltall', 2025, 'Science-Fiction', 7.9, 131),
+    title('Stille Wasser', 'see', 2025, 'Krimi', 7.2, 104),
+    title('Wüstenwind', 'wueste', 2022, 'Abenteuer', 6.9, 112),
 ]
-VON = {t['Id']: t for t in TITEL}
-FOLGEN = [
+BY_ID = {t['Id']: t for t in TITLES}
+EPISODES = [
     {'Id': f'f{s}{i + 1}', 'Type': 'Episode', 'Name': n, 'SeriesName': 'Nordlicht', 'SeriesId': 'polarlicht', 'ParentIndexNumber': s, 'IndexNumber': i + 1, 'RunTimeTicks': ticks(52), 'ParentBackdropItemId': 'polarlicht', 'ImageTags': {'Primary': '1'},
      'UserData': {'Played': s == 1 or i < 4, 'PlaybackPositionTicks': ticks(22) if s == 2 and i == 4 else 0}}
     for s in (1, 2) for i, n in enumerate(['Funkstille', 'Das Eis', 'Zeichen', 'Unter dem Fjord', 'Die lange Nacht', 'Nordwind'])]
-FOLGENBILD = ['neon', 'schnee', 'stadt', 'see', 'polarlicht', 'berge']
-QUELLE = {'MediaSources': [{'Id': 'q', 'Container': 'mp4', 'Bitrate': 12000000, 'Size': 4700000000, 'SupportsDirectPlay': True, 'DefaultAudioStreamIndex': 1, 'MediaStreams': [
+EPISODE_IMAGES = ['neon', 'schnee', 'stadt', 'see', 'polarlicht', 'berge']
+SOURCE = {'MediaSources': [{'Id': 'q', 'Container': 'mp4', 'Bitrate': 12000000, 'Size': 4700000000, 'SupportsDirectPlay': True, 'DefaultAudioStreamIndex': 1, 'MediaStreams': [
     {'Type': 'Video', 'Index': 0, 'Codec': 'hevc', 'Width': 3840, 'Height': 2160, 'VideoRangeType': 'DOVI'},
     {'Type': 'Audio', 'Index': 1, 'Codec': 'eac3', 'Language': 'ger', 'Channels': 6, 'Title': 'Dolby Atmos'},
     {'Type': 'Subtitle', 'Index': 2, 'Codec': 'subrip', 'Language': 'ger'}]}]}
 
 
-def seerr(id, name, bild, jahr, genre, serie=False, status=1):
-    r = {'id': id, 'mediaType': 'tv' if serie else 'movie', 'name' if serie else 'title': name, 'firstAirDate' if serie else 'releaseDate': f'{jahr}-10-01', 'backdropPath': f'/{bild}.jpg', 'voteAverage': 8.2, 'genres': [{'name': genre}],
+def seerr(id, name, image, year, genre, series=False, status=1):
+    r = {'id': id, 'mediaType': 'tv' if series else 'movie', 'name' if series else 'title': name, 'firstAirDate' if series else 'releaseDate': f'{year}-10-01', 'backdropPath': f'/{image}.jpg', 'voteAverage': 8.2, 'genres': [{'name': genre}],
          'overview': 'Eine Familie, ein Weingut und der Herbst, in dem alles verkauft werden soll.', 'mediaInfo': {'status': status}}
-    if serie:
+    if series:
         r['seasons'] = [{'seasonNumber': 1, 'episodeCount': 8}, {'seasonNumber': 2, 'episodeCount': 6}]
     return r
 
 
-SEERR = {x['id']: x for x in [seerr(1, 'Herbstlaub', 'herbst', 2024, 'Drama', serie=True), seerr(2, 'Waldgeister', 'wald', 2025, 'Fantasy'), seerr(3, 'Canyon Run', 'canyon', 2025, 'Action', status=2), seerr(4, 'Schneefall', 'schnee', 2025, 'Krimi', status=3)]}
+SEERR = {x['id']: x for x in [seerr(1, 'Herbstlaub', 'herbst', 2024, 'Drama', series=True), seerr(2, 'Waldgeister', 'wald', 2025, 'Fantasy'), seerr(3, 'Canyon Run', 'canyon', 2025, 'Action', status=2), seerr(4, 'Schneefall', 'schnee', 2025, 'Krimi', status=3)]}
 
 
-def antwort(p, q):
+def answer(p, q):
     w = lambda k: (q.get(k) or [''])[0]
-    liste = lambda l: {'Items': l, 'TotalRecordCount': len(l)}
+    items = lambda l: {'Items': l, 'TotalRecordCount': len(l)}
     if p.startswith('/api/v1/'):
         p = p[8:]
         if p == 'request':
@@ -65,33 +65,33 @@ def antwort(p, q):
             return {'results': [SEERR[2], SEERR[3], SEERR[4]]}
         return {'results': [SEERR[1]] if p == 'discover/tv' else []}
     if '/PlaybackInfo' in p:
-        return QUELLE
+        return SOURCE
     if p.endswith('/Episodes'):
-        return liste([{**f, **QUELLE} for f in FOLGEN])
+        return items([{**f, **SOURCE} for f in EPISODES])
     if p == '/UserItems/Resume':
-        return liste([FOLGEN[10], VON['meer']])
+        return items([EPISODES[10], BY_ID['meer']])
     if p == '/Shows/NextUp':
-        return liste([FOLGEN[10]] if w('SeriesId') else [])
+        return items([EPISODES[10]] if w('SeriesId') else [])
     if p.endswith('/Similar'):
-        return liste([VON['neon'], VON['see'], VON['stadt']])
+        return items([BY_ID['neon'], BY_ID['see'], BY_ID['stadt']])
     if p == '/Genres':
-        return liste([{'Name': g, 'MovieCount': 2} for g in ('Krimi', 'Drama', 'Science-Fiction', 'Abenteuer')])
+        return items([{'Name': g, 'MovieCount': 2} for g in ('Krimi', 'Drama', 'Science-Fiction', 'Abenteuer')])
     if p == '/Users/Public':
         return [{'Id': 'lena', 'Name': 'Lena'}, {'Id': 'tom', 'Name': 'Tom'}]
     if p == '/Users/lena/Items':
         if w('Person') or 'BoxSet' in w('IncludeItemTypes') or w('IsFavorite'):
-            return liste([])
-        l = [x for x in TITEL if x['Type'] in w('IncludeItemTypes').split(',') and w('searchTerm').lower() in x['Name'].lower() and w('Genres') in ('', x['Genres'][0])]
+            return items([])
+        l = [x for x in TITLES if x['Type'] in w('IncludeItemTypes').split(',') and w('searchTerm').lower() in x['Name'].lower() and w('Genres') in ('', x['Genres'][0])]
         if w('SortBy') == 'DateCreated':
-            l = [VON[b] for b in ('weltall', 'neon', 'see', 'stadt')]
-        return liste(l)
+            l = [BY_ID[b] for b in ('weltall', 'neon', 'see', 'stadt')]
+        return items(l)
     if m := re.fullmatch(r'/Users/lena/Items/(\w+)', p):
-        t = next((f for f in FOLGEN if f['Id'] == m[1]), VON.get(m[1]))
-        return t and {**t, **QUELLE}
+        t = next((f for f in EPISODES if f['Id'] == m[1]), BY_ID.get(m[1]))
+        return t and {**t, **SOURCE}
     if p == '/System/Info/Public':
         return {'ServerName': 'Zuhause', 'Id': 'demo', 'ProductName': 'Jellyfin Server', 'Version': '10.11.0'}
     if p == '/QuickConnect/Initiate':
-        return {'Code': '482913', 'Secret': 'geheim'}
+        return {'Code': '482913', 'Secret': 'secret'}
     if p == '/QuickConnect/Connect':
         return {'Authenticated': False}
 
@@ -99,9 +99,9 @@ def antwort(p, q):
 class H(http.server.BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
 
-    def gib(self, code, art, b, kopf={}):
+    def reply(self, code, kind, b, headers={}):
         self.send_response(code)
-        for k, v in {'Content-Type': art, 'Content-Length': str(len(b)), **kopf}.items():
+        for k, v in {'Content-Type': kind, 'Content-Length': str(len(b)), **headers}.items():
             self.send_header(k, v)
         self.end_headers()
         try:
@@ -116,11 +116,11 @@ class H(http.server.BaseHTTPRequestHandler):
             self.rfile.read(n)
         u = urlsplit(self.path)
         if m := re.match(r'/Items/(\w+)/Images/', u.path):
-            b = FOLGENBILD[int(m[1][2]) - 1] if re.fullmatch(r'f\d\d', m[1]) else m[1]
-            f = wurzel / 'assets/bilder' / f'{b}.jpg'
-            return self.gib(200, 'image/jpeg', f.read_bytes()) if f.exists() else self.gib(404, 'text/plain', b'')
+            b = EPISODE_IMAGES[int(m[1][2]) - 1] if re.fullmatch(r'f\d\d', m[1]) else m[1]
+            f = root / 'assets/bilder' / f'{b}.jpg'
+            return self.reply(200, 'image/jpeg', f.read_bytes()) if f.exists() else self.reply(404, 'text/plain', b'')
         if u.path.endswith('.srt'):
-            return self.gib(200, 'text/plain', '1\n00:00:01,000 --> 00:50:00,000\nHörst du das auch?\nDa ist jemand auf der Frequenz.\n'.encode())
+            return self.reply(200, 'text/plain', '1\n00:00:01,000 --> 00:50:00,000\nHörst du das auch?\nDa ist jemand auf der Frequenz.\n'.encode())
         if u.path.startswith('/Videos/') and film:
             g = film.stat().st_size
             r = re.match(r'bytes=(\d+)-(\d*)', self.headers.get('Range', ''))
@@ -139,9 +139,9 @@ class H(http.server.BaseHTTPRequestHandler):
                 except (BrokenPipeError, ConnectionResetError):
                     self.close_connection = True
             return
-        time.sleep(verzug)
-        j = antwort(u.path, parse_qs(u.query)) if self.command == 'GET' or '/PlaybackInfo' in u.path or u.path == '/QuickConnect/Initiate' else {}
-        self.gib(404 if j is None else 200, 'application/json', json.dumps(j).encode())
+        time.sleep(delay)
+        j = answer(u.path, parse_qs(u.query)) if self.command == 'GET' or '/PlaybackInfo' in u.path or u.path == '/QuickConnect/Initiate' else {}
+        self.reply(404 if j is None else 200, 'application/json', json.dumps(j).encode())
 
     do_POST = do_DELETE = do_HEAD = do_GET
 

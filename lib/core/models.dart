@@ -1,4 +1,4 @@
-/// Film, Serie, Folge oder Sammlung aus Jellyfin, dazu Titel aus Seerr, die in der Mediathek noch fehlen.
+/// Film, series, episode or collection from Jellyfin, plus titles from Seerr that are still missing in the library.
 class Media {
   Media({
     required this.id,
@@ -44,21 +44,21 @@ class Media {
   final List<Person> people;
   final String? trailer, image, backdrop, tmdb;
 
-  /// Nur bei Seerr-Titeln: 1 unbekannt, 2 angefragt, 3 in Arbeit, 4 teilweise, 5 verfügbar.
+  /// Only for Seerr titles: 1 unknown, 2 requested, 3 in progress, 4 partial, 5 available.
   int? seerr;
 
-  /// Eigene Anfrage: 1 wartet auf Freigabe, 2 freigegeben, 3 abgelehnt.
+  /// Own request: 1 waiting for approval, 2 approved, 3 declined.
   int? requestStatus;
   final String? jellyfinId;
   final int? childCount;
 
-  /// Streamingdienst, bei dem der Titel im Abo läuft.
+  /// Streaming service that has the title in its subscription.
   final String? service;
   final List<SeerrSeason> seasons;
 
   bool get isSeerr => seerr != null;
 
-  /// Aus Seerr, aber schon in der Mediathek.
+  /// From Seerr, but already in the library.
   bool get inLibrary => !isSeerr || (jellyfinId != null && seerr! >= 4);
   bool get isEpisode => type == 'Episode';
   bool get isSeries => type == 'Series' || type == 'Episode';
@@ -116,7 +116,7 @@ class SeerrSeason {
   SeerrSeason(this.number, this.episodes, this.status);
   final int number, episodes;
 
-  /// Wie bei [Media.seerr].
+  /// Same as [Media.seerr].
   final int status;
 }
 
@@ -143,7 +143,7 @@ class Segment {
   bool contains(Duration p) => p >= start && p < end - const Duration(seconds: 1);
 }
 
-/// Antwort von PlaybackInfo: wie gestreamt wird und welche Spuren es gibt.
+/// Answer of PlaybackInfo: how to stream and which tracks there are.
 class Source {
   Source({
     required this.id, required this.url, required this.direct, this.session, this.container = '', this.size = 0, this.bitrate = 0,

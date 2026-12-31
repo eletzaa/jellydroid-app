@@ -1,5 +1,5 @@
 #!/bin/bash
-# Erzeugt kurze Testfilme für integration_test/player_test.dart
+# Creates short test films for integration_test/player_test.dart
 set -e
 mkdir -p "$1" && cd "$1"
 ff() { ffmpeg -y -loglevel error -nostdin "$@"; }

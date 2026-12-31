@@ -50,7 +50,7 @@ import io.flutter.plugin.common.StandardMessageCodec
 import io.flutter.plugin.platform.PlatformView
 import io.flutter.plugin.platform.PlatformViewFactory
 
-/** Player am Handy: ExoPlayer hinter einem Methodenkanal. Oberfläche und Jellyfin-Sitzung liegen in Dart. */
+/** Player on the phone: ExoPlayer behind a method channel. Interface and Jellyfin session live in Dart. */
 @OptIn(UnstableApi::class)
 class PlayerBridge(private val activity: Activity, engine: FlutterEngine) : MethodChannel.MethodCallHandler, EventChannel.StreamHandler, Player.Listener {
     private val main = Handler(Looper.getMainLooper())
@@ -119,7 +119,7 @@ class PlayerBridge(private val activity: Activity, engine: FlutterEngine) : Meth
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .setHandleAudioBecomingNoisy(true)
             .build().apply {
-                // Text-Untertitel zeichnet Dart, damit Größe und Lage überall gleich sind
+                // Dart draws text subtitles so size and position are the same everywhere
                 trackSelectionParameters = trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
                 addListener(this@PlayerBridge)
             }
@@ -187,7 +187,7 @@ class PlayerBridge(private val activity: Activity, engine: FlutterEngine) : Meth
         events.setStreamHandler(null)
     }
 
-    // ---------- Zustand ----------
+    // ---------- State ----------
 
     private fun state() {
         val p = exo ?: return
@@ -208,7 +208,7 @@ class PlayerBridge(private val activity: Activity, engine: FlutterEngine) : Meth
         updatePip()
     }
 
-    /** Tonspur nach ihrem Platz in der Datei wählen. Bei HLS gibt es nur die eine, die der Server schickt. */
+    /** Choose the audio track by its place in the file. With HLS there is only the one the server sends. */
     private fun selectAudio(t: Tracks) {
         val p = exo ?: return
         if (audioTrack < 0) return
@@ -224,7 +224,7 @@ class PlayerBridge(private val activity: Activity, engine: FlutterEngine) : Meth
         return runCatching { Settings.System.getInt(activity.contentResolver, Settings.System.SCREEN_BRIGHTNESS) / 255.0 }.getOrDefault(.5)
     }
 
-    /** Was dieses Handy selbst dekodiert. AC-3, DTS und TrueHD rechnet die mitgelieferte FFmpeg-Erweiterung. */
+    /** What this phone decodes itself. The bundled FFmpeg extension handles AC-3, DTS and TrueHD. */
     private fun caps(): Map<String, Any> {
         val types = runCatching { MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.filter { !it.isEncoder }.flatMap { it.supportedTypes.toList() }.map { it.lowercase() }.toSet() }.getOrDefault(emptySet())
         val video = buildList {
@@ -239,7 +239,7 @@ class PlayerBridge(private val activity: Activity, engine: FlutterEngine) : Meth
             "pip" to activity.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE))
     }
 
-    // ---------- Bild in Bild ----------
+    // ---------- Picture in picture ----------
 
     private fun params(): PictureInPictureParams {
         val on = exo?.playWhenReady == true
@@ -255,7 +255,7 @@ class PlayerBridge(private val activity: Activity, engine: FlutterEngine) : Meth
     private fun enterPip() = exo != null && runCatching { activity.enterPictureInPictureMode(params()) }.getOrDefault(false)
     fun leaving() { if (Build.VERSION.SDK_INT < 31 && autoPip && exo?.isPlaying == true) enterPip() }
     fun pipChanged(on: Boolean) { inPip = on; sink?.success(mapOf("ev" to "pip", "on" to on)) }
-    /** Ohne Bild in Bild hält der Film an, sobald die App verschwindet. */
+    /** Without picture in picture the film pauses as soon as the app disappears. */
     fun stopped() { exo?.pause() }
 
     private companion object { const val TOGGLE = "de.jellydroid.app.TOGGLE" }

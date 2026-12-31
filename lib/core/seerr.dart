@@ -11,10 +11,10 @@ class StreamService {
   final int provider;
 }
 
-/// Dieselben Anbieter-Nummern wie im Launcher (TMDB, Deutschland).
+/// The same provider numbers as in the launcher (TMDB, Germany).
 const services = [StreamService('netflix', 'Netflix', 8), StreamService('prime', 'Prime Video', 9), StreamService('disney', 'Disney+', 337)];
 
-/// Anfragen und Trends über Seerr. Gespeichert wird nur das Sitzungs-Cookie, nie das Passwort.
+/// Requests and trends via Seerr. Only the session cookie is stored, never the password.
 class Seerr {
   String url = Store.prefs.getString('sr.url') ?? '';
   String? get _cookie => Store.secret('sr.cookie');
@@ -24,12 +24,12 @@ class Seerr {
   Future<dynamic> _req(String path, {String method = 'GET', Object? body, bool login = false}) async {
     try {
       final r = await send(method, '$url/api/v1$path', headers: {if (_cookie != null && !login) 'Cookie': _cookie!}, body: body, timeout: const Duration(seconds: 25));
-      // Die Sitzung erneuert sich bei jeder Antwort
+      // The session renews itself with every answer
       final c = r.cookies.where((c) => c.startsWith('connect.sid=')).firstOrNull?.split(';').first;
       if (c != null && c != _cookie) await Store.setSecret('sr.cookie', c);
       return r.json;
     } on HttpError catch (e) {
-      // 403 kommt auch bei Kontingent oder fehlenden Rechten; nur ein gescheitertes Lesen heißt "Sitzung weg"
+      // 403 also comes with a quota or missing rights; only a failed read means the session is gone
       if (!login && method == 'GET' && (e.code == 401 || e.code == 403)) await logout();
       rethrow;
     }
@@ -40,25 +40,25 @@ class Seerr {
     for (final u in {wanted, if (!address.contains('://')) wanted.startsWith('https') ? wanted.replaceFirst('https', 'http') : wanted.replaceFirst('http', 'https')}) {
       try {
         final r = await send('GET', '$u/api/v1/status');
-        if (r.json['version'] == null) throw const FormatException('kein Seerr');
+        if (r.json['version'] == null) throw const FormatException('not a Seerr server');
         if (u != before) await logout();
         url = u;
         await Store.prefs.setString('sr.url', u);
         return;
       } catch (_) {}
     }
-    throw const FormatException('nicht erreichbar');
+    throw const FormatException('unreachable');
   }
 
   Future<void> login(String user, String password) async {
     await Store.setSecret('sr.cookie', null);
-    // Mit E-Mail ist es ein Konto von Seerr selbst
+    // With an e-mail address it is an account of Seerr itself
     await _finish(user.contains('@')
         ? await _req('/auth/local', method: 'POST', body: {'email': user, 'password': password}, login: true)
         : await _req('/auth/jellyfin', method: 'POST', body: {'username': user, 'password': password}, login: true));
   }
 
-  /// Anmeldung ohne Passwort: Seerr startet Quick Connect, die App bestätigt den Code mit ihrem Jellyfin-Konto.
+  /// Sign-in without a password: Seerr starts Quick Connect, the app approves the code with its Jellyfin account.
   Future<void> loginWith(Jellyfin jf) async {
     await Store.setSecret('sr.cookie', null);
     final j = await _req('/auth/jellyfin/quickconnect/initiate', method: 'POST', login: true);
@@ -72,7 +72,7 @@ class Seerr {
     throw TimeoutException('Quick Connect');
   }
 
-  /// Sitzung vom Fernseher übernehmen.
+  /// Take over the session from the TV.
   Future<void> adopt(String address, String cookie, int user) async {
     url = cleanUrl(address);
     await Store.prefs.setString('sr.url', url);
@@ -81,7 +81,7 @@ class Seerr {
   }
 
   Future<void> _finish(dynamic user) async {
-    if (_cookie == null) throw const FormatException('keine Sitzung');
+    if (_cookie == null) throw const FormatException('no session');
     await Store.prefs.setInt('sr.user', user['id']);
   }
 
@@ -105,7 +105,7 @@ class Seerr {
 
   Future<List<Media>> trending() async => _list(await _req('/discover/trending?page=1&language=de'));
 
-  /// Beliebte Filme, die es fürs Heimkino gibt, wie auf Entdecken am Fernseher.
+  /// Popular films that are out for home cinema, as on the discover page of the TV.
   Future<List<Media>> popularMovies() async => _list(
       await _req('/discover/movies?page=1&sortBy=popularity.desc&voteAverageGte=6&voteCountGte=100&primaryReleaseDateLte=${_ago(60)}&watchRegion=DE&watchProviders=2|3|10|35|130|8|9|337|30'.replaceAll('|', '%7C')),
       type: 'movie');
@@ -128,7 +128,7 @@ class Seerr {
 
   Future<List<Media>> similar(Media m) async => _list(await _req('/${m.type == 'Series' ? 'tv' : 'movie'}/${m.tmdb}/recommendations?page=1&language=de'), type: m.type == 'Series' ? 'tv' : 'movie');
 
-  /// Eigene Anfragen, neueste zuerst.
+  /// Own requests, newest first.
   Future<List<Media>> myRequests({int limit = 20}) async {
     final a = (await _req('/request?take=$limit&skip=0&filter=all&sort=added&requestedBy=$userId'))['results'] as List? ?? [];
     final list = await Future.wait([

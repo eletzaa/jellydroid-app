@@ -10,11 +10,12 @@ import 'downloads.dart';
 import 'models.dart';
 import 'store.dart';
 
-const _aufgabe = 'de.jellydroid.app.neues';
+// Both ids are registered on phones, renaming them would leave the old task running and reset the user's channel settings
+const _taskName = 'de.jellydroid.app.neues', _channelId = 'neues';
 
-/// Läuft im Hintergrund, ohne Oberfläche.
+/// Runs in the background, without an interface.
 @pragma('vm:entry-point')
-void hintergrund() {
+void backgroundMain() {
   Workmanager().executeTask((_, _) async {
     WidgetsFlutterBinding.ensureInitialized();
     DartPluginRegistrant.ensureInitialized();
@@ -23,26 +24,26 @@ void hintergrund() {
       await Notify.setup();
       await Notify.check();
     } catch (e) {
-      debugPrint('Hintergrund: $e');
+      debugPrint('Background: $e');
     }
     return true;
   });
 }
 
-/// Mitteilungen ohne eigenen Server: Die App schaut im Hintergrund nach, was es Neues gibt.
-/// Wie oft das passiert, bestimmt das Betriebssystem.
+/// Notifications without a server of our own: the app checks in the background what is new.
+/// The operating system decides how often that happens.
 class Notify {
   static final _p = FlutterLocalNotificationsPlugin();
-  static bool get _da => Platform.isAndroid || Platform.isIOS;
+  static bool get _supported => Platform.isAndroid || Platform.isIOS;
 
-  /// Titel aus einer angetippten Mitteilung öffnen.
+  /// Open the title of a tapped notification.
   static void Function(String payload)? onOpen;
 
   static Future<void> setup() async {
-    if (!_da) return;
+    if (!_supported) return;
     await _p.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('ic_mitteilung'),
+        android: AndroidInitializationSettings('ic_notification'),
         iOS: DarwinInitializationSettings(requestAlertPermission: false, requestBadgePermission: false, requestSoundPermission: false),
       ),
       onDidReceiveNotificationResponse: (r) {
@@ -52,9 +53,9 @@ class Notify {
   }
 
   static Future<void> init() async {
-    if (!_da) return;
+    if (!_supported) return;
     await setup();
-    await Workmanager().initialize(hintergrund);
+    await Workmanager().initialize(backgroundMain);
     downloads.onDone = (d) => show(d.id.hashCode, 'Download fertig', [d.media.title, d.media.label].whereType<String>().join(' · '), 'jf:${d.media.seriesId ?? d.id}');
     final l = await _p.getNotificationAppLaunchDetails(), pay = l?.notificationResponse?.payload;
     if (l?.didNotificationLaunchApp == true && pay != null) WidgetsBinding.instance.addPostFrameCallback((_) => onOpen?.call(pay));
@@ -68,52 +69,52 @@ class Notify {
   }
 
   static Future<void> plan() async {
-    if (!_da) return;
-    if (app.wahl.b('pReq') || app.wahl.b('pEp')) {
-      await Workmanager().registerPeriodicTask(_aufgabe, _aufgabe, frequency: const Duration(hours: 1), initialDelay: const Duration(minutes: 15), constraints: Constraints(networkType: NetworkType.connected), existingWorkPolicy: ExistingPeriodicWorkPolicy.keep);
+    if (!_supported) return;
+    if (app.prefs.b('pReq') || app.prefs.b('pEp')) {
+      await Workmanager().registerPeriodicTask(_taskName, _taskName, frequency: const Duration(hours: 1), initialDelay: const Duration(minutes: 15), constraints: Constraints(networkType: NetworkType.connected), existingWorkPolicy: ExistingPeriodicWorkPolicy.keep);
     } else {
-      await Workmanager().cancelByUniqueName(_aufgabe);
+      await Workmanager().cancelByUniqueName(_taskName);
     }
   }
 
   static Future<void> show(int id, String title, String body, String payload) async {
-    if (!_da) return;
+    if (!_supported) return;
     await _p.show(
       id: id & 0x7FFFFFFF, title: title, body: body, payload: payload,
-      notificationDetails: const NotificationDetails(android: AndroidNotificationDetails('neues', 'Neues', importance: Importance.defaultImportance), iOS: DarwinNotificationDetails()),
+      notificationDetails: const NotificationDetails(android: AndroidNotificationDetails(_channelId, 'Neues', importance: Importance.defaultImportance), iOS: DarwinNotificationDetails()),
     );
   }
 
-  /// Vergleicht mit dem letzten Stand. Beim ersten Mal wird nur gemerkt, nicht gemeldet.
+  /// Compares with the last state. The first time it only remembers and does not notify.
   static Future<void> check() async {
-    if (app.wahl.b('pReq') && app.seerr.loggedIn) {
+    if (app.prefs.b('pReq') && app.seerr.loggedIn) {
       try {
         final now = {for (final m in await app.seerr.myRequests(limit: 40)) m.id: m};
-        final old = Store.json('stand.anfragen') as Map?;
+        final old = Store.json('seen.requests') as Map?;
         if (old != null) {
           for (final m in now.values.where((m) => m.seerr! >= 4 && old[m.id] != null && old[m.id] < m.seerr)) {
             await show(m.id.hashCode, '„${m.name}“ ist verfügbar', 'Deine Anfrage', m.jellyfinId == null ? m.id : 'jf:${m.jellyfinId}');
           }
         }
-        await Store.setJson('stand.anfragen', {for (final m in now.values) m.id: m.seerr});
+        await Store.setJson('seen.requests', {for (final m in now.values) m.id: m.seerr});
       } catch (e) {
-        debugPrint('Anfragen: $e');
+        debugPrint('Requests: $e');
       }
     }
-    if (app.wahl.b('pEp') && app.jf.loggedIn) {
+    if (app.prefs.b('pEp') && app.jf.loggedIn) {
       try {
-        // Nur Serien, die gerade geschaut werden
+        // Only series that are being watched
         final mine = {for (final m in [...await app.jf.continueWatching(), ...await app.jf.nextUp()]) ?m.seriesId};
-        final eps = await app.jf.latestEpisodes(), old = (Store.json('stand.folgen') as List?)?.toSet();
+        final eps = await app.jf.latestEpisodes(), old = (Store.json('seen.episodes') as List?)?.toSet();
         if (old != null) {
-          final neu = <String, Media>{for (final e in eps.where((e) => !old.contains(e.id) && mine.contains(e.seriesId) && !e.played)) e.seriesId!: e};
-          for (final e in neu.values.take(4)) {
+          final revision = <String, Media>{for (final e in eps.where((e) => !old.contains(e.id) && mine.contains(e.seriesId) && !e.played)) e.seriesId!: e};
+          for (final e in revision.values.take(4)) {
             await show(e.id.hashCode, 'Neue Folge von „${e.title}“', e.subtitle, 'jf:${e.seriesId}');
           }
         }
-        await Store.setJson('stand.folgen', [for (final e in eps) e.id]);
+        await Store.setJson('seen.episodes', [for (final e in eps) e.id]);
       } catch (e) {
-        debugPrint('Folgen: $e');
+        debugPrint('Episodes: $e');
       }
     }
   }

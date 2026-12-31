@@ -5,7 +5,7 @@ import 'package:pointycastle/export.dart';
 
 import 'store.dart';
 
-/// Rechnung aus HANDY-SCHNITTSTELLE.md: P-256, HKDF-SHA256, HMAC, AES-256-GCM.
+/// Calculation from PHONE-INTERFACE.md: P-256, HKDF-SHA256, HMAC, AES-256-GCM.
 final _curve = ECCurve_secp256r1();
 
 Uint8List _bytes(BigInt v, [int len = 32]) {
@@ -35,10 +35,10 @@ class PairKey {
 
   Uint8List shared(List<int> other) {
     final q = _curve.curve.decodePoint(other);
-    if (q == null || q.isInfinity) throw const FormatException('Schlüssel');
-    // Punkt muss auf der Kurve liegen
+    if (q == null || q.isInfinity) throw const FormatException('key');
+    // The point has to be on the curve
     final x = q.x!, y = q.y!;
-    if (y * y != x * x * x + _curve.curve.a! * x + _curve.curve.b!) throw const FormatException('Schlüssel');
+    if (y * y != x * x * x + _curve.curve.a! * x + _curve.curve.b!) throw const FormatException('key');
     return _bytes((q * _d)!.x!.toBigInteger()!);
   }
 }
@@ -61,7 +61,7 @@ String proofText(String who, String code, String phone, String tv) => '$who|$cod
 
 (Uint8List up, Uint8List down) sessionKeys(List<int> k, List<int> nPhone, List<int> nTv) => derive(k, join([nPhone, nTv]), 'jellydroid-session-v1');
 
-/// Eine Richtung der Verbindung. Der Zähler läuft bei jeder Nachricht mit und wird nicht übertragen.
+/// One direction of the connection. The counter advances with every message and is not transmitted.
 class Sealer {
   Sealer(this._key);
   final Uint8List _key;

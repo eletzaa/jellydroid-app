@@ -10,22 +10,22 @@ import '../core/discovery.dart';
 import '../core/downloads.dart';
 import '../core/models.dart';
 import '../core/tv.dart';
-import '../ui/plattform.dart';
+import '../ui/platform.dart';
 import 'native.dart';
 import 'srt.dart';
 
-/// Was die App dem Server über die abspielbaren Formate sagt.
-Map<String, dynamic> profil({required bool cast, bool untertitel = false, Map caps = const {}}) {
+/// What the app tells the server about the formats it can play.
+Map<String, dynamic> deviceProfile({required bool cast, bool subtitles = false, Map caps = const {}}) {
   Map<String, dynamic> hls(String video, String audio, {String container = 'ts', int ch = 6}) => {
         'Type': 'Video', 'Context': 'Streaming', 'Protocol': 'hls', 'Container': container, 'VideoCodec': video, 'AudioCodec': audio, 'MaxAudioChannels': '$ch', 'MinSegments': 1, 'BreakOnNonKeyFrames': container == 'ts',
       };
-  const text = ['srt', 'subrip', 'ass', 'ssa', 'vtt', 'webvtt', 'mov_text', 'ttml'], bild = ['pgssub', 'pgs', 'dvdsub', 'dvbsub'];
+  const text = ['srt', 'subrip', 'ass', 'ssa', 'vtt', 'webvtt', 'mov_text', 'ttml'], image = ['pgssub', 'pgs', 'dvdsub', 'dvbsub'];
   Map<String, dynamic> p(List direct, List trans, List codec) => {
         'Name': 'Jellydroid', 'MaxStreamingBitrate': 200000000, 'MaxStaticBitrate': 200000000, 'DirectPlayProfiles': direct, 'TranscodingProfiles': trans, 'CodecProfiles': codec, 'ContainerProfiles': [],
         'SubtitleProfiles': [
           for (final f in text) {'Format': f, 'Method': 'External'},
-          if (untertitel) {'Format': 'vtt', 'Method': 'Hls'},
-          for (final f in bild) {'Format': f, 'Method': 'Encode'},
+          if (subtitles) {'Format': 'vtt', 'Method': 'Hls'},
+          for (final f in image) {'Format': f, 'Method': 'Encode'},
         ],
       };
   if (cast) {
@@ -33,7 +33,7 @@ Map<String, dynamic> profil({required bool cast, bool untertitel = false, Map ca
       {'Type': 'Video', 'Codec': 'h264', 'Conditions': [_max('VideoLevel', '41'), _max('Width', '1920'), _max('VideoBitDepth', '8')]},
     ]);
   }
-  if (istIos) {
+  if (isIos) {
     return p([
       {'Type': 'Video', 'Container': 'mp4,m4v,mov', 'VideoCodec': 'h264,hevc', 'AudioCodec': 'aac,ac3,eac3,mp3,alac,flac'},
     ], [hls('hevc,h264', 'aac,ac3,eac3', container: 'mp4')], [
@@ -51,8 +51,8 @@ Map<String, dynamic> _max(String p, String v) => {'Condition': 'LessThanEqual', 
 
 final play = Play();
 
-/// Laufende Wiedergabe auf diesem Gerät, über AirPlay oder auf einem Chromecast.
-/// Der Jellydroid-Fernseher spielt selbst, siehe [Tv].
+/// Current playback on this device, via AirPlay or on a Chromecast.
+/// The Jellydroid TV plays by itself, see [Tv].
 class Play extends ChangeNotifier {
   Media? item;
   Source? source;
@@ -71,7 +71,7 @@ class Play extends ChangeNotifier {
   int quality = 0, audio = -1, sub = -1, delay = 0, tempo = 2, zoom = 3;
   static const speeds = [.5, .75, 1.0, 1.25, 1.5, 2.0], zooms = [70, 80, 90, 100, 110, 125, 133, 150];
   List<Track> audios = [], subs = [];
-  List<Zeitzeile> _lines = [];
+  List<SubtitleLine> _lines = [];
   Segment? intro, outro;
   Trickplay? trick;
   Download? local;
@@ -81,7 +81,7 @@ class Play extends ChangeNotifier {
   static const sleeps = ['Aus', '15 Min', '30 Min', '60 Min', 'Ende des Titels'];
   Timer? _sleep;
 
-  /// Die Player-Seite soll sich öffnen, z. B. nach "Bild in Bild".
+  /// The player page should open, e.g. after picture in picture.
   VoidCallback? onRestore;
 
   int _run = 0;
@@ -104,7 +104,7 @@ class Play extends ChangeNotifier {
 
   List<String> get qualities {
     final s = source;
-    return [['Original', if (s != null && s.resolution.isNotEmpty) s.resolution, if (s != null && s.bitrate >= 1e6) '${(s.bitrate / 1e6).round()} Mbit/s'].join(' · '), ...Wahlen.wege.skip(1)];
+    return [['Original', if (s != null && s.resolution.isNotEmpty) s.resolution, if (s != null && s.bitrate >= 1e6) '${(s.bitrate / 1e6).round()} Mbit/s'].join(' · '), ...Preferences.qualities.skip(1)];
   }
 
   String get subtitle => item == null ? '' : item!.isEpisode ? item!.subtitle : [if (item!.year != null) '${item!.year}', ?item!.genres.firstOrNull].join(' · ');
@@ -122,7 +122,7 @@ class Play extends ChangeNotifier {
     };
   }
 
-  /// Startet einen Titel. Serien laufen mit der nächsten Folge weiter.
+  /// Starts a title. Series continue with the next episode.
   Future<void> start(Media m, {Duration? from, Found? on, int? audioIndex, int? subIndex}) async {
     _listen();
     final run = ++_run;
@@ -145,7 +145,7 @@ class Play extends ChangeNotifier {
     pos = from ?? m.position;
     dur = m.runtime;
     buf = Duration.zero;
-    quality = app.wahl.i(on != null ? 'castq' : app.wifi ? 'wifi' : 'cell');
+    quality = app.prefs.i(on != null ? 'castq' : app.wifi ? 'wifi' : 'cell');
     notifyListeners();
     try {
       final dl = downloads.of(m.id);
@@ -165,7 +165,7 @@ class Play extends ChangeNotifier {
     } catch (e) {
       if (run != _run) return;
       debugPrint('Player: $e');
-      error = App.fehler(e);
+      error = App.errorText(e);
       loading = playing = false;
       if (chromecast != null) {
         final name = Cast.nameOf(chromecast!);
@@ -213,26 +213,26 @@ class Play extends ChangeNotifier {
     } catch (_) {}
   }
 
-  /// Fragt den Server nach dem Stream und übergibt ihn dem Player oder dem Chromecast.
+  /// Asks the server for the stream and hands it to the player or the Chromecast.
   Future<void> _load(int run, {bool resume = true}) async {
     final m = item!, jf = app.jf, far = chromecast, wasSource = source;
     loading = true;
     notifyListeners();
     if (wasSource != null) unawaited(jf.stopTranscode(wasSource));
-    final caps = await Native.caps(), rate = Wahlen.bitraten[quality];
-    final prof = profil(cast: far != null, untertitel: airplay, caps: caps);
-    var s = await jf.playback(m.id, prof, bitrate: rate, audio: audio >= 0 ? audio : null, start: pos);
+    final caps = await Native.caps(), rate = Preferences.bitrates[quality];
+    final profile = deviceProfile(cast: far != null, subtitles: airplay, caps: caps);
+    var s = await jf.playback(m.id, profile, bitrate: rate, audio: audio >= 0 ? audio : null, start: pos);
     if (run != _run) return;
     audios = s.audio;
     subs = s.subs;
     final want = audio >= 0 ? audio : Downloads.prefAudio(audios, s.defaultAudio);
     if (sub == -2) sub = Downloads.prefSub(subs);
     final t = subs.where((x) => x.index == sub).firstOrNull;
-    // Bild-Untertitel brennt der Server ein. Bei umgerechnetem Ton muss er die Tonspur kennen.
-    final burn = t != null && (t.isImage || airplay && !istIos) ? t.index : null;
+    // The server burns in image subtitles. If it converts the sound it has to know the audio track.
+    final burn = t != null && (t.isImage || airplay && !isIos) ? t.index : null;
     if (burn != null || (!s.direct && want != audio)) {
       unawaited(jf.stopTranscode(s));
-      s = await jf.playback(m.id, prof, bitrate: rate, audio: want, burnSub: burn, start: pos);
+      s = await jf.playback(m.id, profile, bitrate: rate, audio: want, burnSub: burn, start: pos);
       if (run != _run) return;
     }
     audio = want;
@@ -249,7 +249,7 @@ class Play extends ChangeNotifier {
       if (run != _run) return;
       var url = s.url;
       final n = audios.indexWhere((a) => a.index == audio);
-      // Bei AirPlay zeigt das Zielgerät die Untertitel, dafür kommen sie als Spur im Stream
+      // With AirPlay the target device shows the subtitles, so they come as a track in the stream
       final imStream = airplay && t != null && !t.isImage;
       if (imStream && !s.direct) url = url.replaceAll(RegExp(r'&Subtitle(StreamIndex|Method)=[^&]*'), '') + ('&SubtitleStreamIndex=${t.index}&SubtitleMethod=Hls');
       await Native.open(url: url, start: pos, playing: resume, title: m.title, line: subtitle, image: m.backdrop ?? m.image, hls: !s.direct, audio: s.direct && audios.length > 1 ? n : -1, subs: imStream);
@@ -263,7 +263,7 @@ class Play extends ChangeNotifier {
   Future<void> _apply() async {
     await Native.speed(speeds[tempo]);
     if (delay != 0) await Native.delay(delay);
-    await Native.autoPip(app.wahl.b('pip'));
+    await Native.autoPip(app.prefs.b('pip'));
   }
 
   Future<void> _openSub(int run) async {
@@ -274,7 +274,7 @@ class Play extends ChangeNotifier {
       final s = local != null ? await File('${downloads.folder(local!)}/${t.index}.srt').readAsString() : await app.jf.subtitle(item!.id, source!.id, t.index);
       if (run == _run) _lines = Srt.parse(s);
     } catch (e) {
-      debugPrint('Untertitel: $e');
+      debugPrint('Subtitles: $e');
     }
   }
 
@@ -307,7 +307,7 @@ class Play extends ChangeNotifier {
         airplayName = e['name'] ?? 'AirPlay';
         if (airplay != (e['on'] == true)) {
           airplay = e['on'] == true;
-          // Untertitel wandern zwischen App und Zielgerät
+          // Subtitles move between app and target device
           if (sub >= 0 && local == null && source != null) _reload();
         }
     }
@@ -316,7 +316,7 @@ class Play extends ChangeNotifier {
 
   bool _fallback = false;
 
-  /// Spielt das Gerät eine Datei doch nicht ab, rechnet der Server sie um.
+  /// If the device cannot play a file after all, the server converts it.
   Future<void> _failed(String text) async {
     debugPrint('Player: $text');
     if (source?.direct == true && !_fallback && quality == 0) {
@@ -345,7 +345,7 @@ class Play extends ChangeNotifier {
 
   void _tick() {
     if (playing && !loading) _report('/Progress');
-    if (inIntro && !introDone && app.wahl.b('intro')) skipIntro();
+    if (inIntro && !introDone && app.prefs.b('intro')) skipIntro();
   }
 
   void skipIntro() {
@@ -365,10 +365,10 @@ class Play extends ChangeNotifier {
     if (!force && DateTime.now().difference(_reported) < const Duration(seconds: 10)) return;
     _reported = DateTime.now();
     m.position = pos;
-    app.jf.report(ev, m.id, s, pos, paused: !playing, audio: audio >= 0 ? audio : null, sub: sub >= 0 ? sub : null).catchError((Object e) => debugPrint('Meldung: $e'));
+    app.jf.report(ev, m.id, s, pos, paused: !playing, audio: audio >= 0 ? audio : null, sub: sub >= 0 ? sub : null).catchError((Object e) => debugPrint('Report: $e'));
   }
 
-  /// Letzte Stelle melden, bevor etwas anderes läuft oder Schluss ist.
+  /// Report the last position before something else plays or playback ends.
   Future<void> _stopped() async {
     final s = source, m = item;
     _castTick?.cancel();
@@ -398,7 +398,7 @@ class Play extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    if (nx != null && app.wahl.b('next')) return start(nx, from: Duration.zero, on: chromecast);
+    if (nx != null && app.prefs.b('next')) return start(nx, from: Duration.zero, on: chromecast);
     if (far) {
       await stop();
       return;
@@ -407,7 +407,7 @@ class Play extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ---------- Bedienen ----------
+  // ---------- Controls ----------
 
   Future<void> toggle() async {
     if (ended && item != null) return start(item!, from: Duration.zero, on: chromecast);
@@ -445,7 +445,7 @@ class Play extends ChangeNotifier {
       await _load(run, resume: playing);
     } catch (e) {
       if (run != _run) return;
-      error = App.fehler(e);
+      error = App.errorText(e);
       loading = false;
       notifyListeners();
     }
@@ -509,7 +509,7 @@ class Play extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Beendet die Wiedergabe und gibt die Stelle zurück.
+  /// Stops playback and returns the position.
   Future<(Media, Duration, int, int)?> stop() async {
     final m = item, p = pos, a = audio, s = sub;
     _run++;
@@ -539,18 +539,18 @@ class Play extends ChangeNotifier {
   }
 }
 
-/// Bild aus der Vorschau-Kachel des Servers.
-class Vorschau {
-  Vorschau(this.url, this.x, this.y, this.t);
+/// Picture from the server's preview tile.
+class PreviewTile {
+  PreviewTile(this.url, this.x, this.y, this.t);
   final String url;
   final int x, y;
   final Trickplay t;
 
-  static Vorschau? at(Duration p) {
+  static PreviewTile? at(Duration p) {
     final t = play.trick, m = play.item;
     if (t == null || m == null || play.local != null) return null;
     final n = math.min(t.count - 1, p.inMilliseconds ~/ math.max(1, t.interval.inMilliseconds)), per = t.cols * t.rows, i = n % per;
-    return Vorschau(app.jf.trickplayTile(m.id, t, n ~/ per), i % t.cols, i ~/ t.cols, t);
+    return PreviewTile(app.jf.trickplayTile(m.id, t, n ~/ per), i % t.cols, i ~/ t.cols, t);
   }
 }
 
