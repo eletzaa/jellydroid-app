@@ -12,12 +12,12 @@ on:
         type: boolean
         default: false
       test:
-        description: Nur diese Tests, mit Leerzeichen getrennt, je einer pro Mac, zum Beispiel Bedienung/Seiten
+        description: Nur diese Tests, mit Leerzeichen getrennt, je einer pro Mac, zum Beispiel Bedienung/Seiten. „Paket“ baut nur das Paket für TestFlight
         type: string
         default: ''
 
 concurrency:
-  group: pruefen-${{ github.ref }}
+  group: pruefen-${{ github.ref }}-${{ inputs.test }}
   cancel-in-progress: true
 
 permissions:
@@ -96,6 +96,7 @@ jobs:
 
   ios:
     name: iPhone bauen
+    if: ${{ inputs.test != 'Paket' }}
     runs-on: macos-26
     timeout-minutes: 30
     outputs:
@@ -121,7 +122,7 @@ jobs:
 
   iosPaket:
     name: iPhone Paket
-    if: ${{ !inputs.test }}
+    if: ${{ !inputs.test || inputs.test == 'Paket' }}
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -129,7 +130,7 @@ jobs:
       - name: Archiv wie für TestFlight
         run: |
           xcodebuild archive -project iphone/Jellydroid.xcodeproj -scheme Jellydroid -configuration Release -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/Jellydroid.xcarchive CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=1 > $RUNNER_TEMP/archive.log 2>&1 \
-            || { grep -E "error:|FAILED" $RUNNER_TEMP/archive.log | sort -u | head -50; exit 1; }
+            || { grep -E "error:|FAILED" $RUNNER_TEMP/archive.log | sort -u | head -50; tail -40 $RUNNER_TEMP/archive.log | cut -c1-600; exit 1; }
           A=$RUNNER_TEMP/Jellydroid.xcarchive/Products/Applications/Jellydroid.app
           plutil -p $A/Info.plist; ls $A; du -sh $A
 

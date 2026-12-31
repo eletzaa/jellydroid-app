@@ -37,7 +37,7 @@ jobs:
       - name: Archiv bauen
         run: |
           xcodebuild archive -project iphone/Jellydroid.xcodeproj -scheme Jellydroid -configuration Release -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/Jellydroid.xcarchive \
-            CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=$((GITHUB_RUN_NUMBER + 100)) > $RUNNER_TEMP/archive.log 2>&1 || { grep -E "error:|FAILED" $RUNNER_TEMP/archive.log; exit 1; }
+            CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=$((GITHUB_RUN_NUMBER + 100)) > $RUNNER_TEMP/archive.log 2>&1 || { grep -E "error:|FAILED" $RUNNER_TEMP/archive.log; tail -40 $RUNNER_TEMP/archive.log | cut -c1-600; exit 1; }
       - name: Paket erstellen
         run: |
           cat > $RUNNER_TEMP/export.plist <<PLIST
