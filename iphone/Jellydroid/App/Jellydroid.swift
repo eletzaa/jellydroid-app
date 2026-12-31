@@ -155,7 +155,7 @@ extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
   }
   @objc func traceState(_ g: UIGestureRecognizer) { if g.state != .changed { traceLine("state \(type(of: g)) \(g.state.rawValue)") } }
   public func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive t: UITouch) -> Bool {
-    traceLine("touch \(type(of: g)) enabled \(g.isEnabled) x \(t.location(in: nil).x) pages \(viewControllers.count) moving \(transitionCoordinator != nil)")
+    traceLine("touch \(type(of: g)) enabled \(g.isEnabled) x \(t.location(in: nil).x) pages \(viewControllers.count) moving \(transitionCoordinator != nil) presented \(view.window?.rootViewController?.presentedViewController != nil) view \(t.view.map { String(describing: type(of: $0)) } ?? "-") others \((t.gestureRecognizers ?? []).map { "\(type(of: $0)):\($0.state.rawValue)" })")
     return true
   }
   public func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
