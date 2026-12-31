@@ -64,7 +64,7 @@ Gibt es eine neue Version für den Fernseher, zeigt die App das an und startet d
 
 Am iPhone bestehen Leiste, Knöpfe und Schalter ab iOS 26 aus Apples Liquid Glass. Das Design ist dunkel, hell oder folgt dem System. Mitteilungen gibt es auf Wunsch, wenn eine Anfrage verfügbar ist, eine neue Folge da ist oder ein Download fertig ist.
 
-Die Bilder zeigen die echte App im iPhone-Simulator mit Platzhaltern statt echter Filme. Sie entstehen mit dem Ablauf „Bilder“ aus `tool/bilder.dart`.
+Die Bilder zeigen die echte App im iPhone-Simulator mit Platzhaltern statt echter Filme.
 
 ## Inhalt
 

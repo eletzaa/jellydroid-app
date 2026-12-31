@@ -160,7 +160,11 @@ jobs:
             python3 -c 'import time; print(time.time())' > $RUNNER_TEMP/anfang
             trap "kill -INT $F; wait $F" EXIT
           fi
-          xcodebuild test-without-building -xctestrun $RUNNER_TEMP/bau/Products/*.xctestrun -destination "id=$SIM" -parallel-testing-enabled NO $(printf -- '-only-testing:%s ' $TEIL) 2>&1 | tee $RUNNER_TEMP/test.log | grep -E "Test (Case|case|run|Suite)|error:|✘|✔|EXECUTE|Fatal" | head -200
+          teste() {
+            xcodebuild test-without-building -xctestrun $RUNNER_TEMP/bau/Products/*.xctestrun -destination "id=$SIM" -parallel-testing-enabled NO $(printf -- '-only-testing:%s ' $TEIL) 2>&1 | tee $RUNNER_TEMP/test.log | grep -E "Test (Case|case|run|Suite)|error:|✘|✔|EXECUTE|Fatal" | head -200
+          }
+          # Manchmal startet der Simulator den Testlauf nicht, dann hilft ein zweiter Versuch
+          teste || { grep -qE "Test Case|Test run with" $RUNNER_TEMP/test.log && exit 1; tail -30 $RUNNER_TEMP/test.log; teste; }
       - name: Bilder ins Log
         if: ${{ !cancelled() }}
         run: |
