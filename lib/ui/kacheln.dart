@@ -64,9 +64,12 @@ class Statusmarke extends StatelessWidget {
 
 /// Liste mit kleinem Bild links: Suche, Downloads, Folgen.
 class Bildzeile extends StatelessWidget {
-  const Bildzeile({super.key, required this.image, required this.title, required this.sub, this.onTap, this.right, this.auf = const [], this.unter, this.jetzt = false, this.ersatz});
+  const Bildzeile({super.key, required this.image, required this.title, required this.sub, this.onTap, this.right, this.auf = const [], this.unter, this.jetzt = false, this.ersatz, this.wahl});
   final String? image, ersatz;
   final String title, sub;
+
+  /// Zeile zum Ankreuzen, der Haken gehört dann mit zur Tippfläche.
+  final bool? wahl;
   final VoidCallback? onTap;
   final Widget? right, unter;
   final List<Widget> auf;
@@ -80,7 +83,7 @@ class Bildzeile extends StatelessWidget {
       child: Row(spacing: 6, children: [
         Expanded(
           child: Druck(
-            onTap: onTap, scale: .98,
+            onTap: onTap, scale: .98, selected: wahl,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Row(spacing: 14, children: [
@@ -90,6 +93,7 @@ class Bildzeile extends StatelessWidget {
                   Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: txt(13, line: 18, color: f.dim, ziffern: true)),
                   ?unter,
                 ])),
+                if (wahl != null) Haken(wahl!),
               ]),
             ),
           ),

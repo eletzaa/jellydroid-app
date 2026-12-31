@@ -143,6 +143,10 @@ Future<void> _vorfuehren() async {
   zuReiter(0);
   zeigeDetail(folge);
   await _bild('detail', warten: 3000);
+  zeigeDetail(app.jf.parse(_von('polarlicht')));
+  await _bild('serie', warten: 3000);
+  serienLadeBlatt(oben(), app.jf.parse(_von('polarlicht')), [for (final f in _folgen) app.jf.parse(f)], folge).ignore();
+  await _bild('serie-laden', warten: 2500);
   zuReiter(1);
   zeigeDetail(app.seerr.parse(_herbst)!);
   await _bild('fehlt', warten: 2500);

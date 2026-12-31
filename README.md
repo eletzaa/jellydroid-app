@@ -18,7 +18,7 @@ Die App braucht Android 8 oder iOS 16 und einen eigenen Jellyfin-Server. Seerr u
 
 ### Start, Entdecken und Mediathek
 
-Start zeigt Weiterschauen, die nächsten Folgen und Neues aus der Mediathek. Entdecken mischt Trends aus Seerr mit Genres aus Jellyfin. In der Mediathek liegen Filme, Serien, Sammlungen, Merkliste und Downloads. Die Detailseite nennt Auflösung und Tonformat, führt durch die Staffeln und öffnet den Trailer. Titel lassen sich merken, als gesehen markieren oder ausblenden.
+Start zeigt Weiterschauen, die nächsten Folgen und Neues aus der Mediathek. Entdecken mischt Trends aus Seerr mit Genres aus Jellyfin. In der Mediathek liegen Filme, Serien, Sammlungen, Merkliste und Downloads. Die Detailseite nennt Auflösung und Tonformat, führt durch die Staffeln und öffnet den Trailer. Titel lassen sich merken und als gesehen markieren. Serien lädst du ganz, die nächsten drei Folgen oder einzeln ausgewählt.
 
 ### Suchen und Anfragen
 

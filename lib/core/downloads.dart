@@ -111,6 +111,43 @@ class Downloads extends ChangeNotifier {
     return app.jf.parseSource(m.id, list.first);
   }
 
+  /// Mehrere Folgen auf einmal. Sie stehen sofort in der Liste und starten der Reihe nach.
+  void addAll(List<Media> l, int q, Map<String, Source> sources) {
+    for (final m in l) {
+      if (of(m.id) == null) list.add(Download(m, q, size: sources[m.id] == null ? 0 : estimate(sources[m.id]!, m.runtime, q)));
+    }
+    _save();
+    unawaited(_reihe());
+  }
+
+  /// Platz auf dem Gerät für [bytes], laufende Downloads mitgerechnet.
+  bool passt(int bytes) => free == 0 || bytes + list.fold(0, (s, d) => s + (d.done ? 0 : d.size - d.got)) <= free - 300000000;
+
+  bool _laeuft = false;
+  final _startet = <String>{};
+
+  /// Startet, was noch nicht beim System angemeldet ist.
+  Future<void> _reihe() async {
+    if (_laeuft) return;
+    _laeuft = true;
+    try {
+      while (true) {
+        final d = list.where((d) => d.state == 'warten' && d.file.isEmpty && !_startet.contains(d.id)).firstOrNull;
+        if (d == null) break;
+        try {
+          await _start(d);
+        } catch (e) {
+          debugPrint('Laden: $e');
+          d.file = '';
+          d.state = app.offline ? 'pause' : 'fehler';
+          _save();
+        }
+      }
+    } finally {
+      _laeuft = false;
+    }
+  }
+
   Future<void> add(Media m, int q, {bool manual = true}) async {
     if (of(m.id) != null) return;
     final d = Download(m, q, manual: manual);
@@ -131,6 +168,15 @@ class Downloads extends ChangeNotifier {
       );
 
   Future<void> _start(Download d) async {
+    if (!_startet.add(d.id)) return;
+    try {
+      await _anmelden(d);
+    } finally {
+      _startet.remove(d.id);
+    }
+  }
+
+  Future<void> _anmelden(Download d) async {
     final m = d.media, s = await info(m), jf = app.jf;
     d.source = s.id;
     d.size = estimate(s, m.runtime, d.quality);
@@ -295,6 +341,7 @@ class Downloads extends ChangeNotifier {
 
   /// Stellen, die ohne Internet entstanden sind, an Jellyfin melden.
   Future<void> sync() async {
+    if (!app.offline && app.jf.loggedIn) unawaited(_reihe());
     final open = Map<String, dynamic>.from(Store.json('stellen') as Map? ?? {});
     if (open.isEmpty || app.offline || !app.jf.loggedIn) return;
     for (final e in open.entries.toList()) {

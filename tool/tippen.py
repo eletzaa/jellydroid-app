@@ -44,13 +44,16 @@ for runde, n in [(r, n) for r in (1, 2) for n in alle]:
     n2 = stand()['zahl'].get(n, 0) - vor - n1
     print('TIPP', runde, n, n1, n2, time.strftime('%X'))
     if runde == 2 and n1 + n2 != 2: schlecht.append(n)
-vor = stand()['zahl'].get('schalter', 0)
-for _ in range(8):
-    lauf('cliclick', 'c:' + punkt('schalter', 160))
-    time.sleep(1.2)
-n = stand()['zahl'].get('schalter', 0) - vor
-print('SCHALTER', n, 'von 8')
-if n != 8: schlecht.append('schalter 8')
+# Gleich viele Klicks auf einen Knopf zum Vergleich: Fehlen auch dort welche, liegt es am Simulator
+for n, x in [('neutral', 0), ('schalter', 160)]:
+    folge = []
+    for _ in range(8):
+        vor = stand()['zahl'].get(n, 0)
+        lauf('cliclick', 'c:' + punkt(n, x))
+        time.sleep(1.2)
+        folge.append(stand()['zahl'].get(n, 0) - vor)
+    print('SCHALTER' if x else 'VERGLEICH', sum(folge), 'von 8', folge)
+    if x and folge != [1] * 8: schlecht.append('schalter 8')
 for n in ['zurueck', 'breit', 'neutral', 'halten']:
     vor = stand()['zahl'].get(n, 0)
     p = punkt(n)

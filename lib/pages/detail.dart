@@ -136,6 +136,7 @@ class _DetailSeiteState extends State<DetailSeite> {
           final f = Farben.of(context), x = _serieArt ? _folge ?? m : m, seen = _serieArt ? (_serie ?? m).played : m.played, wl = app.isMarked(_serie ?? m), dl = downloads.of(x.id), z = ziel;
           final ueber = m.overview ?? _serie?.overview, leute = m.people.isNotEmpty ? m.people : _serie?.people ?? const <Person>[], trailer = m.trailer ?? _serie?.trailer;
           final bild = MediaQuery.sizeOf(context).width >= 700 ? 440.0 : 330.0;
+          final alle = _folgen.isNotEmpty && _folgen.every((e) => (e.season ?? 0) == 0 || downloads.of(e.id) != null);
           final dienst = services.where((s) => s.key == m.service).firstOrNull;
           return Seite(oben: false, controller: _rolle, children: [
             // Der Text darunter liegt 54 über dem Bild
@@ -174,7 +175,9 @@ class _DetailSeiteState extends State<DetailSeite> {
                   const SizedBox(height: 18),
                   Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
                     if (!_fehlt)
-                      _Tat('install', dl == null ? 'Laden' : dl.done ? 'Geladen' : dl.state == 'fehler' ? 'Fehler' : '${(dl.progress * 100).round()} %', dl != null, () => dl == null ? ladeBlatt(context, x) : zuDownloads()),
+                      m.type == 'Series'
+                          ? _Tat('install', alle ? 'Geladen' : 'Laden', alle, () => alle ? zuDownloads() : serienLadeBlatt(context, m, _folgen, _folge))
+                          : _Tat('install', dl == null ? 'Laden' : dl.done ? 'Geladen' : dl.state == 'fehler' ? 'Fehler' : '${(dl.progress * 100).round()} %', dl != null, () => dl == null ? ladeBlatt(context, x) : zuDownloads()),
                     _Tat(wl ? 'markon' : 'mark', 'Merken', wl, () => _tu(() => app.mark(_serie ?? m, !wl))),
                     if (!_fehlt)
                       _Tat('check', 'Gesehen', seen, () => _tu(() async {
@@ -192,11 +195,7 @@ class _DetailSeiteState extends State<DetailSeite> {
                             }
                           })),
                     if (trailer != null) _Tat('youtube', 'Trailer', false, () => _trailer(trailer)),
-                    _Tat('eyeoff', 'Ausblenden', false, () {
-                      app.hide(_serie ?? m);
-                      Navigator.of(context).pop();
-                      Meldung.zeige('„${m.title}“ ausgeblendet');
-                    }),
+                    if (m.isEpisode && m.seriesId != null) _Tat('tv', 'Serie', false, () => zeigeDetail(_serie ?? Media(id: m.seriesId!, type: 'Series', name: m.title, image: m.image, backdrop: m.backdrop))),
                   ]),
                   const SizedBox(height: 20),
                   if (ueber != null) Text(ueber, style: txt(16, line: 24, color: f.a(.88))),
@@ -244,17 +243,16 @@ class _DetailSeiteState extends State<DetailSeite> {
 
   /// Jede Folge ist ein eigenes Kind der Seite, so entstehen nur die sichtbaren.
   List<Widget> _staffeln(BuildContext context) {
-    final nr = _folgen.map((e) => e.season ?? 0).toSet().toList()..sort((a, b) => (a == 0 ? 999 : a) - (b == 0 ? 999 : b));
+    final nr = staffelnVon(_folgen);
     final s = nr.contains(_staffel) ? _staffel! : nr.first, l = _folgen.where((e) => (e.season ?? 0) == s).toList();
-    String name(int n) => n == 0 ? 'Extras' : 'Staffel $n';
     return [
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 16, 10),
         child: Align(
           alignment: Alignment.centerLeft,
           child: Liste(
-            options: nr.map(name).toList(), current: nr.indexOf(s), links: true, onPick: (i) => setState(() => _staffel = nr[i]),
-            builder: (_, open, toggle) => Klappknopf(name(s), open: open, pfeil: nr.length > 1, onTap: nr.length > 1 ? toggle : null),
+            options: nr.map(staffelName).toList(), current: nr.indexOf(s), links: true, onPick: (i) => setState(() => _staffel = nr[i]),
+            builder: (_, open, toggle) => Klappknopf(staffelName(s), open: open, pfeil: nr.length > 1, onTap: nr.length > 1 ? toggle : null),
           ),
         ),
       ),
