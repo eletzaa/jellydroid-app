@@ -53,6 +53,14 @@ private func durchlassen(_ v: UIView) {
   if let k = v.superview?.superview, !(k.next is UIViewController) { k.isUserInteractionEnabled = false }
 }
 
+/// Glas passt sich erst im Bild an seinen Grund an und ist bis dahin fast schwarz. Fast durchsichtig rechnet iOS schon mit.
+private func waerme(_ v: UIView) {
+  guard v.window != nil else { return }
+  v.layer.removeAllAnimations()
+  v.alpha = 0.02
+  UIView.animate(withDuration: 0.15, delay: 0.35, options: .allowUserInteraction) { v.alpha = 1 }
+}
+
 private func farbe(_ a: [String: Any]) -> UIColor {
   let n = (a["farbe"] as? NSNumber)?.uint32Value ?? 0xFFFF_FFFF
   func t(_ s: UInt32) -> CGFloat { CGFloat((n >> s) & 0xFF) / 255 }
@@ -293,6 +301,10 @@ private final class Glastaste: NSObject, FlutterPlatformView {
 
   private final class Box: UIView {
     var angeordnet: (() -> Void)?
+    override func didMoveToWindow() {
+      super.didMoveToWindow()
+      waerme(self)
+    }
     override func layoutSubviews() {
       super.layoutSubviews()
       angeordnet?()
@@ -456,7 +468,14 @@ private final class Glastaste: NSObject, FlutterPlatformView {
 
 @available(iOS 26.0, *)
 private final class Glastabs: NSObject, FlutterPlatformView, UITabBarDelegate {
-  private let bar = UITabBar()
+  private final class Leiste: UITabBar {
+    override func didMoveToWindow() {
+      super.didMoveToWindow()
+      waerme(self)
+    }
+  }
+
+  private let bar = Leiste()
   private let kanal: FlutterMethodChannel
 
   init(_ a: [String: Any], _ kanal: FlutterMethodChannel) {

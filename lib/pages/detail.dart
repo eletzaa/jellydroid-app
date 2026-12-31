@@ -216,7 +216,7 @@ class _DetailSeiteState extends State<DetailSeite> {
                     ])),
                   ),
               ]),
-            if (_datei != null) Schmal(links: true, child: _dateiinfo(_datei!, f)),
+            if (_datei != null && m.type != 'Series') Schmal(links: true, child: _dateiinfo(_datei!, f)),
             if (_aehnlich.isNotEmpty) Reihe('Ähnliche Titel', h: Kachel.hoehe(200), children: [for (final a in _aehnlich) Kachel(a, w: 200)]),
           ]);
         },

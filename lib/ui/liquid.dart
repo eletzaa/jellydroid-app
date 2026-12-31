@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -31,6 +32,10 @@ abstract class _NativState<T extends StatefulWidget> extends State<T> {
   Animation<double>? _rein, _raus;
   bool _drin = false, _unten = false, _sicht = false, _da = false, _steht = false;
 
+  /// 2: Ersatz liegt noch darunter, 1: er blendet aus, 0: weg.
+  int _warm = 0;
+  Timer? _uhr;
+
   String get art;
   bool get tippbar => true;
 
@@ -39,6 +44,9 @@ abstract class _NativState<T extends StatefulWidget> extends State<T> {
 
   /// iOS ändert den Zustand beim Tippen selbst, danach gilt wieder der von Flutter.
   bool get gleicht => rollbar;
+
+  /// Glas ist beim Erscheinen kurz fast schwarz. So lange zeigt iOS es nicht, und der Ersatz bleibt darunter (Zeiten wie Waerme in Glas.swift).
+  bool get waermt => false;
   List<(String, double)> get symbole => const [];
   Map<String, Object?> zustand(Map<String, Uint8List> bilder);
   void getippt(int n) {}
@@ -80,6 +88,16 @@ abstract class _NativState<T extends StatefulWidget> extends State<T> {
 
   void _status(AnimationStatus _) => _pruefe();
 
+  void _waerme() {
+    _uhr?.cancel();
+    if (!waermt) return;
+    setState(() => _warm = 2);
+    _uhr = Timer(const Duration(milliseconds: 370), () {
+      setState(() => _warm = 1);
+      _uhr = Timer(const Duration(milliseconds: 170), () => setState(() => _warm = 0));
+    });
+  }
+
   void _pruefe() {
     if (!mounted) return;
     if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
@@ -87,7 +105,9 @@ abstract class _NativState<T extends StatefulWidget> extends State<T> {
       return;
     }
     final s = _frei();
-    if (s != _sicht) setState(() => _sicht = s);
+    if (s == _sicht) return;
+    setState(() => _sicht = s);
+    if (s && _steht) _waerme();
   }
 
   @override
@@ -139,7 +159,7 @@ abstract class _NativState<T extends StatefulWidget> extends State<T> {
   }
 
   Widget nativ() => Stack(fit: StackFit.expand, clipBehavior: Clip.none, children: [
-        if (!_sicht || !_steht) ersatz(context),
+        if (!_sicht || !_steht || _warm > 0) AnimatedOpacity(key: const ValueKey(1), opacity: _sicht && _steht && _warm == 1 ? 0 : 1, duration: Duration(milliseconds: _warm == 1 ? 150 : 0), child: ersatz(context)),
         // Durchsichtig bleibt die Ansicht bestehen, liegt aber nicht mehr im Bild
         if (_bilder != null && (_sicht || _kanal != null)) Opacity(key: const ValueKey(0), opacity: _sicht ? 1 : 0, child: _ansicht()),
       ]);
@@ -163,7 +183,9 @@ abstract class _NativState<T extends StatefulWidget> extends State<T> {
               });
             _schicken();
             SchedulerBinding.instance.addPostFrameCallback((_) => SchedulerBinding.instance.scheduleFrameCallback((_) {
-              if (mounted) setState(() => _steht = true);
+              if (!mounted) return;
+              setState(() => _steht = true);
+              _waerme();
             }));
           },
         );
@@ -171,6 +193,7 @@ abstract class _NativState<T extends StatefulWidget> extends State<T> {
   @override
   void dispose() {
     _loese();
+    _uhr?.cancel();
     _kanal?.setMethodCallHandler(null);
     super.dispose();
   }
@@ -187,7 +210,7 @@ class _Flach extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
         decoration: ShapeDecoration(
-          color: farbe ?? (dunkel ? Farben.bildglas : Farben.tag.glas.withValues(alpha: .7)),
+          color: farbe ?? (dunkel ? const Color(0x4D555A62) : Farben.tag.glas.withValues(alpha: .7)),
           shape: r == null
               ? StadiumBorder(side: BorderSide(color: farbe ?? (dunkel ? Farben.nacht : Farben.tag).a(.12)))
               : RoundedRectangleBorder(borderRadius: BorderRadius.circular(r!), side: BorderSide(color: farbe ?? (dunkel ? Farben.nacht : Farben.tag).a(.12))),
@@ -348,6 +371,8 @@ class _GlasTasteState extends _NativState<GlasTaste> {
   @override
   String get art => 'glastaste';
   @override
+  bool get waermt => true;
+  @override
   bool get rollbar => true;
   @override
   List<(String, double)> get symbole => [if (widget.icon != null) (widget.icon!, widget.ic)];
@@ -436,6 +461,8 @@ class GlasTabs extends StatefulWidget {
 class _GlasTabsState extends _NativState<GlasTabs> {
   @override
   String get art => 'glastabs';
+  @override
+  bool get waermt => true;
   @override
   List<(String, double)> get symbole => [for (final (_, ic) in widget.tabs) (ic, 25)];
   @override
