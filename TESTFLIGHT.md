@@ -46,7 +46,7 @@ Die Werte gehören nur in diese Secrets, nicht in Dateien oder Nachrichten.
 
 ## 5. Hochladen
 
-Der Workflow muss auf `main` liegen. Dann [TestFlight](https://github.com/eletzaa/jellydroid-app/actions/workflows/testflight.yml) öffnen und „Run workflow“ drücken. Die Build-Nummer zählt von selbst hoch, die Version steht in `pubspec.yaml`.
+Der Workflow muss auf `main` liegen. Dann [TestFlight](https://github.com/eletzaa/jellydroid-app/actions/workflows/testflight.yml) öffnen und „Run workflow“ drücken. Die Build-Nummer zählt von selbst hoch, die Version steht als `MARKETING_VERSION` in `iphone/Jellydroid.xcodeproj`.
 
 Der Workflow legt bei jedem Lauf ein eigenes Verteilungszertifikat an und widerruft es danach. Die Signatur von Xcode lehnt Apple ab, solange im Teamnamen ein Umlaut steht ([Apple-Forum](https://developer.apple.com/forums/thread/843700)).
 
