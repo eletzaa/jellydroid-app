@@ -69,6 +69,16 @@ class Mass {
 
   /// Kleinste Tippfläche und größte Breite von Formularen auf Tablets.
   static const tipp = 48.0, schmal = 600.0;
+
+  /// Radius der Bildschirmecken am iPhone. iOS verrät ihn nicht, deshalb nach der Größe des Bildschirms. Neue Größen bekommen den Wert der neuesten Geräte.
+  static double ecke(Size s) => switch ((s.shortestSide.round(), s.longestSide.round())) {
+        (375, 812) || (414, 896) => 40,
+        (390, 844) => 47,
+        (428, 926) => 53,
+        (393, 852) || (430, 932) => 55,
+        (_, <= 736) || (>= 560, _) => 46,
+        _ => 62,
+      };
 }
 
 class Zeit {

@@ -350,7 +350,16 @@ class _ChipsState extends State<Chips> {
 
 // ---------- Zeilen ----------
 
-/// Kasten mit Zeilen, Radius 26.
+/// Radius für Kästen in einem Blatt, damit sie dessen Ecken folgen.
+class _Innen extends InheritedWidget {
+  const _Innen({required this.r, required super.child});
+  final double r;
+  static double of(BuildContext c) => c.dependOnInheritedWidgetOfExactType<_Innen>()?.r ?? Mass.kasten;
+  @override
+  bool updateShouldNotify(_Innen o) => o.r != r;
+}
+
+/// Kasten mit Zeilen, Radius 26. In einem Blatt folgt er dessen Ecken.
 class Kasten extends StatelessWidget {
   const Kasten(this.children, {super.key, this.title, this.pad = const EdgeInsets.fromLTRB(Mass.rand, 0, Mass.rand, 26), this.linien = true});
   final List<Widget> children;
@@ -366,7 +375,7 @@ class Kasten extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (title != null) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(title!, style: disp(17, line: 22, color: f.ink))),
         Container(
-          decoration: _flaeche(f, r: Mass.kasten, a: .07, b: .08),
+          decoration: _flaeche(f, r: _Innen.of(context), a: .07, b: .08),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (final (i, c) in children.indexed) ...[
               if (i > 0 && linien) Container(height: 1, margin: const EdgeInsets.symmetric(horizontal: 18), color: f.a(.08)),
@@ -679,7 +688,7 @@ class Wahl extends StatelessWidget {
       onTap: onTap, scale: .985, selected: sel,
       child: AnimatedOpacity(
         opacity: onTap == null ? .45 : 1, duration: Zeit.kurz,
-        child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: _markiert(Container(
+        child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: _markiert(math.min(_Innen.of(context) - 6, 25), Container(
           constraints: const BoxConstraints(minHeight: 50), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
           child: Row(spacing: 12, children: [
             if (icon != null) Ic(icon!, size: 22, color: d),
@@ -691,10 +700,10 @@ class Wahl extends StatelessWidget {
     );
   }
 
-  Widget _markiert(Widget w) => Native.glas && !sel ? w : Griff(r: 20, farbe: Farben.ok, flach: BoxDecoration(color: sel ? Farben.ok : Farben.ok.withValues(alpha: 0), borderRadius: BorderRadius.circular(20)), child: w);
+  Widget _markiert(double r, Widget w) => Native.glas && !sel ? w : Griff(r: r, farbe: Farben.ok, flach: BoxDecoration(color: sel ? Farben.ok : Farben.ok.withValues(alpha: 0), borderRadius: BorderRadius.circular(r)), child: w);
 }
 
-/// Kasten um [Wahl]-Zeilen: Radius 26 = 20 + 6.
+/// Kasten um [Wahl]-Zeilen, 6 Abstand zur Markierung.
 class WahlKasten extends StatelessWidget {
   const WahlKasten(this.children, {super.key, this.unten = 14});
   final List<Widget> children;
@@ -1263,7 +1272,7 @@ class Reihe extends StatelessWidget {
       );
 }
 
-/// Blatt von unten. iPhone: schwebend mit Radius 46, Android: bündig mit Radius 28.
+/// Blatt von unten. iPhone: schwebend mit 8 Abstand, die Ecken laufen gleichmäßig neben denen des Bildschirms, Android: bündig mit Radius 28.
 Future<T?> zeigeBlatt<T>(BuildContext context, String title, WidgetBuilder body, {WidgetBuilder? footer}) =>
     Navigator.of(context, rootNavigator: true).push(_Blattweg<T>(title, body, footer, Farben.of(context)));
 
@@ -1308,12 +1317,15 @@ class _Blatt extends StatefulWidget {
 class _BlattState extends State<_Blatt> {
   double _drag = 0;
 
-  Widget _grund(Farben f, Widget w) => Native.glas ? Stack(fit: StackFit.passthrough, children: [Positioned.fill(child: Glasbild(r: 46, dunkel: f.dark)), w]) : w;
+  static const _abstand = 8.0, _innen = 16.0;
+
+  Widget _grund(Farben f, double r, Widget w) => Native.glas ? Stack(fit: StackFit.passthrough, children: [Positioned.fill(child: Glasbild(r: r, dunkel: f.dark)), w]) : w;
 
   @override
   Widget build(BuildContext context) {
     final f = widget.r.farben, mq = MediaQuery.of(context), ios = istIos;
-    final ecke = ios ? BorderRadius.circular(46) : const BorderRadius.vertical(top: Radius.circular(28));
+    final r = Mass.ecke(mq.size) - _abstand;
+    final ecke = ios ? BorderRadius.circular(r) : const BorderRadius.vertical(top: Radius.circular(28));
     final unten = ios ? 0.0 : mq.viewPadding.bottom, breit = mq.size.width > 560;
     void ziehen(DragUpdateDetails d) => setState(() => _drag = math.max(-24, _drag + d.delta.dy * (_drag < 0 ? .3 : 1)));
     void los(DragEndDetails d) {
@@ -1333,11 +1345,11 @@ class _BlattState extends State<_Blatt> {
           child: Transform.translate(
             offset: Offset(0, _drag),
             child: Container(
-              width: breit ? 520 : null, margin: ios ? const EdgeInsets.all(8) : null,
+              width: breit ? 520 : null, margin: ios ? const EdgeInsets.all(_abstand) : null,
               constraints: BoxConstraints(maxHeight: (mq.size.height - mq.viewInsets.bottom) * .8),
               // Nach unten verlängert, damit beim Einfedern keine Lücke aufblitzt
               decoration: Native.glas ? null : BoxDecoration(color: f.blatt, borderRadius: ecke, border: ios ? Border.all(color: f.a(.10)) : null, boxShadow: ios ? null : [BoxShadow(color: f.blatt, offset: const Offset(0, 40))]),
-              child: _grund(f, ClipRRect(
+              child: _grund(f, r, ClipRRect(
                 borderRadius: ecke,
                 child: DefaultTextStyle(
                   style: txt(15, line: 20, color: f.ink),
@@ -1355,8 +1367,8 @@ class _BlattState extends State<_Blatt> {
                         ),
                       ]),
                     ),
-                    Flexible(child: SingleChildScrollView(padding: EdgeInsets.fromLTRB(16, 4, 16, widget.r.footer == null ? 20 + unten : 6), child: Builder(builder: widget.r.body))),
-                    if (widget.r.footer != null) Padding(padding: EdgeInsets.fromLTRB(16, 8, 16, 20 + unten), child: Builder(builder: widget.r.footer!)),
+                    Flexible(child: SingleChildScrollView(padding: EdgeInsets.fromLTRB(_innen, 4, _innen, widget.r.footer == null ? (ios ? _innen : 20) + unten : 6), child: _Innen(r: ios ? math.max(Mass.kasten, r - _innen) : Mass.kasten, child: Builder(builder: widget.r.body)))),
+                    if (widget.r.footer != null) Padding(padding: EdgeInsets.fromLTRB(_innen, 8, _innen, (ios ? _innen : 20) + unten), child: Builder(builder: widget.r.footer!)),
                   ]),
                 ),
               )),
