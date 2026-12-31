@@ -1,5 +1,5 @@
 # Analyse, Tests und Player-Test im Android-Emulator bei jedem Pull Request.
-# Der iPhone-Simulator läuft nur beim Start von Hand, weil Mac-Minuten in privaten Repos zehnfach zählen.
+# Die iPhone-App wird gebaut und im Simulator bedient, Bilder davon stehen klein im Log.
 name: Prüfen
 
 on:
@@ -7,14 +7,14 @@ on:
     paths-ignore: ['**.md', 'graphify-out/**']
   workflow_dispatch:
     inputs:
-      iphone:
-        description: Auch im iPhone-Simulator prüfen
-        type: boolean
-        default: true
-      nur_bild:
-        description: Nur die Bilder aus dem iPhone-Simulator
+      nur_iphone:
+        description: Nur die iPhone-App
         type: boolean
         default: false
+      test:
+        description: Nur dieser Test, zum Beispiel Bedienung/Seiten
+        type: string
+        default: ''
 
 concurrency:
   group: pruefen-${{ github.ref }}
@@ -29,7 +29,7 @@ env:
 jobs:
   pruefen:
     name: Analyse und Tests
-    if: ${{ !inputs.nur_bild }}
+    if: ${{ !inputs.nur_iphone }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -41,7 +41,7 @@ jobs:
 
   android:
     name: Android
-    if: ${{ !inputs.nur_bild }}
+    if: ${{ !inputs.nur_iphone }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -95,69 +95,40 @@ jobs:
             ${{ runner.temp }}/emulator.log
 
   ios:
-    name: iOS
-    if: github.event_name == 'workflow_dispatch' && inputs.iphone
+    name: iPhone
     runs-on: macos-26
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
-      - run: git clone --depth 1 -b $FLUTTER https://github.com/flutter/flutter.git $RUNNER_TEMP/flutter && echo $RUNNER_TEMP/flutter/bin >> $GITHUB_PATH
-      - run: flutter pub get
-      - name: Für das iPhone bauen, ohne Signatur
-        if: ${{ !inputs.nur_bild }}
-        run: flutter build ios --release --no-codesign
+      - name: Bauen
+        run: |
+          set -o pipefail
+          ls -d /Applications/Xcode*.app; xcodebuild -version
+          cd iphone && xcodebuild build-for-testing -project Jellydroid.xcodeproj -scheme Jellydroid -destination 'generic/platform=iOS Simulator' -derivedDataPath $RUNNER_TEMP/bau ARCHS=arm64 CODE_SIGNING_ALLOWED=NO > $RUNNER_TEMP/bau.log 2>&1 \
+            || { grep -E "error:|BUILD FAILED|TEST BUILD FAILED" $RUNNER_TEMP/bau.log | sort -u | sed "s|$PWD/||" | head -150; exit 1; }
+          grep -E "warning:" $RUNNER_TEMP/bau.log | grep "/iphone/" | sort -u | sed "s|$PWD/||" | head -40 || true
       - name: Simulator starten
         run: |
-          ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print([x["udid"] for r in sorted(d) for x in d[r] if "iOS" in r and x["name"].startswith("iPhone")][-1])')
+          brew list ffmpeg > /dev/null 2>&1 || brew install -q ffmpeg
+          ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; a=[x for r in sorted(d) for x in d[r] if "iOS" in r and x["name"].startswith("iPhone")]; x=([x for x in a if x["name"].endswith("Pro")] or a)[-1]; print(x["udid"]); print(x["name"], file=sys.stderr)')
           echo "SIM=$ID" >> $GITHUB_ENV
           xcrun simctl boot $ID && xcrun simctl bootstatus $ID
-      - name: Testfilme
-        if: ${{ !inputs.nur_bild }}
+          xcrun simctl status_bar $ID override --time 20:15 --batteryState discharging --batteryLevel 100 --wifiBars 3 --cellularBars 4 --operatorName ''
+          mkdir -p $RUNNER_TEMP/filme $RUNNER_TEMP/bilder
+          ffmpeg -loglevel error -loop 1 -framerate 2 -i assets/bilder/polarlicht.jpg -f lavfi -i anullsrc=r=44100:cl=mono -t 3120 -vf scale=1280:720 -c:v libx264 -preset ultrafast -tune stillimage -g 20 -pix_fmt yuv420p -c:a aac -b:a 16k -movflags +faststart $RUNNER_TEMP/filme/film.mp4
+      - name: Testen
+        env:
+          TEST: ${{ inputs.test }}
         run: |
-          brew list ffmpeg > /dev/null 2>&1 || brew install -q ffmpeg
-          tool/testfilme.sh $RUNNER_TEMP/filme
-      - name: Player testen
-        if: ${{ !inputs.nur_bild }}
-        timeout-minutes: 20
-        run: |
-          nohup python3 tool/server.py $RUNNER_TEMP/filme 9123 > /dev/null 2>&1 &
-          flutter test integration_test/player_test.dart -d $SIM
-      - name: App starten
+          set -o pipefail
+          nohup python3 tool/demo.py 9124 $RUNNER_TEMP/filme/film.mp4 > $RUNNER_TEMP/demo.log 2>&1 &
+          export TEST_RUNNER_BILDER=$RUNNER_TEMP/bilder
+          xcodebuild test-without-building -project iphone/Jellydroid.xcodeproj -scheme Jellydroid -destination "id=$SIM" -derivedDataPath $RUNNER_TEMP/bau -parallel-testing-enabled NO ${TEST:+-only-testing:$TEST} 2>&1 | tee $RUNNER_TEMP/test.log | grep -E "Test (Case|case|run|Suite)|error:|✘|✔|EXECUTE|Fatal" | head -200
+      - name: Bilder ins Log
         if: ${{ !cancelled() }}
         run: |
-          brew list ffmpeg > /dev/null 2>&1 || brew install -q ffmpeg
-          bild() {
-            xcrun simctl io $SIM screenshot $RUNNER_TEMP/$1.png
-            ffmpeg -y -loglevel error -i $RUNNER_TEMP/$1.png -vf "$2" -q:v 3 $RUNNER_TEMP/klein.jpg && echo "BILD $1 $(base64 < $RUNNER_TEMP/klein.jpg | tr -d '\n')"
-          }
-          starte() {
-            xcrun simctl install $SIM build/ios/iphonesimulator/Runner.app
-            xcrun simctl launch --terminate-running-process $SIM de.jellydroid.app
-          }
-          if [ "${{ inputs.nur_bild }}" != true ]; then
-            flutter build ios --simulator --debug && starte
-            sleep 15 && bild ios scale=300:-1
-          fi
-          flutter build ios --simulator --debug -t tool/glasbild.dart && starte
-          sleep 12 && bild glas-dunkel scale=520:-1
-          sleep 20 && bild glas-hell scale=520:-1
-          sleep 18 && bild glas-blatt scale=520:-1
-          # Rand oben neben dem Original von iOS
-          flutter build ios --simulator --debug -t tool/randbild.dart && starte
-          sleep 5
-          for n in 1 2 3 4 5 6; do bild rand-app-$n crop=iw:1500:0:0,scale=804:-1; sleep 7; done
-          P=$RUNNER_TEMP/Rand.app && mkdir -p $P
-          xcrun -sdk iphonesimulator swiftc -parse-as-library -target arm64-apple-ios26.0-simulator tool/randvergleich.swift -o $P/Rand
-          plutil -create xml1 $P/Info.plist
-          for kv in CFBundleIdentifier=de.jellydroid.rand CFBundleExecutable=Rand CFBundleName=Rand CFBundlePackageType=APPL CFBundleVersion=1 CFBundleShortVersionString=1 MinimumOSVersion=26.0; do plutil -insert ${kv%%=*} -string ${kv#*=} $P/Info.plist; done
-          plutil -insert UILaunchScreen -dictionary $P/Info.plist
-          codesign -s - $P && xcrun simctl install $SIM $P
-          for a in dunkel hell "dunkel leiste" "hell leiste"; do
-            xcrun simctl launch --terminate-running-process $SIM de.jellydroid.rand $a
-            sleep 5 && bild "rand-${a// /-}" crop=iw:500:0:0
+          for f in $RUNNER_TEMP/bilder/*.png; do
+            [ -f "$f" ] || continue
+            ffmpeg -y -loglevel error -i "$f" -vf scale=420:-1 -q:v 4 $RUNNER_TEMP/klein.jpg && echo "BILD $(basename "$f" .png) $(base64 < $RUNNER_TEMP/klein.jpg | tr -d '\n')"
           done
-      - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() }}
-        with:
-          name: ios
-          path: ${{ runner.temp }}/*.png
+          cat $RUNNER_TEMP/demo.log | tail -20 || true

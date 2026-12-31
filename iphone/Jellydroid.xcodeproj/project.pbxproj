@@ -1,0 +1,343 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+		4A440000000000000000001E = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4A440000000000000000001D;
+			proxyType = 1;
+			remoteGlobalIDString = 4A4400000000000000000010;
+			remoteInfo = Jellydroid;
+		};
+		4A440000000000000000001F = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4A440000000000000000001D;
+			proxyType = 1;
+			remoteGlobalIDString = 4A4400000000000000000010;
+			remoteInfo = Jellydroid;
+		};
+		4A4400000000000000000001 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = Jellydroid.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		4A4400000000000000000002 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = Tests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		4A4400000000000000000003 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = Bedienung.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		4A4400000000000000000004 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = Info.plist;
+			sourceTree = "<group>";
+		};
+		4A4400000000000000000005 = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Jellydroid;
+			sourceTree = "<group>";
+		};
+		4A4400000000000000000006 = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		4A4400000000000000000007 = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Bedienung;
+			sourceTree = "<group>";
+		};
+		4A4400000000000000000008 = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = bilder;
+			path = ../assets/bilder;
+			sourceTree = "<group>";
+		};
+		4A4400000000000000000009 = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = schrift;
+			path = ../assets/schrift;
+			sourceTree = "<group>";
+		};
+		4A440000000000000000000D = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4A4400000000000000000012 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4A4400000000000000000018 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4A440000000000000000000A = {
+			isa = PBXGroup;
+			children = (4A4400000000000000000001, 4A4400000000000000000002, 4A4400000000000000000003, );
+			name = Products;
+			sourceTree = "<group>";
+		};
+		4A440000000000000000000B = {
+			isa = PBXGroup;
+			children = (4A4400000000000000000005, 4A4400000000000000000008, 4A4400000000000000000009, 4A4400000000000000000006, 4A4400000000000000000007, 4A4400000000000000000004, 4A440000000000000000000A, );
+			sourceTree = "<group>";
+			indentWidth = 2;
+			tabWidth = 2;
+			usesTabs = 0;
+		};
+		4A4400000000000000000010 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4A440000000000000000000F;
+			buildPhases = (4A440000000000000000000C, 4A440000000000000000000D, 4A440000000000000000000E, );
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (4A4400000000000000000005, 4A4400000000000000000008, 4A4400000000000000000009, );
+			name = Jellydroid;
+			productName = Jellydroid;
+			productReference = 4A4400000000000000000001;
+			productType = "com.apple.product-type.application";
+		};
+		4A4400000000000000000016 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4A4400000000000000000014;
+			buildPhases = (4A4400000000000000000011, 4A4400000000000000000012, 4A4400000000000000000013, );
+			buildRules = ();
+			dependencies = (4A4400000000000000000015, );
+			fileSystemSynchronizedGroups = (4A4400000000000000000006, );
+			name = Tests;
+			productName = Tests;
+			productReference = 4A4400000000000000000002;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		4A440000000000000000001C = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4A440000000000000000001A;
+			buildPhases = (4A4400000000000000000017, 4A4400000000000000000018, 4A4400000000000000000019, );
+			buildRules = ();
+			dependencies = (4A440000000000000000001B, );
+			fileSystemSynchronizedGroups = (4A4400000000000000000007, );
+			name = Bedienung;
+			productName = Bedienung;
+			productReference = 4A4400000000000000000003;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		4A440000000000000000001D = {
+			isa = PBXProject;
+			attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2600; TargetAttributes = {4A4400000000000000000016 = {TestTargetID = 4A4400000000000000000010;}; 4A440000000000000000001C = {TestTargetID = 4A4400000000000000000010;};};};
+			buildConfigurationList = 4A4400000000000000000022;
+			developmentRegion = de;
+			hasScannedForEncodings = 0;
+			knownRegions = (de, Base, );
+			mainGroup = 4A440000000000000000000B;
+			productRefGroup = 4A440000000000000000000A;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (4A4400000000000000000010, 4A4400000000000000000016, 4A440000000000000000001C, );
+		};
+		4A440000000000000000000E = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4A4400000000000000000013 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4A4400000000000000000019 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4A440000000000000000000C = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4A4400000000000000000011 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4A4400000000000000000017 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4A4400000000000000000015 = {
+			isa = PBXTargetDependency;
+			target = 4A4400000000000000000010;
+			targetProxy = 4A440000000000000000001E;
+		};
+		4A440000000000000000001B = {
+			isa = PBXTargetDependency;
+			target = 4A4400000000000000000010;
+			targetProxy = 4A440000000000000000001F;
+		};
+		4A4400000000000000000020 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 0.1.0;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_VERSION = 5.0;
+				SWIFT_ENABLE_BARE_SLASH_REGEX = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				TARGETED_DEVICE_FAMILY = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				GCC_OPTIMIZATION_LEVEL = 0;
+			};
+			name = Debug;
+		};
+		4A4400000000000000000021 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 0.1.0;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_VERSION = 5.0;
+				SWIFT_ENABLE_BARE_SLASH_REGEX = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				TARGETED_DEVICE_FAMILY = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		4A4400000000000000000023 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = de.jellydroid.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		4A4400000000000000000024 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = de.jellydroid.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		4A4400000000000000000025 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = de.jellydroid.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Jellydroid.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Jellydroid";
+			};
+			name = Debug;
+		};
+		4A4400000000000000000026 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = de.jellydroid.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Jellydroid.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Jellydroid";
+			};
+			name = Release;
+		};
+		4A4400000000000000000027 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = de.jellydroid.app.bedienung;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = Jellydroid;
+			};
+			name = Debug;
+		};
+		4A4400000000000000000028 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = de.jellydroid.app.bedienung;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = Jellydroid;
+			};
+			name = Release;
+		};
+		4A440000000000000000000F = {
+			isa = XCConfigurationList;
+			buildConfigurations = (4A4400000000000000000023, 4A4400000000000000000024, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4A4400000000000000000014 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (4A4400000000000000000025, 4A4400000000000000000026, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4A440000000000000000001A = {
+			isa = XCConfigurationList;
+			buildConfigurations = (4A4400000000000000000027, 4A4400000000000000000028, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4A4400000000000000000022 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (4A4400000000000000000020, 4A4400000000000000000021, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+	};
+	rootObject = 4A440000000000000000001D;
+}
