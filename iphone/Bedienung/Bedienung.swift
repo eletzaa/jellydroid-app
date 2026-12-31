@@ -34,16 +34,16 @@ class Demo: XCTestCase {
 }
 
 final class Seiten: Demo {
-  func testSeiten() {
+  func testReiter() {
     starte()
     XCTAssertTrue(knopf("Weiterschauen").waitForExistence(timeout: 20))
     bild("start", nach: 3)
+    app.swipeUp()
+    bild("start-unten")
     reiter("Entdecken")
     bild("entdecken", nach: 2)
-    tippe("Suchen")
-    bild("suche-leer", nach: 2)
-    app.textFields.firstMatch.typeText("st")
-    bild("suche", nach: 3)
+    app.swipeUp()
+    bild("entdecken-unten")
     reiter("Mediathek")
     bild("mediathek", nach: 2)
     tippe("Downloads")
@@ -52,5 +52,96 @@ final class Seiten: Demo {
     bild("fernseher")
     tippe("Tasten")
     bild("fernseher-tasten")
+  }
+
+  func testDetail() {
+    starte(["JD_TV": "1"])
+    tippe("Details")
+    da("Nordlicht")
+    bild("detail-folge", nach: 2)
+    tippe("Serie")
+    XCTAssertTrue(knopf("Staffel 2").waitForExistence(timeout: 12))
+    bild("detail-serie", nach: 2)
+    tippe("Laden")
+    bild("blatt-laden")
+    app.swipeDown(velocity: .fast)
+    app.swipeUp()
+    tippe("Staffel 2")
+    bild("staffelliste")
+    tippe("Staffel 1")
+    da("1. Funkstille")
+    bild("detail-staffel1")
+    // Vom linken Rand zurück
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
+    XCTAssertTrue(knopf("Serie").waitForExistence(timeout: 5))
+    tippe("Zurück")
+    XCTAssertTrue(knopf("Profil und Einstellungen").waitForExistence(timeout: 5))
+    app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Wiedergabe auf'")).firstMatch.tap()
+    bild("laeuft", nach: 2)
+  }
+
+  func testSuche() {
+    starte()
+    reiter("Entdecken")
+    tippe("Suchen")
+    bild("suche-leer", nach: 2)
+    app.textFields.firstMatch.typeText("st")
+    XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Neonstadt'")).firstMatch.waitForExistence(timeout: 12))
+    bild("suche")
+  }
+
+  func testEinstellungen() {
+    starte()
+    tippe("Profil und Einstellungen")
+    bild("einstellungen", nach: 2)
+    app.swipeUp()
+    bild("einstellungen-unten")
+    tippe("Zurück")
+    tippe("Abspielen auf")
+    bild("blatt-geraete", nach: 2)
+  }
+
+  func testHell() {
+    starte(["JD_DESIGN": "LIGHT", "JD_TV": "1"])
+    XCTAssertTrue(knopf("Weiterschauen").waitForExistence(timeout: 20))
+    bild("hell-start", nach: 3)
+    tippe("Details")
+    bild("hell-detail", nach: 2)
+    reiter("Fernseher")
+    bild("hell-fernseher")
+    reiter("Mediathek")
+    bild("hell-mediathek", nach: 2)
+  }
+
+  func testEinrichten() {
+    starte(["JD_LEER": "1"])
+    XCTAssertTrue(knopf("Einrichten").waitForExistence(timeout: 20))
+    bild("einrichten")
+    tippe("Einrichten")
+    bild("einrichten-server")
+  }
+}
+
+final class Abspielen: Demo {
+  func testPlayer() {
+    starte()
+    tippe("Weiterschauen")
+    let mitte = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+    bild("player", nach: 6)
+    if !knopf("Einstellungen").exists { mitte.tap() }
+    tippe("Einstellungen")
+    bild("player-einstellungen")
+    tippe("Schließen")
+    if !knopf("Folgen").exists { mitte.tap() }
+    tippe("Folgen")
+    bild("player-folgen")
+    tippe("Schließen")
+    if !knopf("Pause").exists { mitte.tap() }
+    tippe("Pause")
+    XCTAssertTrue(knopf("Abspielen").waitForExistence(timeout: 5))
+    bild("player-pause")
+    tippe("Zurück")
+    XCTAssertTrue(knopf("Profil und Einstellungen").waitForExistence(timeout: 8))
+    bild("nach-player")
   }
 }

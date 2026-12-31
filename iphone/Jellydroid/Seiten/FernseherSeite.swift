@@ -81,7 +81,7 @@ struct AppKachel: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
-    .frame(width: w)
+    .frame(width: w.map { CGFloat($0) })
   }
 }
 

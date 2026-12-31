@@ -112,7 +112,7 @@ jobs:
         run: |
           set -o pipefail
           ls -d /Applications/Xcode*.app; xcodebuild -version
-          cd iphone && xcodebuild build-for-testing -project Jellydroid.xcodeproj -scheme Jellydroid -destination 'generic/platform=iOS Simulator' -derivedDataPath $RUNNER_TEMP/bau ARCHS=arm64 CODE_SIGNING_ALLOWED=NO > $RUNNER_TEMP/bau.log 2>&1 \
+          cd iphone && xcodebuild build-for-testing -project Jellydroid.xcodeproj -scheme Jellydroid -destination 'generic/platform=iOS Simulator' -derivedDataPath $RUNNER_TEMP/bau ARCHS=arm64 CODE_SIGNING_ALLOWED=NO OTHER_SWIFT_FLAGS=-continue-building-after-errors > $RUNNER_TEMP/bau.log 2>&1 \
             || { grep -E "error:|BUILD FAILED" $RUNNER_TEMP/bau.log | grep -v "^@__swiftmacro" | sort -u | sed "s|$PWD/||" | head -150; exit 1; }
           grep -E "warning:" $RUNNER_TEMP/bau.log | grep "/iphone/" | sort -u | sed "s|$PWD/||" | head -40 || true
       - name: Testen
