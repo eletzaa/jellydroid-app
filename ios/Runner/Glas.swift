@@ -300,10 +300,10 @@ private final class Glastaste: NSObject, FlutterPlatformView {
   }
 
   private final class Box: UIView {
-    var angeordnet: (() -> Void)?
+    var angeordnet: (() -> Void)?, erschienen: (() -> Void)?
     override func didMoveToWindow() {
       super.didMoveToWindow()
-      waerme(self)
+      if window != nil { erschienen?() }
     }
     override func layoutSubviews() {
       super.layoutSubviews()
@@ -313,6 +313,8 @@ private final class Glastaste: NSObject, FlutterPlatformView {
 
   private let box = Box()
   private let knopf = Taste(configuration: .glass())
+  /// Gleicher Knopf ohne Glas. Er liegt darüber, bis sich das Glas angepasst hat: Was darunter läge, sähe das Glas als seinen Grund.
+  private let decke = UIButton(configuration: .plain())
   private let kanal: FlutterMethodChannel
   private var a: [String: Any] = [:]
   private var halten: UILongPressGestureRecognizer?
@@ -322,7 +324,12 @@ private final class Glastaste: NSObject, FlutterPlatformView {
     self.kanal = kanal
     super.init()
     box.addSubview(knopf)
+    decke.isUserInteractionEnabled = false
+    decke.accessibilityElementsHidden = true
+    decke.isHidden = true
+    box.addSubview(decke)
     box.angeordnet = { [weak self] in self?.ordne() }
+    box.erschienen = { [weak self] in self?.verdecke() }
     knopf.addAction(UIAction { [weak self] _ in
       if self?.knopf.lang == false { kanal.invokeMethod("tipp", arguments: 0) }
     }, for: .primaryActionTriggered)
@@ -338,10 +345,53 @@ private final class Glastaste: NSObject, FlutterPlatformView {
   private func ordne() {
     let l = zahl("luft")
     knopf.frame = box.bounds.insetBy(dx: l, dy: l)
+    decke.frame = knopf.frame
     if knopf.bounds.width != breite {
       breite = knopf.bounds.width
-      if a["mitte"] as? Bool ?? false || a["schriftfarbe"] is NSNumber { knopf.configuration = aussehen() }
+      if a["mitte"] as? Bool ?? false || a["schriftfarbe"] is NSNumber { zeige(aussehen()) }
     }
+  }
+
+  private func zeige(_ c: UIButton.Configuration) {
+    knopf.configuration = c
+    if !decke.isHidden { decke.configuration = flach(c) }
+  }
+
+  /// Farben wie _Flach in liquid.dart.
+  private func flach(_ c: UIButton.Configuration) -> UIButton.Configuration {
+    let dunkel = box.overrideUserInterfaceStyle == .dark
+    var d = UIButton.Configuration.plain()
+    d.image = c.image
+    d.attributedTitle = c.attributedTitle
+    d.titleTextAttributesTransformer = c.titleTextAttributesTransformer
+    d.titleAlignment = c.titleAlignment
+    d.titleLineBreakMode = c.titleLineBreakMode
+    d.imagePlacement = c.imagePlacement
+    d.imagePadding = c.imagePadding
+    d.contentInsets = c.contentInsets
+    d.showsActivityIndicator = c.showsActivityIndicator
+    d.baseForegroundColor = c.baseForegroundColor
+    d.cornerStyle = c.cornerStyle
+    d.background.cornerRadius = c.background.cornerRadius
+    if a["farbe"] is NSNumber {
+      d.background.backgroundColor = farbe(a)
+    } else {
+      d.background.backgroundColor = dunkel ? UIColor(red: 0.165, green: 0.173, blue: 0.188, alpha: 0.6) : UIColor(white: 1, alpha: 0.7)
+      d.background.strokeColor = UIColor(white: dunkel ? 1 : 0, alpha: 0.12)
+      d.background.strokeWidth = 1
+    }
+    decke.contentHorizontalAlignment = knopf.contentHorizontalAlignment
+    decke.isEnabled = knopf.isEnabled
+    return d
+  }
+
+  private func verdecke() {
+    decke.isHidden = false
+    decke.configuration = flach(aussehen())
+    decke.layer.removeAllAnimations()
+    decke.alpha = 1
+    waerme(knopf)
+    UIView.animate(withDuration: 0.15, delay: 0.7) { self.decke.alpha = 0 } completion: { if $0 { self.decke.isHidden = true } }
   }
 
   @objc private func gehalten(_ g: UILongPressGestureRecognizer) {
@@ -457,9 +507,9 @@ private final class Glastaste: NSObject, FlutterPlatformView {
     }
     halten?.isEnabled = lang
     if wechsel {
-      UIView.transition(with: knopf, duration: 0.2, options: [.transitionCrossDissolve, .allowUserInteraction]) { self.knopf.configuration = c }
+      UIView.transition(with: knopf, duration: 0.2, options: [.transitionCrossDissolve, .allowUserInteraction]) { self.zeige(c) }
     } else {
-      knopf.configuration = c
+      zeige(c)
     }
   }
 

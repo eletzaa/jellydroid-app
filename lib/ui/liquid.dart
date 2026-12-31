@@ -45,7 +45,8 @@ abstract class _NativState<T extends StatefulWidget> extends State<T> {
   /// iOS ändert den Zustand beim Tippen selbst, danach gilt wieder der von Flutter.
   bool get gleicht => rollbar;
 
-  /// Glas ist beim Erscheinen kurz fast schwarz. So lange zeigt iOS es nicht, und der Ersatz bleibt darunter (Zeiten wie Waerme in Glas.swift).
+  /// Glas ist beim Erscheinen kurz fast schwarz. So lange zeigt iOS es nicht, und der Ersatz bleibt darunter (Zeiten wie waerme in Glas.swift).
+  /// Die Knöpfe verdecken es selbst.
   bool get waermt => false;
   List<(String, double)> get symbole => const [];
   Map<String, Object?> zustand(Map<String, Uint8List> bilder);
@@ -370,8 +371,6 @@ class GlasTaste extends StatefulWidget {
 class _GlasTasteState extends _NativState<GlasTaste> {
   @override
   String get art => 'glastaste';
-  @override
-  bool get waermt => true;
   @override
   bool get rollbar => true;
   @override
