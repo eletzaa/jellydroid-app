@@ -64,7 +64,13 @@ final class AppModell {
   var jfOk: Bool?
   var srOk: Bool?
 
-  var resume: [Media] = [], next: [Media] = [], latest: [Media] = [], trending: [Media] = [], requests: [Media] = [], movies: [Media] = [], series: [Media] = []
+  var resume: [Media] = []
+  var next: [Media] = []
+  var latest: [Media] = []
+  var trending: [Media] = []
+  var requests: [Media] = []
+  var movies: [Media] = []
+  var series: [Media] = []
   var onService: [String: [Media]] = [:]
   var genreRows: [(name: String, titel: [Media])] = []
   private(set) var loadingHome = false

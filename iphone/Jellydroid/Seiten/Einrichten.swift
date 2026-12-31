@@ -96,7 +96,10 @@ final class Einrichtung {
 
   /// 0 Willkommen, 1 bis 5 die Schritte, 6 vom Fernseher übernommen.
   private(set) var k: Int
-  var jf = app.jf.url, sr = app.seerr.url, u = "", p = ""
+  var jf = app.jf.url
+  var sr = app.seerr.url
+  var u = ""
+  var p = ""
   var mitJf = true
   private(set) var busy = false
   private(set) var ueber = false

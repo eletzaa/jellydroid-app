@@ -78,8 +78,10 @@ private func frist<T>(_ s: Double, _ ws: URLSessionWebSocketTask, _ f: () async 
 final class Pairing {
   let host: String, port: Int
   private var ws: URLSessionWebSocketTask?
-  private var mac = Data(), key = Data()
-  private(set) var tvId = "", name = ""
+  private var mac = Data()
+  private var key = Data()
+  private(set) var tvId = ""
+  private(set) var name = ""
 
   init(_ host: String, _ port: Int) {
     self.host = host
