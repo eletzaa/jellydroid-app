@@ -105,7 +105,7 @@ jobs:
       - name: Bauen
         run: |
           xcodebuild -version
-          cd iphone && xcodebuild build-for-testing -project Jellydroid.xcodeproj -scheme Jellydroid -destination 'generic/platform=iOS Simulator' -derivedDataPath $RUNNER_TEMP/bau ARCHS=arm64 CODE_SIGNING_ALLOWED=NO OTHER_SWIFT_FLAGS=-continue-building-after-errors > $RUNNER_TEMP/bau.log 2>&1 \
+          cd iphone && xcodebuild build-for-testing -project Jellydroid.xcodeproj -scheme Jellydroid -destination 'generic/platform=iOS Simulator' -derivedDataPath $RUNNER_TEMP/bau ARCHS=arm64 CODE_SIGN_IDENTITY=- OTHER_SWIFT_FLAGS=-continue-building-after-errors > $RUNNER_TEMP/bau.log 2>&1 \
             || { grep -E "error:|BUILD FAILED" $RUNNER_TEMP/bau.log | grep -v "^@__swiftmacro" | sort -u | sed "s|$PWD/||" | head -150; exit 1; }
           grep -E "warning:" $RUNNER_TEMP/bau.log | grep "/iphone/" | sort -u | sed "s|$PWD/||" | head -40 || true
           tar -czf $RUNNER_TEMP/bau.tgz -C $RUNNER_TEMP/bau/Build Products
@@ -118,6 +118,20 @@ jobs:
         env:
           TEST: ${{ inputs.test }}
         run: echo "teile=$(python3 -c 'import json,os; t=os.environ["TEST"]; print(json.dumps(t.split() if t else ["Tests Bedienung/Abspielen", "Bedienung/Seiten", "Bedienung/Uebergang"]))')" >> $GITHUB_OUTPUT
+
+  iosPaket:
+    name: iPhone Paket
+    if: ${{ !inputs.test }}
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Archiv wie für TestFlight
+        run: |
+          xcodebuild archive -project iphone/Jellydroid.xcodeproj -scheme Jellydroid -configuration Release -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/Jellydroid.xcarchive CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=1 > $RUNNER_TEMP/archive.log 2>&1 \
+            || { grep -E "error:|FAILED" $RUNNER_TEMP/archive.log | sort -u | head -50; exit 1; }
+          A=$RUNNER_TEMP/Jellydroid.xcarchive/Products/Applications/Jellydroid.app
+          plutil -p $A/Info.plist; ls $A; du -sh $A
 
   iosTest:
     name: iPhone ${{ matrix.teil }}
@@ -161,7 +175,7 @@ jobs:
             trap "kill -INT $F; wait $F" EXIT
           fi
           teste() {
-            xcodebuild test-without-building -xctestrun $RUNNER_TEMP/bau/Products/*.xctestrun -destination "id=$SIM" -parallel-testing-enabled NO $(printf -- '-only-testing:%s ' $TEIL) 2>&1 | tee $RUNNER_TEMP/test.log | grep -E "Test (Case|case|run|Suite)|error:|✘|✔|EXECUTE|Fatal" | head -200
+            xcodebuild test-without-building -xctestrun $RUNNER_TEMP/bau/Products/*.xctestrun -destination "id=$SIM" -parallel-testing-enabled NO $(printf -- '-only-testing:%s ' $TEIL) 2>&1 | tee $RUNNER_TEMP/test.log | grep -E "Test (Case|case|run|Suite)|error:|✘|✔|EXECUTE|Fatal|LADER" | head -200
           }
           # Manchmal startet der Simulator den Testlauf nicht, dann hilft ein zweiter Versuch
           teste || { grep -qE "Test Case|Test run with" $RUNNER_TEMP/test.log && exit 1; tail -30 $RUNNER_TEMP/test.log; teste; }

@@ -414,9 +414,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/pruefen.yml": {
-    "mtime": 1798721451.220058,
-    "seen": 1798722590.0493708,
-    "ast_hash": "6e900f6c20539f9667d0174eb0743286",
+    "mtime": 1798723114.7510254,
+    "seen": 1798723117.0875108,
+    "ast_hash": "81dafabe70356f447cd507119ad140d0",
     "semantic_hash": ""
   },
   ".github/workflows/testflight.yml": {
@@ -570,9 +570,9 @@
     "semantic_hash": ""
   },
   "iphone/Bedienung/Bedienung.swift": {
-    "mtime": 1798721347.3031507,
-    "seen": 1798722590.049392,
-    "ast_hash": "834e586360fb263f730b111ce9ba0c3e",
+    "mtime": 1798722858.3084767,
+    "seen": 1798723117.0875301,
+    "ast_hash": "2e715fe504e907971913e6cda0ea0562",
     "semantic_hash": ""
   },
   "iphone/Jellydroid/App/Huelle.swift": {
@@ -588,9 +588,9 @@
     "semantic_hash": ""
   },
   "iphone/Jellydroid/App/Vorfuehrung.swift": {
-    "mtime": 1798718346.1757512,
-    "seen": 1798722590.0493948,
-    "ast_hash": "53802f1b3444c4d6df288260adc0c320",
+    "mtime": 1798722858.308068,
+    "seen": 1798723117.087535,
+    "ast_hash": "a684b66484bfd7371ce0f48b2727a7ba",
     "semantic_hash": ""
   },
   "iphone/Jellydroid/App/Wege.swift": {
@@ -630,9 +630,9 @@
     "semantic_hash": ""
   },
   "iphone/Jellydroid/Kern/Downloads.swift": {
-    "mtime": 1798720996.0157177,
-    "seen": 1798722590.0494025,
-    "ast_hash": "1568d0fcf69e323a57c8fa9350ff48a5",
+    "mtime": 1798722858.306389,
+    "seen": 1798723117.087545,
+    "ast_hash": "965fb5334efc0cd42fc09e0fed058160",
     "semantic_hash": ""
   },
   "iphone/Jellydroid/Kern/Fernseher.swift": {
@@ -768,9 +768,9 @@
     "semantic_hash": ""
   },
   "iphone/Jellydroid/Seiten/PlayerSeite.swift": {
-    "mtime": 1798721336.7345245,
-    "seen": 1798722590.0494225,
-    "ast_hash": "2d897035034f3af7630713578e665d7c",
+    "mtime": 1798722858.307633,
+    "seen": 1798723117.0875745,
+    "ast_hash": "497aa4e06b450b5357d54abeef865457",
     "semantic_hash": ""
   },
   "iphone/Jellydroid/Seiten/Start.swift": {
@@ -822,9 +822,9 @@
     "semantic_hash": ""
   },
   "iphone/Jellydroid/UI/Knoepfe.swift": {
-    "mtime": 1798717613.6213434,
-    "seen": 1798722590.0494306,
-    "ast_hash": "c24a276cbb4eeb7653d1ab6414bf3f2b",
+    "mtime": 1798723114.7371418,
+    "seen": 1798723117.0875888,
+    "ast_hash": "37ba0ffb8b258240863a021c36b15d7e",
     "semantic_hash": ""
   },
   "iphone/Jellydroid/UI/Liste.swift": {
@@ -864,9 +864,9 @@
     "semantic_hash": ""
   },
   "iphone/Tests/SpielerTests.swift": {
-    "mtime": 1798720734.5581267,
-    "seen": 1798722590.0494363,
-    "ast_hash": "4c1fd241705f0a349f18e59144837d30",
+    "mtime": 1798722858.307119,
+    "seen": 1798723117.0875978,
+    "ast_hash": "f9c5fcad52f83fc045c725833a59a7bd",
     "semantic_hash": ""
   },
   "tool/demo.py": {

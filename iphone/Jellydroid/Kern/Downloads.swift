@@ -412,6 +412,9 @@ final class Lader: NSObject, URLSessionDownloadDelegate {
     if hand.remove(id) != nil { return }
     let code = (t.response as? HTTPURLResponse)?.statusCode ?? 0
     if e == nil, (200...299).contains(code) { return }
+    #if DEBUG
+      print("LADER \(id): \(code), \(e.map { "\($0)" } ?? "kein Fehler")")
+    #endif
     if (e as? URLError)?.code == .cancelled {
       ziel?.gescheitert(id, angehalten: true)
       return
