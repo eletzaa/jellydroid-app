@@ -24,7 +24,7 @@ struct Kachel: View {
         Text(m.title).disp(15, line: 19, f.ink).lineLimit(w == nil ? 2 : 1).multilineTextAlignment(.leading).padding(.top, 9)
         Text(zeile.isEmpty ? " " : zeile).txt(13, line: 18, f.dim, ziffern: true).lineLimit(1)
       }
-      .frame(width: w).frame(maxWidth: w == nil ? .infinity : nil, alignment: .leading)
+      .frame(width: w.map { CGFloat($0) }).frame(maxWidth: w == nil ? .infinity : nil, alignment: .leading)
     }
   }
 }

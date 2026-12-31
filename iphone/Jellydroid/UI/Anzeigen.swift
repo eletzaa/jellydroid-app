@@ -81,7 +81,7 @@ struct Avatar: View {
     let w = name.split(separator: " ")
     let t = w.isEmpty ? "?" : zwei && w.count > 1 ? "\(w[0].prefix(1))\(w[w.count - 1].prefix(1))" : String(w[0].prefix(1))
     namensfarbe(name)
-      .overlay { Text(t.uppercased()).disp(size * 0.4, .white).dynamicTypeSize(.large) }
+      .overlay { Text(t.uppercased()).disp(size * 0.4, .halb, .white).dynamicTypeSize(.large) }
       .overlay { if let image { Bild(image, leer: .clear) } }
       .frame(width: size, height: size).clipShape(Circle())
   }
@@ -123,7 +123,7 @@ struct Block: View {
   let h: Double
   var r = 7.0
   @Environment(\.farben) private var f
-  var body: some View { RoundedRectangle(cornerRadius: r, style: .continuous).fill(f.a(0.12)).frame(width: w, height: h).frame(maxWidth: w == nil ? .infinity : nil) }
+  var body: some View { RoundedRectangle(cornerRadius: r, style: .continuous).fill(f.a(0.12)).frame(width: w.map { CGFloat($0) }, height: h).frame(maxWidth: w == nil ? .infinity : nil) }
 }
 
 /// Lässt einen hellen Streifen über Platzhalter laufen.

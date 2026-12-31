@@ -75,6 +75,6 @@ enum Fenster {
   static var szene: UIWindowScene? { UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first }
   static var wurzel: Wurzelrahmen? { szene?.windows.lazy.compactMap { $0.rootViewController as? Wurzelrahmen }.first }
   /// Höhe von Uhr und Dynamic Island.
-  static var oben: Double { szene?.windows.first?.safeAreaInsets.top ?? 0 }
-  static var breite: Double { szene?.screen.bounds.width ?? 390 }
+  static var oben: Double { Double(szene?.windows.first?.safeAreaInsets.top ?? 0) }
+  static var breite: Double { Double(szene?.screen.bounds.width ?? 390) }
 }

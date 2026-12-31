@@ -60,7 +60,7 @@ struct Seite<I: View>: View {
     .scrollDismissesKeyboard(.interactively)
     .ignoresSafeArea(.container, edges: oben ? [] : .top)
     .modifier(Zug(tu: onRefresh))
-    .onScrollGeometryChange(for: Double.self) { g in (min(1, max(0, (g.contentOffset.y + g.contentInsets.top) / 24)) * 20).rounded() / 20 } action: { _, n in t = n }
+    .onScrollGeometryChange(for: Double.self) { g in let y = Double(g.contentOffset.y + g.contentInsets.top); return (min(1.0, max(0.0, y / 24)) * 20).rounded() / 20 } action: { _, n in t = n }
     .onScrollGeometryChange(for: Bool.self) { g in g.contentSize.height - g.visibleRect.maxY < 900 } action: { _, nah in if nah { onEnde?() } }
     .onChange(of: wege.nachOben) { _, n in if n?.reiter == nr { withAnimation(Zeit.weich(0.4)) { stelle.scrollTo(edge: .top) } } }
   }
