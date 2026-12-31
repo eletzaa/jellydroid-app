@@ -1021,6 +1021,61 @@ class Marke extends StatelessWidget {
   }
 }
 
+/// Platzhalter in der Größe dessen, was noch lädt. In [Schimmer] setzen.
+class Block extends StatelessWidget {
+  const Block({super.key, this.w, required this.h, this.r = 7});
+  final double? w;
+  final double h, r;
+  @override
+  Widget build(BuildContext context) => Container(width: w, height: h, decoration: BoxDecoration(color: Farben.of(context).a(.12), borderRadius: BorderRadius.circular(r)));
+}
+
+/// Lässt einen hellen Streifen über Platzhalter laufen.
+class Schimmer extends StatefulWidget {
+  const Schimmer({super.key, required this.child});
+  final Widget child;
+  @override
+  State<Schimmer> createState() => _SchimmerState();
+}
+
+class _SchimmerState extends State<Schimmer> with SingleTickerProviderStateMixin {
+  late final _a = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    Zeit.ruhig(context) ? _a.stop() : _a.repeat();
+  }
+
+  @override
+  void dispose() {
+    _a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Farben.of(context).ink;
+    return Semantics(
+      label: 'Wird geladen', excludeSemantics: true,
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _a, child: widget.child,
+          builder: (_, w) => ShaderMask(
+            blendMode: BlendMode.srcATop,
+            // Bei 0 und 1 liegt der Streifen neben der Fläche
+            shaderCallback: (r) => LinearGradient(
+              begin: Alignment(_a.value * 4 - 3, 0), end: Alignment(_a.value * 4 - 1, 0),
+              colors: [c.withValues(alpha: 0), c.withValues(alpha: .16), c.withValues(alpha: 0)],
+            ).createShader(r),
+            child: w,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Schieber für Position und Lautstärke. [dick] = ohne Knauf.
 class Schieber extends StatefulWidget {
   const Schieber(this.value, {super.key, required this.onChange, this.onEnd, this.label = 'Position', this.dick = false, this.marks = const [], this.buffer = 0, this.track});

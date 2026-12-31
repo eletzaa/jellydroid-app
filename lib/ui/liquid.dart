@@ -200,7 +200,13 @@ abstract class _NativState<T extends StatefulWidget> extends State<T> {
   }
 }
 
-/// Fläche, die dem Glas im Stand gleicht.
+/// Getöntes Glas ist satter und dunkler als seine Farbe, am iPhone gemessen. Gleich wie glasfarbe in Glas.swift.
+Color glasfarbe(Color c) {
+  final h = HSVColor.fromColor(c), s = h.saturation;
+  return h.withSaturation(math.min(1, s * 1.26)).withValue(h.value * (1 - .32 * s)).toColor();
+}
+
+/// Fläche, die dem Glas im Stand gleicht. Über Bildern ist es fast durchsichtig.
 class _Flach extends StatelessWidget {
   const _Flach({this.r, required this.dunkel, this.farbe, this.child});
   final double? r;
@@ -211,10 +217,10 @@ class _Flach extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
         decoration: ShapeDecoration(
-          color: farbe ?? (dunkel ? const Color(0x992A2C30) : Farben.tag.glas.withValues(alpha: .7)),
+          color: farbe == null ? Farben.weiss.withValues(alpha: dunkel ? .09 : .45) : glasfarbe(farbe!),
           shape: r == null
-              ? StadiumBorder(side: BorderSide(color: farbe ?? (dunkel ? Farben.nacht : Farben.tag).a(.12)))
-              : RoundedRectangleBorder(borderRadius: BorderRadius.circular(r!), side: BorderSide(color: farbe ?? (dunkel ? Farben.nacht : Farben.tag).a(.12))),
+              ? StadiumBorder(side: BorderSide(color: farbe == null ? (dunkel ? Farben.nacht : Farben.tag).a(.12) : const Color(0x00000000)))
+              : RoundedRectangleBorder(borderRadius: BorderRadius.circular(r!), side: BorderSide(color: farbe == null ? (dunkel ? Farben.nacht : Farben.tag).a(.12) : const Color(0x00000000))),
         ),
         child: child,
       );
@@ -411,8 +417,8 @@ class _GlasTasteState extends _NativState<GlasTaste> {
     final text = w.text == null ? null : Text(w.text!, maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(w.groesse, w: w.w, color: fg)), mitte = w.mitte && sym != null;
     return Padding(
       padding: const EdgeInsets.all(GlasTaste.luft),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque, onTap: () => getippt(0),
+      child: _Wuchs(
+        onTap: w.onTap == null || w.busy ? null : () => getippt(0),
         child: Opacity(
           opacity: w.onTap == null && !w.busy ? .45 : 1,
           child: _Flach(
@@ -439,6 +445,30 @@ class _GlasTasteState extends _NativState<GlasTaste> {
         IgnorePointer(child: ExcludeSemantics(child: Opacity(opacity: 0, child: widget.child))),
         Positioned(left: -GlasTaste.luft, right: -GlasTaste.luft, top: -GlasTaste.luft, bottom: -GlasTaste.luft, child: nativ()),
       ]);
+}
+
+/// Wächst beim Drücken wie der Knopf von iOS.
+class _Wuchs extends StatefulWidget {
+  const _Wuchs({required this.onTap, required this.child});
+  final VoidCallback? onTap;
+  final Widget child;
+  @override
+  State<_Wuchs> createState() => _WuchsState();
+}
+
+class _WuchsState extends State<_Wuchs> {
+  bool _unten = false;
+  void _set(bool v) => setState(() => _unten = v);
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, c) => GestureDetector(
+          behavior: HitTestBehavior.opaque, onTap: widget.onTap,
+          onTapDown: widget.onTap == null ? null : (_) => _set(true), onTapUp: (_) => _set(false), onTapCancel: () => _set(false),
+          // Rundherum gleich viel, egal wie breit der Knopf ist
+          child: AnimatedScale(scale: _unten ? 1 + 8 / math.max(44, c.maxWidth) : 1, duration: _unten ? Zeit.druck : Zeit.feder, curve: _unten ? Zeit.weich : Zeit.federn, child: widget.child),
+        ),
+      );
 }
 
 /// Leiste unten: die Tableiste von iOS.

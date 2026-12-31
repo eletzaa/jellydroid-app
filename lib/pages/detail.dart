@@ -35,6 +35,13 @@ class _DetailSeiteState extends State<DetailSeite> {
   List<Media> _folgen = [], _aehnlich = [];
   int? _staffel;
   bool _info = false;
+
+  /// Was noch lädt, hält seinen Platz mit einem Platzhalter frei.
+  bool _textDa = false, _folgenDa = false, _dateiDa = false;
+
+  /// Zuletzt geöffnete Titel, damit sie beim nächsten Mal sofort vollständig sind.
+  static final _gemerkt = <String, ({Media? voll, List<Media> folgen, Source? datei, List<Media> aehnlich})>{};
+  Media? _voll;
   final _rolle = ScrollController();
 
   bool get _serieArt => m.type == 'Series' || m.type == 'Episode';
@@ -44,11 +51,24 @@ class _DetailSeiteState extends State<DetailSeite> {
   void initState() {
     super.initState();
     if (m.isEpisode) _folge = m;
+    if (_gemerkt.remove(m.id) case final g?) {
+      _gemerkt[m.id] = g;
+      _voll = g.voll;
+      _folgen = g.folgen;
+      _datei = g.datei;
+      _aehnlich = g.aehnlich;
+      _textDa = _folgenDa = _dateiDa = true;
+      if (m.isEpisode) _staffel = m.season;
+    }
     _lade();
   }
 
   @override
   void dispose() {
+    if (!m.isSeerr && _textDa && _folgenDa && _dateiDa) {
+      _gemerkt[widget.m.id] = (voll: _serie ?? _voll ?? m, folgen: _folgen, datei: _datei, aehnlich: _aehnlich);
+      if (_gemerkt.length > 30) _gemerkt.remove(_gemerkt.keys.first);
+    }
     _rolle.dispose();
     super.dispose();
   }
@@ -84,21 +104,26 @@ class _DetailSeiteState extends State<DetailSeite> {
           d.requestStatus ??= m.requestStatus;
           await set(() => m = d);
         }
+        await set(() => _textDa = true);
         if (_fehlt) return;
         final jf = await app.jf.item(m.jellyfinId!);
         await set(() => m = jf);
       } else if (!m.isEpisode) {
         app.jf.similar(m.id).then((l) => set(() => _aehnlich = l)).ignore();
-        app.jf.item(m.id).then((x) => set(() => m = x)).ignore();
+        app.jf.item(m.id).then((x) => set(() => m = x)).whenComplete(() => set(() => _textDa = true)).ignore();
       }
       if (_serieArt) {
         final sid = m.isEpisode ? m.seriesId! : m.id;
         if (m.isEpisode) {
           app.jf.similar(sid).then((l) => set(() => _aehnlich = l)).ignore();
-          app.jf.item(sid).then((x) => set(() => _serie = x)).ignore();
+          app.jf.item(sid).then((x) => set(() => _serie = x)).whenComplete(() => set(() => _textDa = true)).ignore();
         }
         final next = m.isEpisode ? Future.value(m) : app.jf.playable(m), all = await app.jf.episodes(sid);
-        await set(() => _folgen = all);
+        await set(() {
+          _folgen = all;
+          _folgenDa = true;
+          if (m.isEpisode) _staffel ??= m.season;
+        });
         final n = await next;
         await set(() {
           _folge = all.where((e) => e.id == n.id).firstOrNull ?? n;
@@ -112,6 +137,8 @@ class _DetailSeiteState extends State<DetailSeite> {
       }
     } catch (e) {
       debugPrint('Detail: $e');
+    } finally {
+      await set(() => _folgenDa = _dateiDa = true);
     }
   }
 
@@ -134,7 +161,7 @@ class _DetailSeiteState extends State<DetailSeite> {
         listenable: Listenable.merge([app, downloads, tv, cast]),
         builder: (context, _) {
           final f = Farben.of(context), x = _serieArt ? _folge ?? m : m, seen = _serieArt ? (_serie ?? m).played : m.played, wl = app.isMarked(_serie ?? m), dl = downloads.of(x.id), z = ziel;
-          final ueber = m.overview ?? _serie?.overview, leute = m.people.isNotEmpty ? m.people : _serie?.people ?? const <Person>[], trailer = m.trailer ?? _serie?.trailer;
+          final voll = _serie ?? _voll, ueber = m.overview ?? voll?.overview, leute = m.people.isNotEmpty ? m.people : voll?.people ?? const <Person>[], trailer = m.trailer ?? voll?.trailer;
           final bild = MediaQuery.sizeOf(context).width >= 700 ? 440.0 : 330.0;
           final alle = _folgen.isNotEmpty && _folgen.every((e) => (e.season ?? 0) == 0 || downloads.of(e.id) != null);
           final dienst = services.where((s) => s.key == m.service).firstOrNull;
@@ -155,10 +182,18 @@ class _DetailSeiteState extends State<DetailSeite> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Semantics(header: true, child: Text(m.title, style: disp(34, w: FontWeight.w700, line: 38, spacing: -.03, color: f.ink))),
                   if (m.isEpisode) Padding(padding: const EdgeInsets.only(top: 2), child: Text(m.subtitle, style: txt(15, line: 20, color: f.dim))),
-                  if (_marken().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Wrap(spacing: 6, runSpacing: 6, children: _marken())),
+                  AnimatedSize(
+                    duration: Zeit.von(context, Zeit.kurz), curve: Zeit.weich, alignment: Alignment.topLeft,
+                    child: _marken().isEmpty && (_dateiDa || _fehlt)
+                        ? const SizedBox(width: double.infinity)
+                        : Padding(padding: const EdgeInsets.only(top: 10), child: Wrap(spacing: 6, runSpacing: 6, children: [
+                            ..._marken(),
+                            if (!_dateiDa && !_fehlt) const Schimmer(child: Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: [Block(w: 54, h: 24, r: 12), Block(w: 58, h: 24, r: 12)])),
+                          ])),
+                  ),
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
-                    child: Text([_serieArt ? 'Serie' : 'Film', if (m.year != null) '${m.year}', if (x.runtime.inMinutes > 0) '${x.runtime.inMinutes} Min', ?(m.genres.firstOrNull ?? _serie?.genres.firstOrNull)].join(' · '), style: txt(14, line: 19, color: f.dim, ziffern: true)),
+                    child: Text([_serieArt ? 'Serie' : 'Film', if (m.year != null) '${m.year}', if (x.runtime.inMinutes > 0) '${x.runtime.inMinutes} Min', ?(m.genres.firstOrNull ?? voll?.genres.firstOrNull)].join(' · '), style: txt(14, line: 19, color: f.dim, ziffern: true)),
                   ),
                   if (!_fehlt && x.progress > 0) Padding(padding: const EdgeInsets.only(top: 14), child: Restzeit(x)),
                   const SizedBox(height: 18),
@@ -194,14 +229,26 @@ class _DetailSeiteState extends State<DetailSeite> {
                               rethrow;
                             }
                           })),
-                    if (trailer != null) _Tat('youtube', 'Trailer', false, () => _trailer(trailer)),
+                    if (trailer != null)
+                      _Tat('youtube', 'Trailer', false, () => _trailer(trailer))
+                    else if (!_textDa && !_fehlt)
+                      const Schimmer(child: SizedBox(width: 66, child: Column(children: [Block(w: 48, h: 48, r: 24), SizedBox(height: 9), Block(w: 40, h: 10, r: 5), SizedBox(height: 2)]))),
                     if (m.isEpisode && m.seriesId != null) _Tat('tv', 'Serie', false, () => zeigeDetail(_serie ?? Media(id: m.seriesId!, type: 'Series', name: m.title, image: m.image, backdrop: m.backdrop))),
                   ]),
                   const SizedBox(height: 20),
-                  if (ueber != null) Text(ueber, style: txt(16, line: 24, color: f.a(.88))),
+                  AnimatedSize(
+                    duration: Zeit.von(context, Zeit.kurz), curve: Zeit.weich, alignment: Alignment.topCenter,
+                    child: ueber != null
+                        ? Text(ueber, style: txt(16, line: 24, color: f.a(.88)))
+                        : _textDa
+                            ? const SizedBox(width: double.infinity)
+                            : Schimmer(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                for (final b in const [1.0, .94, .7]) Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: FractionallySizedBox(widthFactor: b, child: const Block(h: 14))),
+                              ])),
+                  ),
                 ]),
             )),
-            if (_serieArt && !_fehlt && _folgen.isNotEmpty) ..._staffeln(context),
+            if (_serieArt && !_fehlt && _folgen.isNotEmpty) ..._staffeln(context) else if (_serieArt && !_fehlt && !_folgenDa) const _FolgenLaden(),
             if (_fehlt && m.seasons.isNotEmpty)
               Schmal(links: true, child: Kasten([for (final s in m.seasons) Zeile('Staffel ${s.number}', value: s.status >= 5 ? 'Vorhanden' : s.status >= 2 ? 'Angefragt' : '${s.episodes} Folgen')], title: 'Staffeln')),
             if (leute.isNotEmpty)
@@ -298,6 +345,27 @@ class _DetailSeiteState extends State<DetailSeite> {
           ),
         ),
       ], linien: false);
+}
+
+/// Staffelknopf und drei Folgen, solange die Folgen laden.
+class _FolgenLaden extends StatelessWidget {
+  const _FolgenLaden();
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 16, 26),
+        child: Schimmer(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Block(w: 128, h: 48, r: 24),
+          const SizedBox(height: 10),
+          for (final b in const [150.0, 120.0, 170.0])
+            SizedBox(height: 76, child: Row(children: [
+              const Block(w: 112, h: 63, r: 12),
+              const SizedBox(width: 14),
+              Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, spacing: 9, children: [Block(w: b, h: 14), const Block(w: 60, h: 11, r: 5)]),
+              const Spacer(),
+              const Padding(padding: EdgeInsets.only(right: 4), child: Block(w: 40, h: 40, r: 20)),
+            ])),
+        ])),
+      );
 }
 
 /// Runder Knopf mit Text darunter.

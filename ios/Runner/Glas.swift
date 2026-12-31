@@ -67,6 +67,13 @@ private func farbe(_ a: [String: Any]) -> UIColor {
   return UIColor(red: t(16), green: t(8), blue: t(0), alpha: t(24))
 }
 
+/// Getöntes Glas ist satter und dunkler als seine Farbe, am iPhone gemessen. Gleich wie glasfarbe in liquid.dart.
+private func glasfarbe(_ f: UIColor) -> UIColor {
+  var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+  f.getHue(&h, saturation: &s, brightness: &b, alpha: &a)
+  return UIColor(hue: h, saturation: min(1, s * 1.26), brightness: b * (1 - 0.32 * s), alpha: a)
+}
+
 private func symbol(_ d: Any?, _ a: [String: Any]) -> UIImage? {
   guard let d = (d as? FlutterStandardTypedData)?.data else { return nil }
   return UIImage(data: d, scale: (a["dpr"] as? NSNumber)?.doubleValue ?? 3)?.withRenderingMode(.alwaysTemplate)
@@ -270,12 +277,14 @@ private final class Glastaste: NSObject, FlutterPlatformView {
   /// Sofort gedrückt. Wer gleich weiterzieht, rollt die Seite, und der Knopf lässt los.
   private final class Taste: UIButton {
     var lang = false
+    var gegriffen: (() -> Void)?
     private var ort = CGPoint.zero, zeit = 0.0
 
     override func beginTracking(_ t: UITouch, with e: UIEvent?) -> Bool {
       ort = t.location(in: nil)
       zeit = t.timestamp
       lang = false
+      gegriffen?()
       return super.beginTracking(t, with: e)
     }
 
@@ -313,7 +322,8 @@ private final class Glastaste: NSObject, FlutterPlatformView {
 
   private let box = Box()
   private let knopf = Taste(configuration: .glass())
-  /// Gleicher Knopf ohne Glas. Er liegt darüber, bis sich das Glas angepasst hat: Was darunter läge, sähe das Glas als seinen Grund.
+  /// Nachgezeichnetes Glas und darauf Symbol und Text. Sie liegen darüber, bis sich das Glas angepasst hat: Was darunter läge, sähe das Glas als seinen Grund.
+  private let grund = UIView()
   private let decke = UIButton(configuration: .plain())
   private let kanal: FlutterMethodChannel
   private var a: [String: Any] = [:]
@@ -324,7 +334,13 @@ private final class Glastaste: NSObject, FlutterPlatformView {
     self.kanal = kanal
     super.init()
     box.addSubview(knopf)
-    decke.isUserInteractionEnabled = false
+    knopf.gegriffen = { [weak self] in
+      if let self, !self.decke.isHidden { self.enthuelle() }
+    }
+    for v in [grund, decke] { v.isUserInteractionEnabled = false }
+    grund.isHidden = true
+    grund.layer.borderWidth = 1
+    box.addSubview(grund)
     decke.accessibilityElementsHidden = true
     decke.isHidden = true
     box.addSubview(decke)
@@ -346,6 +362,7 @@ private final class Glastaste: NSObject, FlutterPlatformView {
     let l = zahl("luft")
     knopf.frame = box.bounds.insetBy(dx: l, dy: l)
     decke.frame = knopf.frame
+    grund.frame = knopf.frame
     if knopf.bounds.width != breite {
       breite = knopf.bounds.width
       if a["mitte"] as? Bool ?? false || a["schriftfarbe"] is NSNumber { zeige(aussehen()) }
@@ -373,25 +390,45 @@ private final class Glastaste: NSObject, FlutterPlatformView {
     d.baseForegroundColor = c.baseForegroundColor
     d.cornerStyle = c.cornerStyle
     d.background.cornerRadius = c.background.cornerRadius
-    if a["farbe"] is NSNumber {
-      d.background.backgroundColor = farbe(a)
-    } else {
-      d.background.backgroundColor = dunkel ? UIColor(red: 0.165, green: 0.173, blue: 0.188, alpha: 0.6) : UIColor(white: 1, alpha: 0.7)
-      d.background.strokeColor = UIColor(white: dunkel ? 1 : 0, alpha: 0.12)
-      d.background.strokeWidth = 1
-    }
+    let f = getoent ? glasfarbe(farbe(a)) : UIColor(white: 1, alpha: dunkel ? 0.09 : 0.45)
+    grund.backgroundColor = f
+    grund.layer.borderColor = (getoent ? UIColor.clear : UIColor(white: dunkel ? 1 : 0, alpha: 0.12)).cgColor
+    grund.cornerConfiguration = (a["r"] as? NSNumber).map { .corners(radius: .fixed($0.doubleValue)) } ?? .capsule()
     decke.contentHorizontalAlignment = knopf.contentHorizontalAlignment
     decke.isEnabled = knopf.isEnabled
     return d
   }
 
+  private var getoent: Bool { a["farbe"] is NSNumber }
+  private var lauf = 0
+
   private func verdecke() {
+    lauf += 1
+    let l = lauf
+    for v in [knopf, grund] { v.layer.removeAllAnimations() }
     decke.isHidden = false
+    grund.isHidden = false
+    grund.alpha = 1
     decke.configuration = flach(aussehen())
-    decke.layer.removeAllAnimations()
-    decke.alpha = 1
-    waerme(knopf)
-    UIView.animate(withDuration: 0.15, delay: 0.7) { self.decke.alpha = 0 } completion: { if $0 { self.decke.isHidden = true } }
+    knopf.alpha = 0.02
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in
+      if self?.lauf == l { self?.enthuelle() }
+    }
+  }
+
+  /// Symbol und Text bleiben bis zum Schluss stehen. Deckende Farbe blendet erst aus, wenn das Glas ganz da ist, sonst wird der Knopf dazwischen grau.
+  private func enthuelle() {
+    lauf += 1
+    let l = lauf
+    if getoent { knopf.alpha = 1 }
+    UIView.animate(withDuration: knopf.isTracking ? 0.08 : 0.2, delay: 0, options: .allowUserInteraction) {
+      self.knopf.alpha = 1
+      self.grund.alpha = 0
+    } completion: { _ in
+      guard self.lauf == l else { return }
+      self.decke.isHidden = true
+      self.grund.isHidden = true
+    }
   }
 
   @objc private func gehalten(_ g: UILongPressGestureRecognizer) {
@@ -429,7 +466,6 @@ private final class Glastaste: NSObject, FlutterPlatformView {
   }
 
   private func aussehen() -> UIButton.Configuration {
-    let getoent = a["farbe"] is NSNumber
     var c: UIButton.Configuration = getoent ? .prominentGlass() : .glass()
     if getoent { c.baseBackgroundColor = farbe(a) }
     // Glas wird über dunklem Inhalt dunkel, die Farbe muss mitgehen
