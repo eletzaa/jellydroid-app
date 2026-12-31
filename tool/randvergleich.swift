@@ -1,4 +1,4 @@
-// Kacheln unter dem Rand-Effekt von iOS. Vorlage für Randblur in iphone/Jellydroid/UI/Glas.swift.
+// Kacheln unter dem Rand-Effekt von iOS. Vorlage für EdgeBlur in iphone/Jellydroid/UI/Glass.swift.
 import UIKit
 
 func farbe(_ n: Int) -> UIColor { UIColor(red: CGFloat(n >> 16) / 255, green: CGFloat(n >> 8 & 255) / 255, blue: CGFloat(n & 255) / 255, alpha: 1) }

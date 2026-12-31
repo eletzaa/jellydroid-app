@@ -3,38 +3,38 @@ import UIKit
 
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
-  /// Erlaubte Lagen: hochkant, im Player quer.
-  static var lage: UIInterfaceOrientationMask = .portrait
+  /// Allowed orientations: portrait, landscape in the player.
+  static var supportedOrientation: UIInterfaceOrientationMask = .portrait
 
   func application(_ a: UIApplication, didFinishLaunchingWithOptions o: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
     #if DEBUG
-      Vorfuehrung.richteEin()
+      DemoMode.configure()
     #endif
     Store.start()
     app.start()
     downloads.start()
     play.start()
-    tv.geaendert = {
-      update.tvGeaendert()
-      tvApps.tvGeaendert()
+    tv.onStateChange = {
+      update.tvChanged()
+      tvApps.tvChanged()
     }
-    play.onRestore = { wege.zeige(.player) }
-    play.onRoute = { n in Task { await airplayGewaehlt(n) } }
+    play.onRestore = { router.present(.player) }
+    play.onRoute = { n in Task { await airplayPicked(n) } }
     play.onPipEnd = {
-      // Bild in Bild geschlossen, ohne zur App zurückzukehren
+      // Picture in picture closed without returning to the app
       Task {
         await pause(0.6)
-        if wege.vollbild != .player, !play.pip, !play.far, play.active { await play.stop() }
+        if router.fullScreen != .player, !play.pip, !play.far, play.active { await play.stop() }
       }
     }
-    Notify.onOpen = { p in Task { await oeffneMitteilung(p) } }
+    Notify.onOpen = { p in Task { await openNotification(p) } }
     Notify.start()
     return true
   }
 
-  func application(_ a: UIApplication, supportedInterfaceOrientationsFor w: UIWindow?) -> UIInterfaceOrientationMask { Self.lage }
+  func application(_ a: UIApplication, supportedInterfaceOrientationsFor w: UIWindow?) -> UIInterfaceOrientationMask { Self.supportedOrientation }
 
-  func application(_ a: UIApplication, handleEventsForBackgroundURLSession id: String, completionHandler: @escaping () -> Void) { Lader.fertigMelden = completionHandler }
+  func application(_ a: UIApplication, handleEventsForBackgroundURLSession id: String, completionHandler: @escaping () -> Void) { Downloader.reportFinished = completionHandler }
 
   func application(_ a: UIApplication, configurationForConnecting s: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
     let c = UISceneConfiguration(name: nil, sessionRole: s.role)
@@ -43,28 +43,28 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
   }
 }
 
-/// Öffnet den Titel aus einer Mitteilung.
-private func oeffneMitteilung(_ p: String) async {
+/// Opens the title from a notification.
+private func openNotification(_ p: String) async {
   do {
     if p.hasPrefix("jf:") {
       let m = try await app.jf.item(String(p.dropFirst(3)))
-      zuReiter(0)
-      zeigeDetail(m)
+      selectTab(0)
+      showDetail(m)
     } else if p.hasPrefix("seerr-"), let m = try await app.seerr.myRequests(limit: 40).first(where: { $0.id == p }) {
-      zuReiter(1)
-      zeigeDetail(m)
+      selectTab(1)
+      showDetail(m)
     }
-  } catch { meldung(AppModell.fehler(error)) }
+  } catch { showToast(AppModel.failureText(error)) }
 }
 
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
   var window: UIWindow?
 
-  func scene(_ s: UIScene, willConnectTo sitzung: UISceneSession, options: UIScene.ConnectionOptions) {
+  func scene(_ s: UIScene, willConnectTo captureSession: UISceneSession, options: UIScene.ConnectionOptions) {
     guard let s = s as? UIWindowScene else { return }
     let w = UIWindow(windowScene: s)
-    w.rootViewController = Wurzelrahmen(rootView: Wurzel())
-    w.backgroundColor = UIColor(Farben.nacht.bg)
+    w.rootViewController = RootController(rootView: RootView())
+    w.backgroundColor = UIColor(Palette.night.bg)
     w.makeKeyAndVisible()
     window = w
     link(options.urlContexts)
@@ -72,12 +72,12 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
   func scene(_ s: UIScene, openURLContexts l: Set<UIOpenURLContext>) { link(l) }
 
-  /// Der QR-Code am Fernseher kann auch mit der Kamera des iPhones geöffnet werden.
-  private func link(_ l: Set<UIOpenURLContext>) { if let p = l.lazy.compactMap({ PairLink.parse($0.url.absoluteString) }).first { Task { await koppelnMit(p) } } }
+  /// The QR code on the TV can also be opened with the iPhone camera.
+  private func link(_ l: Set<UIOpenURLContext>) { if let p = l.lazy.compactMap({ PairLink.parse($0.url.absoluteString) }).first { Task { await pairUsing(p) } } }
 
   func sceneWillEnterForeground(_ s: UIScene) {
     #if DEBUG
-      if Vorfuehrung.an { return Vorfuehrung.start() }
+      if DemoMode.enabled { return DemoMode.start() }
     #endif
     tv.resume()
     update.resume()
@@ -92,59 +92,59 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     tv.pause()
     update.pause()
     cast.finder.stop()
-    Notify.plan()
+    Notify.schedule()
   }
 }
 
-/// Trägt die Oberfläche und bestimmt Statusleiste und Home-Balken.
-final class Wurzelrahmen: UIHostingController<Wurzel> {
-  func neu() {
+/// Hosts the interface and controls the status bar and home indicator.
+final class RootController: UIHostingController<RootView> {
+  func rebuild() {
     setNeedsStatusBarAppearanceUpdate()
     setNeedsUpdateOfHomeIndicatorAutoHidden()
   }
 
-  /// Player, „Läuft auf“ und die erste Seite der Einrichtung sind immer dunkel.
-  private var dunkel: Bool { wege.vollbild == .player || wege.vollbild == .laeuft || (wege.vollbild == nil && wege.uhrHell) || (!app.ready && (Einrichtung.offen?.k ?? 0) == 0) }
-  override var preferredStatusBarStyle: UIStatusBarStyle { dunkel ? .lightContent : traitCollection.userInterfaceStyle == .dark ? .lightContent : .darkContent }
+  /// The player, the now playing page and the first setup page are always dark.
+  private var darkGlass: Bool { router.fullScreen == .player || router.fullScreen == .nowPlaying || (router.fullScreen == nil && router.lightStatusBar) || (!app.ready && (SetupFlow.pendingFlow?.k ?? 0) == 0) }
+  override var preferredStatusBarStyle: UIStatusBarStyle { darkGlass ? .lightContent : traitCollection.userInterfaceStyle == .dark ? .lightContent : .darkContent }
   override var childForStatusBarStyle: UIViewController? { nil }
   override var childForStatusBarHidden: UIViewController? { nil }
   override var childForHomeIndicatorAutoHidden: UIViewController? { nil }
-  override var prefersStatusBarHidden: Bool { wege.vollbild == .player }
-  override var prefersHomeIndicatorAutoHidden: Bool { wege.vollbild == .player }
+  override var prefersStatusBarHidden: Bool { router.fullScreen == .player }
+  override var prefersHomeIndicatorAutoHidden: Bool { router.fullScreen == .player }
 }
 
-struct Wurzel: View {
+struct RootView: View {
   @Environment(\.colorScheme) private var system
 
   var body: some View {
-    let d = app.wahl.design, f = d == "LIGHT" || (d == "SYS" && system == .light) ? Farben.tag : .nacht
+    let d = app.prefs.design, f = d == "LIGHT" || (d == "SYS" && system == .light) ? Palette.tag : .night
     ZStack {
-      Group { if app.ready { Huelle() } else { EinrichtenSeite() } }.accessibilityHidden(wege.vollbild != nil)
-      if let v = wege.vollbild {
+      Group { if app.ready { MainTabs() } else { SetupPage() } }.accessibilityHidden(router.fullScreen != nil)
+      if let v = router.fullScreen {
         Group {
           switch v {
-          case .player: PlayerSeite()
-          case .laeuft: LaeuftSeite()
-          case .koppeln: EinrichtenSeite(nurTv: true)
+          case .player: PlayerPage()
+          case .nowPlaying: NowPlayingPage()
+          case .pairTv: SetupPage(tvOnly: true)
           }
         }
-        .transition(Zeit.ruhig ? .opacity : .opacity.combined(with: .offset(y: 40))).zIndex(1)
+        .transition(Motion.reducedMotion ? .opacity : .opacity.combined(with: .offset(y: 40))).zIndex(1)
       }
     }
     .design(f)
-    // Große Schrift bis 130 %, darüber würden Knöpfe und Leisten brechen
+    // Large text up to 130 %, beyond that buttons and bars would break
     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-    .sheet(item: Binding { wege.blatt } set: { wege.blatt = $0 }) { b in b.inhalt.design(f).dynamicTypeSize(...DynamicTypeSize.xxLarge) }
+    .sheet(item: Binding { router.sheetItem } set: { router.sheetItem = $0 }) { b in b.contentView.design(f).dynamicTypeSize(...DynamicTypeSize.xxLarge) }
     .environment(\.locale, Locale(identifier: "de"))
     .onChange(of: d, initial: true) { _, d in
-      Fenster.szene?.windows.forEach { $0.overrideUserInterfaceStyle = d == "LIGHT" ? .light : d == "DARK" ? .dark : .unspecified }
-      Fenster.wurzel?.neu()
+      AppWindow.activeScene?.windows.forEach { $0.overrideUserInterfaceStyle = d == "LIGHT" ? .light : d == "DARK" ? .dark : .unspecified }
+      AppWindow.rootController?.rebuild()
     }
-    .onChange(of: system) { Fenster.wurzel?.neu() }
+    .onChange(of: system) { AppWindow.rootController?.rebuild() }
   }
 }
 
-/// Ohne die Leiste von iOS schaltet sich das Zurückwischen vom Rand ab, hier bleibt es an.
+/// Without the iOS navigation bar the swipe back from the edge turns itself off, this keeps it on.
 extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
   override open func viewDidLoad() {
     super.viewDidLoad()
