@@ -1,7 +1,7 @@
 # Graph Report - jellydroid-app  (2026-12-31)
 
 ## Corpus Check
-- 82 files · ~66,874 words
+- 82 files · ~66,855 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 42 file(s) not represented in the graph (top: .xml 12, .ttf 6, (none) 5)
 - WARNING: 42 of 157 files seen (27%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
@@ -12,7 +12,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4c1d3b08`
+- Built from commit: `6b0004ef`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -121,10 +121,10 @@
 ## Surprising Connections (you probably didn't know these)
 - `punkt()` --calls--> `stand()`  [INFERRED]
   tool/tippen.py → tool/feedback.py
-- `bild()` --calls--> `lauf()`  [INFERRED]
-  tool/tippen.py → tool/signieren.py
 - `MainActivity` --references--> `PlayerBridge`  [EXTRACTED]
   android/app/src/main/kotlin/de/jellydroid/app/MainActivity.kt → android/app/src/main/kotlin/de/jellydroid/app/PlayerBridge.kt
+- `bild()` --calls--> `lauf()`  [INFERRED]
+  tool/tippen.py → tool/signieren.py
 
 ## Import Cycles
 - None detected.
@@ -424,16 +424,16 @@ Nodes (19): env, FLUTTER, name, runs-on, steps, timeout-minutes, jobs, ios (+11 
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Glastaste` connect `Glastaste` to `Glasgruppe`, `Glas.swift`, `Glas.swift`?**
-  _High betweenness centrality (0.060) - this node is a cross-community bridge._
+  _High betweenness centrality (0.084) - this node is a cross-community bridge._
 - **What connects `CoreText`, `glas`, `glasgruppe` to the rest of the system?**
   _1220 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `bausteine.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.01282051282051282 - nodes in this community are weakly interconnected._
-- **Why does `PlayerBridge` connect `PlayerBridge` to `PlayerBridge.kt`, `.onMethodCall`, `MainActivity`, `.build`, `.params`, `.selectAudio`?**
-  _High betweenness centrality (0.035) - this node is a cross-community bridge._
+- **Why does `PlayerBridge` connect `PlayerBridge` to `VideoView`, `Glas.swift`, `VideoView`, `.make`, `.handle`, `VideoView`, `Any`?**
+  _High betweenness centrality (0.056) - this node is a cross-community bridge._
 - **Should `tv.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.0273972602739726 - nodes in this community are weakly interconnected._
-- **Why does `PlayerBridge` connect `PlayerBridge` to `VideoView`, `Glas.swift`, `VideoView`, `.make`, `.handle`, `VideoView`, `Any`?**
-  _High betweenness centrality (0.034) - this node is a cross-community bridge._
+- **Why does `PlayerBridge` connect `PlayerBridge` to `PlayerBridge.kt`, `.onMethodCall`, `MainActivity`, `.build`, `.params`, `.selectAudio`?**
+  _High betweenness centrality (0.042) - this node is a cross-community bridge._
 - **Should `play.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.0273972602739726 - nodes in this community are weakly interconnected._

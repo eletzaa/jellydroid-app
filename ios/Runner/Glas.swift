@@ -423,26 +423,18 @@ private final class Glastaste: NSObject {
 
   private func aussehen() -> UIButton.Configuration {
     var c = UIButton.Configuration.plain()
-    c.baseForegroundColor = a["schriftfarbe"] is NSNumber ? farbe(["farbe": a["schriftfarbe"]!]) : .label
+    // Glas gibt seinem Inhalt eigene Farben: .label käme schwarz an, eine Vorlage blau. Deshalb ist alles fest eingefärbt
+    let fest = farbe(["farbe": a["schriftfarbe"] ?? 0])
+    c.baseForegroundColor = fest
     let hinten = a["hinten"] as? Bool ?? false, busy = a["busy"] as? Bool ?? false
     c.image = bild()
-    // Auf getöntem Glas macht iOS Schrift und Symbol sonst halb durchsichtig
-    let fest = a["schriftfarbe"] is NSNumber ? farbe(["farbe": a["schriftfarbe"]!]) : nil
-    if let fest { c.image = c.image?.withTintColor(fest, renderingMode: .alwaysOriginal) }
+    c.image = c.image?.withTintColor(fest, renderingMode: .alwaysOriginal)
     c.showsActivityIndicator = busy
     c.imagePlacement = hinten ? .trailing : .leading
     var links = zahl("links"), rechts = zahl("rechts"), abstand = zahl("abstand")
     if let t = a["text"] as? String {
       let s = Schrift.hol(a["schrift"] as? String ?? "", zahl("groesse"))
-      var stil: [NSAttributedString.Key: Any] = [.font: s]
-      if let fest {
-        stil[.foregroundColor] = fest
-        c.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { alt in
-          var n = alt
-          n.uiKit.foregroundColor = fest
-          return n
-        }
-      }
+      let stil: [NSAttributedString.Key: Any] = [.font: s, .foregroundColor: fest]
       c.attributedTitle = AttributedString(t, attributes: AttributeContainer(stil))
       c.titleAlignment = .center
       if !(a["mitte"] as? Bool ?? false) { c.titleLineBreakMode = .byTruncatingTail }
@@ -453,8 +445,8 @@ private final class Glastaste: NSObject {
         let k = zahl("kreis"), w = ceil((t as NSString).size(withAttributes: [.font: s]).width)
         abstand += max(0, (breite - links - k - abstand - rechts - k * 0.7 - w) / 2)
       }
-      if let fest, !busy {
-        // Auch eine feste Schriftfarbe wird auf getöntem Glas blass, nur ein fertiges Bild bleibt deckend
+      if !busy {
+        // Auch eine feste Schriftfarbe wird auf Glas blass, nur ein fertiges Bild bleibt deckend
         c.image = schriftbild(t, s, fest, c.image, hinten, abstand, breite > 0 ? breite - links - rechts : .infinity)
         c.attributedTitle = nil
         abstand = 0
@@ -477,8 +469,9 @@ private final class Glastaste: NSObject {
     let c = aussehen()
     // iOS färbt Schrift auf Glas nach dem Modus. Dunkle Schrift braucht deshalb Hell, auch in der dunklen App
     let dunkel = a["dunkel"] as? Bool ?? true
-    var weiss: CGFloat = 0, schrift = dunkel
-    if a["schriftfarbe"] is NSNumber, farbe(["farbe": a["schriftfarbe"]!]).getWhite(&weiss, alpha: nil) { schrift = weiss > 0.5 }
+    var weiss: CGFloat = 0
+    farbe(["farbe": a["schriftfarbe"] ?? 0]).getWhite(&weiss, alpha: nil)
+    let schrift = weiss > 0.5
     for v in [glas, decke] as [UIView] { v.overrideUserInterfaceStyle = schrift ? .dark : .light }
     male(dunkel)
     let e: [AnyHashable] = [a["farbe"] as? NSNumber ?? 0, a["an"] as? Bool ?? true, schrift]
@@ -540,6 +533,7 @@ private final class Glasgruppe: NSObject, FlutterPlatformView {
   }
 
   private func setze(_ a: [String: Any]) {
+    box.overrideUserInterfaceStyle = a["dunkel"] as? Bool ?? true ? .dark : .light
     let l = a["tasten"] as? [[String: Any]] ?? [], neu = Set(l.compactMap { ($0["id"] as? NSNumber)?.intValue })
     for (id, t) in tasten where !neu.contains(id) {
       tasten[id] = nil

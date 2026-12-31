@@ -393,6 +393,7 @@ class _GlasGruppeState extends _NativState<GlasGruppe> {
       ];
   @override
   Map<String, Object?> zustand(Map<String, Uint8List> b) => {
+        'dunkel': _tasten.every((t) => t.widget.t.dunkel),
         'tasten': [
           for (final t in _tasten)
             if (_orte[t.id] case final o?) {...t.zustand(b), 'x': o.left + GlasGruppe.luft, 'y': o.top + GlasGruppe.luft, 'w': o.width, 'h': o.height},
@@ -549,7 +550,7 @@ class _TasteState extends State<_Taste> {
     return {
       'id': id, 'bild': b[w.icon], 'name': '${w.icon}${w.um}', 'label': w.label, 'dunkel': w.dunkel, 'an': w.onTap != null || w.busy, 'kreis': w.kreis, 'um': w.um, 'hinten': w.hinten,
       'text': w.text, 'schrift': w.w == FontWeight.w500 ? 'inter_display_medium' : 'inter_display_semibold', 'groesse': MediaQuery.textScalerOf(context).scale(w.groesse),
-      'links': w.links, 'rechts': w.rechts, 'abstand': w.abstand, 'mitte': w.mitte, 'anfang': w.anfang, 'r': w.r, 'farbe': w.farbe?.toARGB32(), 'schriftfarbe': w.schriftfarbe?.toARGB32(), 'busy': w.busy, 'gewaehlt': w.gewaehlt, 'lang': w.onLong != null,
+      'links': w.links, 'rechts': w.rechts, 'abstand': w.abstand, 'mitte': w.mitte, 'anfang': w.anfang, 'r': w.r, 'farbe': w.farbe?.toARGB32(), 'schriftfarbe': (w.schriftfarbe ?? (w.dunkel ? Farben.nacht : Farben.tag).ink).toARGB32(), 'busy': w.busy, 'gewaehlt': w.gewaehlt, 'lang': w.onLong != null,
     };
   }
 
