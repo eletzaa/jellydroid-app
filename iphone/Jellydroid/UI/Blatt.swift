@@ -41,10 +41,11 @@ struct Blattrahmen<F: View, I: View, U: View>: View {
       if U.self != EmptyView.self { fuss.padding(EdgeInsets(top: 8, leading: 16, bottom: 16, trailing: 16)).misst($hoehen, 2) }
     }
     .ignoresSafeArea(.container, edges: .bottom)
+    .environment(\.aufGlas, true)
     .environment(\.innen, max(Mass.kasten, r - 16))
     .foregroundStyle(f.ink)
     .listenebene()
-    .presentationDetents([.height(hoehe)])
+    .presentationDetents([.height(hoehe - Fenster.unten)])
     .presentationDragIndicator(.visible)
     .modifier(AltesBlatt())
   }
@@ -76,5 +77,6 @@ enum Fenster {
   static var wurzel: Wurzelrahmen? { szene?.windows.lazy.compactMap { $0.rootViewController as? Wurzelrahmen }.first }
   /// Höhe von Uhr und Dynamic Island.
   static var oben: Double { Double(szene?.windows.first?.safeAreaInsets.top ?? 0) }
+  static var unten: Double { Double(szene?.windows.first?.safeAreaInsets.bottom ?? 0) }
   static var breite: Double { Double(szene?.screen.bounds.width ?? 390) }
 }

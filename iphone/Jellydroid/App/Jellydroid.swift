@@ -104,7 +104,7 @@ final class Wurzelrahmen: UIHostingController<Wurzel> {
   }
 
   /// Player, „Läuft auf“ und die erste Seite der Einrichtung sind immer dunkel.
-  private var dunkel: Bool { wege.vollbild == .player || wege.vollbild == .laeuft || (!app.ready && (Einrichtung.offen?.k ?? 0) == 0) }
+  private var dunkel: Bool { wege.vollbild == .player || wege.vollbild == .laeuft || (wege.vollbild == nil && wege.uhrHell) || (!app.ready && (Einrichtung.offen?.k ?? 0) == 0) }
   override var preferredStatusBarStyle: UIStatusBarStyle { dunkel ? .lightContent : traitCollection.userInterfaceStyle == .dark ? .lightContent : .darkContent }
   override var childForStatusBarStyle: UIViewController? { nil }
   override var childForStatusBarHidden: UIViewController? { nil }

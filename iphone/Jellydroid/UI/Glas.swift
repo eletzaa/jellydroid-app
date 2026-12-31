@@ -40,15 +40,27 @@ private struct Matt<F: Shape>: View {
   }
 }
 
+private nonisolated struct AufGlas: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+  /// Auf einem Blatt aus Glas wäre ungetöntes Glas nicht zu sehen.
+  var aufGlas: Bool {
+    get { self[AufGlas.self] }
+    set { self[AufGlas.self] = newValue }
+  }
+}
+
 /// Glas, das beieinander liegt. Nur in einem gemeinsamen Behälter fließt es ineinander, wenn man es übereinander zieht.
 /// In Ruhe bleiben die Teile getrennt, dafür liegt die Grenze knapp unter ihrem [abstand].
 struct GlasGruppe<I: View>: View {
   var abstand = 8.0
+  /// Auf Bildern immer dunkel. iOS färbt das Glas nach der Gruppe, nicht nach dem Knopf darin.
+  var bild = false
   @ViewBuilder let inhalt: I
+  @Environment(\.farben) private var f
 
   var body: some View {
     if #available(iOS 26.0, *) {
-      GlassEffectContainer(spacing: max(0, min(10, abstand) - 2)) { inhalt }
+      GlassEffectContainer(spacing: max(0, min(10, abstand) - 2)) { inhalt }.environment(\.colorScheme, bild || f.dark ? .dark : .light)
     } else {
       inhalt
     }
@@ -80,11 +92,12 @@ struct Glasknopf<I: View>: View {
 
 private struct Glasstil: ButtonStyle {
   let form: AnyShape, dunkel: Bool, farbe: Color?, an: Bool, gehalten: ((Bool) -> Void)?
+  @Environment(\.aufGlas) private var aufGlas
 
   func makeBody(configuration c: Configuration) -> some View {
     Group {
       if #available(iOS 26.0, *) {
-        c.label.glas(form, dunkel: dunkel, farbe: farbe, beweglich: an)
+        c.label.glas(form, dunkel: dunkel, farbe: farbe ?? (aufGlas ? (dunkel ? Farben.nacht : .tag).a(0.10) : nil), beweglich: an)
       } else {
         c.label.glas(form, dunkel: dunkel, farbe: farbe).scaleEffect(c.isPressed ? 0.96 : 1).animation(c.isPressed ? Zeit.druck : Zeit.feder, value: c.isPressed)
       }

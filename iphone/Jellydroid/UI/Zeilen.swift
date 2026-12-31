@@ -63,7 +63,7 @@ struct Zeile<R: View>: View {
     HStack(spacing: 12) {
       if let icon { Ic(icon).foregroundStyle(f.dim) }
       Text(text).txt(16, line: 21, f.ink).frame(maxWidth: .infinity, alignment: .leading).multilineTextAlignment(.leading)
-      if let value { Text(value).txt(15, line: 20, f.dim, ziffern: true).lineLimit(1).frame(maxWidth: 190, alignment: .trailing).fixedSize(horizontal: true, vertical: false) }
+      if let value { Hoechstens(w: 190) { Text(value).txt(15, line: 20, f.dim, ziffern: true).lineLimit(1) }.layoutPriority(1) }
       right
       if R.self == EmptyView.self, pfeil, onTap != nil { Ic("chevR", size: 14).foregroundStyle(f.a(0.5)) }
     }
@@ -124,11 +124,19 @@ struct Auswahl: View {
     let i = min(max(0, current), max(0, options.count - 1))
     Liste(options: options, current: i, onPick: onPick) { offen, um in
       Zeile(text, onTap: options.isEmpty ? nil : um) {
-        Klappknopf(text: options.isEmpty ? "Keine" : options[i], offen: offen, h: 36, groesse: 14, dicke: .mittel, links: 14, abstand: 8, an: !options.isEmpty, onTap: um).frame(maxWidth: 220, alignment: .trailing)
+        Hoechstens(w: 220) { Klappknopf(text: options.isEmpty ? "Keine" : options[i], offen: offen, h: 36, groesse: 14, dicke: .mittel, links: 14, abstand: 8, an: !options.isEmpty, onTap: um) }
           .layoutPriority(1)
       }
     }
   }
+}
+
+/// So breit wie der Inhalt, aber nie breiter als [w].
+struct Hoechstens: Layout {
+  let w: Double
+  private func platz(_ p: ProposedViewSize) -> ProposedViewSize { ProposedViewSize(width: min(p.width ?? w, w), height: p.height) }
+  func sizeThatFits(proposal p: ProposedViewSize, subviews s: Subviews, cache: inout ()) -> CGSize { s.first?.sizeThatFits(platz(p)) ?? .zero }
+  func placeSubviews(in r: CGRect, proposal p: ProposedViewSize, subviews s: Subviews, cache: inout ()) { s.first?.place(at: r.origin, proposal: ProposedViewSize(r.size)) }
 }
 
 /// Kapsel mit Text und Pfeil, öffnet eine Liste.

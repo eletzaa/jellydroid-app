@@ -109,6 +109,32 @@ struct Titelbild: View {
     Bild(url, ersatz: ersatz)
       .mask { LinearGradient(stops: s, startPoint: .top, endPoint: .bottom) }
       .overlay { LinearGradient(stops: [.init(color: Color(argb: 0x8008_0C14), location: 0), .init(color: Color(argb: 0x0008_0C14), location: 0.26)], startPoint: .top, endPoint: .bottom).allowsHitTesting(false) }
+      .modifier(UhrHell())
+  }
+}
+
+/// Solange die Ansicht unter Uhr und Akku liegt, sind beide hell.
+struct UhrHell: ViewModifier {
+  @State private var id = UUID()
+  @State private var oben = false
+  @State private var da = false
+  func body(content: Content) -> some View {
+    content
+      .onGeometryChange(for: Bool.self) { g in
+        let r = g.frame(in: .global)
+        return r.maxY > 36 && r.minY < 36
+      } action: {
+        oben = $0
+        wege.uhr(id, hell: da && oben)
+      }
+      .onAppear {
+        da = true
+        wege.uhr(id, hell: oben)
+      }
+      .onDisappear {
+        da = false
+        wege.uhr(id, hell: false)
+      }
   }
 }
 

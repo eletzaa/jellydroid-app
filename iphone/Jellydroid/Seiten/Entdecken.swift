@@ -127,15 +127,12 @@ struct SucheSeite: View {
     laedt = true
     if w != q || !da.isEmpty { await pause(0.3) }
     if Task.isCancelled { return }
-    async let a: Void = {
-      let l = app.jf.loggedIn ? (try? await app.jf.search(w)) ?? [] : []
-      if !Task.isCancelled { da = l }
-    }()
-    async let b: Void = {
-      let l = app.seerr.loggedIn ? (try? await app.seerr.search(w)) ?? [] : []
-      if !Task.isCancelled { fehlt = l }
-    }()
-    _ = await (a, b)
+    async let a = app.jf.loggedIn ? (try? await app.jf.search(w)) ?? [] : []
+    async let b = app.seerr.loggedIn ? (try? await app.seerr.search(w)) ?? [] : []
+    let l = await a
+    if !Task.isCancelled { da = l }
+    let m = await b
+    if !Task.isCancelled { fehlt = m }
     if !Task.isCancelled { laedt = false }
   }
 

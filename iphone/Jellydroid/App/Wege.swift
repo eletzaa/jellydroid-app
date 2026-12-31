@@ -33,6 +33,13 @@ final class Wege {
   }
   private(set) var nachOben: Rollwunsch?
 
+  @ObservationIgnored private var helleUhr = Set<UUID>()
+  var uhrHell: Bool { !helleUhr.isEmpty }
+  func uhr(_ id: UUID, hell: Bool) {
+    if hell { helleUhr.insert(id) } else { helleUhr.remove(id) }
+    Fenster.wurzel?.neu()
+  }
+
   func tipp(_ i: Int) {
     if reiter == i, pfade[i].isEmpty {
       nachOben = Rollwunsch(reiter: i)

@@ -71,7 +71,7 @@ def antwort(p, q):
     if p == '/UserItems/Resume':
         return liste([FOLGEN[10], VON['meer']])
     if p == '/Shows/NextUp':
-        return liste([FOLGEN[10] if w('SeriesId') else FOLGEN[11]])
+        return liste([FOLGEN[10]] if w('SeriesId') else [])
     if p.endswith('/Similar'):
         return liste([VON['neon'], VON['see'], VON['stadt']])
     if p == '/Genres':
@@ -105,7 +105,8 @@ class H(http.server.BaseHTTPRequestHandler):
             self.send_header(k, v)
         self.end_headers()
         try:
-            self.wfile.write(b)
+            if self.command != 'HEAD':
+                self.wfile.write(b)
         except (BrokenPipeError, ConnectionResetError):
             pass
 
@@ -124,10 +125,20 @@ class H(http.server.BaseHTTPRequestHandler):
             g = film.stat().st_size
             r = re.match(r'bytes=(\d+)-(\d*)', self.headers.get('Range', ''))
             a, e = (int(r[1]), min(int(r[2] or g - 1), g - 1)) if r else (0, g - 1)
-            e = min(e, a + (8 << 20)) if r else e
+            self.send_response(206 if r else 200)
+            for k, v in {'Content-Type': 'video/mp4', 'Content-Length': str(e - a + 1), 'Accept-Ranges': 'bytes', **({'Content-Range': f'bytes {a}-{e}/{g}'} if r else {})}.items():
+                self.send_header(k, v)
+            self.end_headers()
+            print(self.command, self.path.split('?')[0], a, e, flush=True)
             with film.open('rb') as f:
                 f.seek(a)
-                return self.gib(206 if r else 200, 'video/mp4', f.read(e - a + 1), {'Accept-Ranges': 'bytes', **({'Content-Range': f'bytes {a}-{e}/{g}'} if r else {})})
+                try:
+                    while a <= e and self.command != 'HEAD' and (b := f.read(min(1 << 18, e - a + 1))):
+                        self.wfile.write(b)
+                        a += len(b)
+                except (BrokenPipeError, ConnectionResetError):
+                    self.close_connection = True
+            return
         time.sleep(verzug)
         j = antwort(u.path, parse_qs(u.query)) if self.command == 'GET' or '/PlaybackInfo' in u.path or u.path == '/QuickConnect/Initiate' else {}
         self.gib(404 if j is None else 200, 'application/json', json.dumps(j).encode())

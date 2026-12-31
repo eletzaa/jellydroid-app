@@ -12,7 +12,7 @@ Eigene App für Filme und Serien aus Jellyfin, mit eigenem Player, Downloads, An
 
 **[Jellydroid für Android herunterladen](https://github.com/eletzaa/jellydroid-app/raw/main/ausgabe/Jellydroid.apk)** (APK, 44 MB)
 
-Die App braucht Android 8 oder iOS 16 und einen eigenen Jellyfin-Server. Seerr und der Jellydroid-Fernseher sind optional.
+Die App braucht Android 8 oder iOS 18 und einen eigenen Jellyfin-Server. Seerr und der Jellydroid-Fernseher sind optional.
 
 ## Funktionen
 
@@ -70,13 +70,13 @@ Die Bilder zeigen die echte App im iPhone-Simulator mit Platzhaltern statt echte
 
 | Ordner | Inhalt |
 |---|---|
-| `lib/core` | Jellyfin, Seerr, Fernseher, Chromecast, Downloads, Mitteilungen |
+| `iphone` | iPhone-App in SwiftUI mit Xcode-Projekt, Tests und Prüfungen im Simulator |
+| `lib/core` | Android-App (Flutter): Jellyfin, Seerr, Fernseher, Chromecast, Downloads, Mitteilungen |
 | `lib/player` | Ablauf der Wiedergabe, Untertitel, Kanal zum Player des Systems |
 | `lib/pages` | Seiten der App |
 | `lib/ui` | Farben, Maße und Bausteine der Oberfläche. Neue Seiten nehmen nur diese |
-| `ios/Runner/Player.swift` | Player am iPhone (AVPlayer, AirPlay, Bild in Bild) |
 | `android/…/PlayerBridge.kt` | Player auf Android (Media3 ExoPlayer) |
-| `integration_test` | Player-Test mit echten Dateien, läuft auf GitHub in Simulator und Emulator |
+| `integration_test` | Player-Test mit echten Dateien, läuft auf GitHub im Emulator |
 | `docs/bilder` | Screenshots für dieses README |
 
 ## Bauen
@@ -85,7 +85,7 @@ Flutter 3.50.4, danach:
 
 - Tests: `flutter analyze && flutter test`
 - Android: `flutter build apk --release --target-platform android-arm64`. Signiert mit demselben Schlüssel wie der Launcher, siehe [BAUEN.md](https://github.com/eletzaa/jellydroidtv/blob/main/BAUEN.md)
-- iPhone: `flutter build ios` auf einem Mac oder über GitHub, siehe [TESTFLIGHT.md](TESTFLIGHT.md)
+- iPhone: `iphone/Jellydroid.xcodeproj` in Xcode 26 öffnen oder über GitHub bauen, siehe [TESTFLIGHT.md](TESTFLIGHT.md)
 
 ## Lizenz
 

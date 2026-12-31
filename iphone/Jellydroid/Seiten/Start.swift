@@ -60,7 +60,7 @@ struct StartSeite: View {
       }
       .frame(height: 500)
       .overlay(alignment: .topTrailing) {
-        GlasGruppe(abstand: 8) {
+        GlasGruppe(abstand: 8, bild: true) {
           HStack(spacing: 4) {
             GeraeteKnopf(bild: true)
             ProfilKnopf()

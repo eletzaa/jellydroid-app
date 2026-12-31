@@ -75,14 +75,14 @@ struct Ic: View {
   private static var fertig: [String: Path] = [:]
   private static func pfad(_ n: String) -> Path {
     if let p = fertig[n] { return p }
-    let alles = CGMutablePath()
+    var alles: CGPath = CGMutablePath()
     for (breite, voll, text) in teile[n] ?? [] {
       let p = lies(text)
-      if voll { alles.addPath(p.normalized(using: .evenOdd)) }
-      if breite > 0 { alles.addPath(p.copy(strokingWithWidth: breite, lineCap: .round, lineJoin: .round, miterLimit: 4)) }
+      if voll { alles = alles.union(p, using: .evenOdd) }
+      if breite > 0 { alles = alles.union(p.copy(strokingWithWidth: breite, lineCap: .round, lineJoin: .round, miterLimit: 4).normalized(using: .winding), using: .evenOdd) }
     }
     // Dreiecke sitzen nach dem Schwerpunkt
-    let p = Path(alles.normalized(using: .winding)).applying(.init(translationX: n == "play" ? 0.96 : 0, y: 0))
+    let p = Path(alles).applying(.init(translationX: n == "play" ? 0.96 : 0, y: 0))
     fertig[n] = p
     return p
   }

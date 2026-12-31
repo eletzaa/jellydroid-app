@@ -58,7 +58,7 @@ struct DetailSeite: View {
     Seite(oben: false) {
       Titelbild(url: m.backdrop, ersatz: m.image).frame(height: bild).padding(.bottom, -54)
         .overlay(alignment: .top) {
-          GlasGruppe {
+          GlasGruppe(bild: true) {
             HStack {
               Rund("back", "Zurück", ic: 20, bild: true) { zurueck() }
               Spacer()

@@ -46,6 +46,7 @@ final class Seiten: Demo {
     bild("entdecken-unten")
     reiter("Mediathek")
     bild("mediathek", nach: 2)
+    knopf("Merkliste").swipeLeft()
     tippe("Downloads")
     bild("downloads")
     reiter("Fernseher")
@@ -82,6 +83,7 @@ final class Seiten: Demo {
 
   func testSuche() {
     starte()
+    XCTAssertTrue(knopf("Weiterschauen").waitForExistence(timeout: 20))
     reiter("Entdecken")
     tippe("Suchen")
     bild("suche-leer", nach: 2)
