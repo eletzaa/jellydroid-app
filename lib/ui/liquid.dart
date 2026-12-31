@@ -36,6 +36,9 @@ abstract class _NativState<T extends StatefulWidget> extends State<T> {
 
   /// Reagiert sofort und lässt die Seite trotzdem rollen.
   bool get rollbar => false;
+
+  /// iOS ändert den Zustand beim Tippen selbst, danach gilt wieder der von Flutter.
+  bool get gleicht => rollbar;
   List<(String, double)> get symbole => const [];
   Map<String, Object?> zustand(Map<String, Uint8List> bilder);
   void getippt(int n) {}
@@ -151,8 +154,12 @@ abstract class _NativState<T extends StatefulWidget> extends State<T> {
                 if (c.method == 'lang') return gehalten();
                 if (c.method != 'tipp') return;
                 if (!rollbar || !_rollt) getippt(c.arguments as int);
-                _zuletzt = rollbar ? null : _zuletzt;
-                if (rollbar) _schicken();
+                if (!gleicht) return;
+                // Erst nach dem Neuzeichnen, sonst springt iOS kurz auf den alten Stand zurück
+                await SchedulerBinding.instance.endOfFrame;
+                if (!mounted) return;
+                _zuletzt = null;
+                _schicken();
               });
             _schicken();
             SchedulerBinding.instance.addPostFrameCallback((_) => SchedulerBinding.instance.scheduleFrameCallback((_) {
@@ -228,8 +235,9 @@ class GlasSchalter extends StatefulWidget {
 class _GlasSchalterState extends _NativState<GlasSchalter> {
   @override
   String get art => 'glasschalter';
+  // Nicht rollbar: Sonst melden der Schalter und seine Zeile denselben Tipp
   @override
-  bool get rollbar => true;
+  bool get gleicht => true;
   @override
   void getippt(int n) => widget.onChange(n == 1);
   @override
