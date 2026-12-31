@@ -117,7 +117,7 @@ jobs:
       - id: teile
         env:
           TEST: ${{ inputs.test }}
-        run: echo "teile=$(python3 -c 'import json,os; t=os.environ["TEST"]; print(json.dumps(t.split() if t else ["Tests Bedienung/Abspielen", "Bedienung/Seiten"]))')" >> $GITHUB_OUTPUT
+        run: echo "teile=$(python3 -c 'import json,os; t=os.environ["TEST"]; print(json.dumps(t.split() if t else ["Tests Bedienung/Abspielen", "Bedienung/Seiten", "Bedienung/Uebergang"]))')" >> $GITHUB_OUTPUT
 
   iosTest:
     name: iPhone ${{ matrix.teil }}
@@ -150,12 +150,25 @@ jobs:
           TEIL: ${{ matrix.teil }}
         run: |
           set -o pipefail
+          tool/testfilme.sh $RUNNER_TEMP/filme > /dev/null
+          nohup python3 tool/server.py $RUNNER_TEMP/filme 9123 > /dev/null 2>&1 &
           nohup python3 tool/demo.py 9124 $RUNNER_TEMP/film.mp4 > $RUNNER_TEMP/demo.log 2>&1 &
           export TEST_RUNNER_BILDER=$RUNNER_TEMP/bilder
+          if [[ $TEIL == *Uebergang* ]]; then
+            xcrun simctl io $SIM recordVideo --codec h264 $RUNNER_TEMP/lauf.mp4 2> $RUNNER_TEMP/film.log & F=$!
+            until grep -q started $RUNNER_TEMP/film.log; do sleep 0.05; done
+            python3 -c 'import time; print(time.time())' > $RUNNER_TEMP/anfang
+            trap "kill -INT $F; wait $F" EXIT
+          fi
           xcodebuild test-without-building -xctestrun $RUNNER_TEMP/bau/Products/*.xctestrun -destination "id=$SIM" -parallel-testing-enabled NO $(printf -- '-only-testing:%s ' $TEIL) 2>&1 | tee $RUNNER_TEMP/test.log | grep -E "Test (Case|case|run|Suite)|error:|✘|✔|EXECUTE|Fatal" | head -200
       - name: Bilder ins Log
         if: ${{ !cancelled() }}
         run: |
+          if [ -f $RUNNER_TEMP/bilder/marken.txt ]; then
+            while read n t; do
+              ffmpeg -nostdin -y -loglevel error -ss $(python3 -c "print(max(0, $t - $(cat $RUNNER_TEMP/anfang)))") -t 1.8 -i $RUNNER_TEMP/lauf.mp4 -vf "fps=20,scale=200:-1,tile=9x4" -frames:v 1 -q:v 4 $RUNNER_TEMP/klein.jpg && echo "BILD film-$n $(base64 < $RUNNER_TEMP/klein.jpg | tr -d '\n')"
+            done < $RUNNER_TEMP/bilder/marken.txt
+          fi
           for f in $RUNNER_TEMP/bilder/*.png; do
             [ -f "$f" ] || continue
             ffmpeg -y -loglevel error -i "$f" -vf scale=420:-1 -q:v 4 $RUNNER_TEMP/klein.jpg && echo "BILD $(basename "$f" .png) $(base64 < $RUNNER_TEMP/klein.jpg | tr -d '\n')"

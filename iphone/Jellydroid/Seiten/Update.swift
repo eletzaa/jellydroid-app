@@ -153,7 +153,7 @@ struct FunktionenSeite: View {
     var body: some View {
       let t = text.trimmingCharacters(in: .whitespaces)
       VStack(spacing: 12) {
-        Feld(label: label, text: $text) { onDone(t) }
+        Feld(label: label, text: $text, onDone: { onDone(t) })
         if t != alt, !t.isEmpty { Knopf("Übernehmen", icon: "check", primary: true) { onDone(t) } }
       }
       .padding(EdgeInsets(top: 14, leading: 16, bottom: 16, trailing: 16))

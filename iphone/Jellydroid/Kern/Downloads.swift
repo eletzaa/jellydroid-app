@@ -244,11 +244,8 @@ final class Downloads {
   static func remux(_ von: URL, _ nach: URL) async -> Bool {
     try? FileManager.default.removeItem(at: nach)
     guard let e = AVAssetExportSession(asset: AVURLAsset(url: von), presetName: AVAssetExportPresetPassthrough) else { return false }
-    e.outputURL = nach
-    e.outputFileType = .mp4
     e.shouldOptimizeForNetworkUse = true
-    await e.export()
-    return e.status == .completed
+    return (try? await e.export(to: nach, as: .mp4)) != nil
   }
 
   // Bedienen

@@ -352,7 +352,7 @@ private struct Folgen: View {
       ScrollView {
         LazyVStack(spacing: 4) {
           ForEach(l) { e in
-            Bildzeile(image: e.image, title: "\(e.episode.map { "\($0). " } ?? "")\(e.name)", sub: e.minuten > 0 ? "\(e.minuten) Min" : "", jetzt: e.id == play.item?.id, onTap: { onPick(e) }) { if e.played { Gesehen().ecke(.topTrailing, 6) } }
+            Bildzeile(image: e.image, title: "\(e.episode.map { "\($0). " } ?? "")\(e.name)", sub: e.minuten > 0 ? "\(e.minuten) Min" : "", jetzt: e.id == play.item?.id, onTap: { onPick(e) }, auf: { if e.played { Gesehen().ecke(.topTrailing, 6) } })
           }
         }
         .padding(EdgeInsets(top: 0, leading: 16, bottom: 20, trailing: 16))

@@ -93,13 +93,13 @@ struct KontenSeite: View {
     let j = jf.trimmingCharacters(in: .whitespaces), s = sr.trimmingCharacters(in: .whitespaces), rand = EdgeInsets(top: 0, leading: 20, bottom: 14, trailing: 20)
     Seite(schmal: true) {
       Unterkopf("Konten")
-      Feld(label: "Jellyfin", text: $jf, hint: "https://", adresse: true) { Task { await speichern(true) } }.padding(rand)
+      Feld(label: "Jellyfin", text: $jf, hint: "https://", adresse: true, onDone: { Task { await speichern(true) } }).padding(rand)
       Kasten {
         Zeile("Angemeldet als", value: app.jf.loggedIn ? app.jf.userName : "Niemand", onTap: { if app.jf.loggedIn { zeigeBlatt { Profile() } } else { seite(.anmelden("")) } })
         Zeile("Verbindung", onTap: { Task { await app.home(force: true) } }) { Verbunden(ok: app.jf.loggedIn && app.jfOk != false) }
       }
       if j != app.jf.url { Knopf("Adresse speichern", icon: "check", primary: true, busy: prueft) { Task { await speichern(true) } }.frame(maxWidth: .infinity).padding(.bottom, 26) }
-      Feld(label: "Seerr", text: $sr, hint: "https://", adresse: true) { Task { await speichern(false) } }.padding(rand)
+      Feld(label: "Seerr", text: $sr, hint: "https://", adresse: true, onDone: { Task { await speichern(false) } }).padding(rand)
       Kasten { Zeile("Verbindung", onTap: { Task { await app.discover(force: true) } }) { Verbunden(ok: app.seerr.loggedIn && app.srOk != false) } }
       if s != app.seerr.url || (!app.seerr.loggedIn && !s.isEmpty) {
         Knopf(s == app.seerr.url ? "Bei Seerr anmelden" : "Adresse speichern", icon: "check", primary: true, busy: prueft) { Task { await speichern(false) } }.frame(maxWidth: .infinity).padding(.bottom, 26)

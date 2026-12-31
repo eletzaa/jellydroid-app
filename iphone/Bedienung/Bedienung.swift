@@ -124,26 +124,66 @@ final class Seiten: Demo {
   }
 }
 
+/// Seitenwechsel, während der Simulator gefilmt wird. Die Zeiten stehen in marken.txt, daraus entstehen Bildstreifen.
+final class Uebergang: Demo {
+  private func marke(_ n: String) {
+    guard let ordner = ProcessInfo.processInfo.environment["BILDER"] else { return }
+    let u = URL(fileURLWithPath: ordner).appendingPathComponent("marken.txt"), alt = (try? String(contentsOf: u, encoding: .utf8)) ?? ""
+    try? (alt + "\(n) \(Date().timeIntervalSince1970)\n").write(to: u, atomically: true, encoding: .utf8)
+  }
+
+  func testWechsel() {
+    starte(["JD_TV": "1"])
+    XCTAssertTrue(knopf("Details").waitForExistence(timeout: 20))
+    warte(4)
+    for r in 1...2 {
+      marke("hin\(r)")
+      tippe("Details")
+      XCTAssertTrue(knopf("Zurück").waitForExistence(timeout: 8))
+      warte(1.5)
+      marke("her\(r)")
+      tippe("Zurück")
+      warte(1.5)
+    }
+    marke("blatt")
+    tippe("Abspielen auf")
+    warte(1.5)
+    marke("zu")
+    tippe("Schließen")
+    warte(1.5)
+    marke("reiter")
+    reiter("Mediathek")
+    warte(1.5)
+    marke("suche")
+    tippe("Suchen")
+    warte(1.5)
+  }
+}
+
 final class Abspielen: Demo {
+  /// Die Bedienung blendet nach fünf Sekunden aus, dann holt ein Tipp in die Mitte sie zurück.
+  private func tippe(_ n: String, bis da: String) {
+    for _ in 1...5 {
+      if !knopf(n).exists { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).tap() }
+      if knopf(n).waitForExistence(timeout: 3) { knopf(n).tap() }
+      if knopf(da).waitForExistence(timeout: 3) { return }
+    }
+    XCTFail("„\(n)“ öffnet „\(da)“ nicht")
+  }
+
   func testPlayer() {
     starte()
     tippe("Weiterschauen")
-    let mitte = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
     bild("player", nach: 6)
-    if !knopf("Einstellungen").exists { mitte.tap() }
-    tippe("Einstellungen")
+    tippe("Einstellungen", bis: "Schließen")
     bild("player-einstellungen")
     tippe("Schließen")
-    if !knopf("Folgen").exists { mitte.tap() }
-    tippe("Folgen")
+    tippe("Folgen", bis: "Schließen")
     bild("player-folgen")
     tippe("Schließen")
-    if !knopf("Pause").exists { mitte.tap() }
-    tippe("Pause")
-    XCTAssertTrue(knopf("Abspielen").waitForExistence(timeout: 5))
+    tippe("Pause", bis: "Abspielen")
     bild("player-pause")
-    tippe("Zurück")
-    XCTAssertTrue(knopf("Profil und Einstellungen").waitForExistence(timeout: 8))
+    tippe("Zurück", bis: "Profil und Einstellungen")
     bild("nach-player")
   }
 }

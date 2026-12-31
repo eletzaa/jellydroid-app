@@ -78,7 +78,7 @@ struct SucheSeite: View {
       GlasGruppe(abstand: 14) {
         HStack(spacing: 10) {
           Rund("back", "Zurück", ic: 20) { zurueck() }
-          Feld(text: $text, hint: "Filme, Serien, Personen", auto: q.isEmpty, suche: true, h: 48, taste: .search) { app.searched(wort) }
+          Feld(text: $text, hint: "Filme, Serien, Personen", auto: q.isEmpty, suche: true, h: 48, taste: .search, onDone: { app.searched(wort) })
         }
       }
       .padding(EdgeInsets(top: 6, leading: 14, bottom: 14, trailing: 16))

@@ -69,7 +69,7 @@ private struct SeerrPasswort: View {
     Blattrahmen("Bei Seerr anmelden") {
       VStack(spacing: 14) {
         Feld(label: "Benutzer", text: $u, taste: .next, inhalt: .username)
-        Feld(label: "Passwort", text: $p, passwort: true, taste: .go, inhalt: .password) { los() }
+        Feld(label: "Passwort", text: $p, passwort: true, taste: .go, inhalt: .password, onDone: { los() })
         Knopf("Anmelden", icon: "check", primary: true, wide: true, busy: busy) { los() }
       }
     }
