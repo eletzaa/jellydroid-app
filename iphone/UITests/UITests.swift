@@ -79,8 +79,8 @@ final class PageUITests: Demo {
     tapButton("Staffel 1")
     expectText("1. Funkstille")
     picture("detail-season1")
-    // Back from the left edge
-    app.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
+    // Back from the left edge. Slow like a finger, a quick drag got lost on busy test machines
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)), withVelocity: .slow, thenHoldForDuration: 0.1)
     XCTAssertTrue(buttonNamed("Serie").waitForExistence(timeout: 5))
     tapButton("Zurück")
     XCTAssertTrue(buttonNamed("Profil und Einstellungen").waitForExistence(timeout: 5))
@@ -190,51 +190,5 @@ final class PlaybackUITests: Demo {
     tapButton("Zurück")
     XCTAssertTrue(buttonNamed("Profil und Einstellungen").waitForExistence(timeout: 8))
     picture("after-player")
-  }
-}
-
-final class SwipeProbe: Demo {
-  func testSwipe() {
-    let path = (ProcessInfo.processInfo.environment["SCREENSHOTS"] ?? "/tmp") + "/trace.txt"
-    launchDemo(["JD_TV": "1", "JD_TRACE": path])
-    tapButton("Details")
-    expectText("Nordlicht")
-    tapButton("Serie")
-    var seen = 0
-    for i in 0..<15 {
-      let variant = i % 3
-      XCTAssertTrue(buttonNamed("Staffel 2").waitForExistence(timeout: 12))
-      pauseFor(1)
-      if variant != 1 {
-        tapButton("Laden")
-        pauseFor(1.2)
-        app.swipeDown(velocity: .fast)
-      }
-      app.swipeUp()
-      if variant != 0 {
-        tapButton("Staffel 2")
-        pauseFor(1.2)
-        tapButton("Staffel 1")
-        expectText("1. Funkstille")
-      }
-      pauseFor(1.2)
-      app.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
-      let ok = buttonNamed("Serie").waitForExistence(timeout: 5)
-      print("TRACE swipe \(i) variant \(variant) ok \(ok)")
-      let l = ((try? String(contentsOfFile: path, encoding: .utf8)) ?? "").split(separator: "\n")
-      l.dropFirst(seen).suffix(ok ? 3 : 40).forEach { print("TRACE   ", $0) }
-      seen = l.count
-      if !ok {
-        picture("stuck-\(i)", afterDelay: 0)
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
-        let again = buttonNamed("Serie").waitForExistence(timeout: 5)
-        print("TRACE second swipe ok \(again)")
-        let l = ((try? String(contentsOfFile: path, encoding: .utf8)) ?? "").split(separator: "\n")
-        l.dropFirst(seen).forEach { print("TRACE   ", $0) }
-        seen = l.count
-        if !again { app.swipeDown(); app.swipeDown(); tapButton("Zurück") }
-      }
-      tapButton("Serie")
-    }
   }
 }

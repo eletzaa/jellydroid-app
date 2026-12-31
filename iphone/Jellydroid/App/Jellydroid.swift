@@ -150,22 +150,6 @@ extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
     super.viewDidLoad()
     interactivePopGestureRecognizer?.delegate = self
     if #available(iOS 26.0, *) { interactiveContentPopGestureRecognizer?.delegate = self }
-    interactivePopGestureRecognizer?.addTarget(self, action: #selector(traceState))
-    if #available(iOS 26.0, *) { interactiveContentPopGestureRecognizer?.addTarget(self, action: #selector(traceState)) }
   }
-  @objc func traceState(_ g: UIGestureRecognizer) { if g.state != .changed { traceLine("state \(type(of: g)) \(g.state.rawValue)") } }
-  public func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive t: UITouch) -> Bool {
-    traceLine("touch \(type(of: g)) enabled \(g.isEnabled) x \(t.location(in: nil).x) pages \(viewControllers.count) moving \(transitionCoordinator != nil) presented \(view.window?.rootViewController?.presentedViewController != nil) view \(t.view.map { String(describing: type(of: $0)) } ?? "-") others \((t.gestureRecognizers ?? []).map { "\(type(of: $0)):\($0.state.rawValue)" })")
-    return true
-  }
-  public func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
-    traceLine("begin \(type(of: g)) pages \(viewControllers.count) moving \(transitionCoordinator != nil)")
-    return viewControllers.count > 1
-  }
-}
-
-func traceLine(_ s: String) {
-  guard let p = ProcessInfo.processInfo.environment["JD_TRACE"] else { return }
-  let line = Data("\(Date().timeIntervalSince1970) \(s)\n".utf8)
-  if let h = FileHandle(forWritingAtPath: p) { h.seekToEndOfFile(); h.write(line); try? h.close() } else { try? line.write(to: URL(fileURLWithPath: p)) }
+  public func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool { viewControllers.count > 1 }
 }
