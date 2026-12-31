@@ -67,7 +67,7 @@ struct ListRow<R: View>: View {
       right
       if R.self == EmptyView.self, chevron, onTap != nil { Ic("chevR", size: 14).foregroundStyle(f.a(0.5)) }
     }
-    .padding(.horizontal, 18).padding(.vertical, 3).frame(minHeight: Metrics.rowView)
+    .padding(.horizontal, 18).padding(.vertical, 3).frame(minHeight: Metrics.rowHeight)
   }
 }
 
@@ -310,7 +310,7 @@ struct PanelField: View {
   var passwordText = false
   var auto = false
   var addressText = false
-  var searchNow = false
+  var isSearch = false
   var h = 52.0
   var pressKey = SubmitLabel.done
   var contentView: UITextContentType?
@@ -323,7 +323,7 @@ struct PanelField: View {
     VStack(alignment: .leading, spacing: 8) {
       if let label { Text(label).txt(14, line: 20, f.dim).padding(.leading, 20).accessibilityHidden(true) }
       HStack(spacing: 10) {
-        if searchNow { Ic("search", size: 19).foregroundStyle(f.ink).padding(.leading, 16) }
+        if isSearch { Ic("search", size: 19).foregroundStyle(f.ink).padding(.leading, 16) }
         Group {
           let p = Text(hint).foregroundStyle(f.a(0.5))
           if passwordText { SecureField("", text: $text, prompt: p) } else { TextField("", text: $text, prompt: p) }
@@ -332,12 +332,12 @@ struct PanelField: View {
         .onSubmit { onDone?() }
         .onChange(of: text) { onChange?() }
         .accessibilityLabel(label ?? hint)
-        .padding(.leading, searchNow ? 0 : 20)
-        if searchNow, !text.isEmpty {
+        .padding(.leading, isSearch ? 0 : 20)
+        if isSearch, !text.isEmpty {
           Pressing(label: "Löschen", onTap: { text = "" }) { Ic("close", size: 13).foregroundStyle(f.ink).frame(width: 28, height: 28).background(f.a(0.16), in: Circle()).padding(10) }
         }
       }
-      .padding(.trailing, searchNow && !text.isEmpty ? 0 : 20).frame(minHeight: h)
+      .padding(.trailing, isSearch && !text.isEmpty ? 0 : 20).frame(minHeight: h)
       .contentShape(Capsule())
       .onTapGesture { focusField = true }
       .glassSurface(Capsule(), darkGlass: f.dark)

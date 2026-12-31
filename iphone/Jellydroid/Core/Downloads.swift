@@ -40,7 +40,7 @@ final class Download: Identifiable {
 
   convenience init?(json j: J) {
     guard j["media"]["id"].str != nil else { return nil }
-    self.init(Media(json: j["media"]), j["q"].int ?? 0, size: j["size"].int ?? 0, manual: !(j["manual"].activeIds && !j["manual"].bool))
+    self.init(Media(json: j["media"]), j["q"].int ?? 0, size: j["size"].int ?? 0, manual: !(j["manual"].exists && !j["manual"].bool))
     state = j["state"].str ?? "fehler"
     file = j["file"].str ?? ""
     progress = j["progress"].num ?? 0

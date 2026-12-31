@@ -42,7 +42,7 @@ struct SheetFrame<F: View, I: View, U: View>: View {
     }
     .ignoresSafeArea(.container, edges: .bottom)
     .environment(\.onGlass, true)
-    .environment(\.innerRadius, max(Metrics.boxView, r - 16))
+    .environment(\.innerRadius, max(Metrics.boxRadius, r - 16))
     .foregroundStyle(f.ink)
     .dropdownLayer()
     .presentationDetents([.height(heightValue - AppWindow.bottomInset)])

@@ -147,7 +147,7 @@ final class Tv {
   var link = TvLink.none
   var state = J(nil)
   var connected: Bool { link == .connected }
-  var on: Bool { !(state["tv"]["on"].reply && !state["tv"]["on"].bool) }
+  var on: Bool { !(state["tv"]["on"].exists && !state["tv"]["on"].bool) }
   var allKeys: Bool { state["tv"]["keys"].str == "all" }
   var volume: Int? { state["vol"]["level"].int }
   var muted: Bool { state["vol"]["mute"].bool }
@@ -342,7 +342,7 @@ final class Tv {
 
   private func setState(_ s: J) {
     state = s
-    player = s["player"].reply ? TvPlayer(j: s["player"]) : nil
+    player = s["player"].exists ? TvPlayer(j: s["player"]) : nil
   }
 
   /// Changes part of state before the TV reports it.

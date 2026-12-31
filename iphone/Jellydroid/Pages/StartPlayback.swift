@@ -141,7 +141,7 @@ struct DeviceList: View {
       if !tv.paired {
         PillButton("Fernseher verbinden", icon: "plus") {
           router.sheetItem = nil
-          router.present(.pairTv)
+          router.present(.pairing)
         }
         .padding(.top, 18)
       }

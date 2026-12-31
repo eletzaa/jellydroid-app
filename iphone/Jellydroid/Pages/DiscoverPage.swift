@@ -39,9 +39,9 @@ struct DiscoverPage: View {
           DeviceButton()
           ProfileButton()
         }
-        SearchFieldButton(text: "Filme, Serien, Personen") { push(.searchNow("")) }.padding(EdgeInsets(top: 0, leading: 20, bottom: 10, trailing: 20))
+        SearchFieldButton(text: "Filme, Serien, Personen") { push(.search("")) }.padding(EdgeInsets(top: 0, leading: 20, bottom: 10, trailing: 20))
         Chips(names: ["Alle", "Filme", "Serien"], current: filterIndex) { filterIndex = $0 }
-        ForEach(l) { b in MediaRow(b.id, onTap: b.requestTitles ? { push(.requestTitles) } : nil) { ForEach(b.heading) { MediaTile(m: $0, w: b.w) } } }
+        ForEach(l) { b in MediaRow(b.id, onTap: b.requestTitles ? { push(.requests) } : nil) { ForEach(b.heading) { MediaTile(m: $0, w: b.w) } } }
         if l.isEmpty { if app.loadingDisc { LoadingView() } else { EmptyState("compass", "Hier gibt es noch nichts") } }
       }
     }
@@ -78,7 +78,7 @@ struct SearchPage: View {
       GlassGroup(gapWidth: 14) {
         HStack(spacing: 10) {
           RoundButton("back", "Zurück", ic: 20) { goBack() }
-          PanelField(text: $text, hint: "Filme, Serien, Personen", auto: q.isEmpty, searchNow: true, h: 48, pressKey: .search, onDone: { app.searched(queryText) })
+          PanelField(text: $text, hint: "Filme, Serien, Personen", auto: q.isEmpty, isSearch: true, h: 48, pressKey: .search, onDone: { app.searched(queryText) })
         }
       }
       .padding(EdgeInsets(top: 6, leading: 14, bottom: 14, trailing: 16))

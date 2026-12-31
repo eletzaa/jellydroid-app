@@ -16,7 +16,7 @@ struct LibraryPage: View {
     let t = router.librarySection, extra = t == 3 ? app.markedMissing : [], allOf = extra + (l ?? [])
     ScrollPage(onRefresh: { await loadContent() }, onReachEnd: { Task { await loadContent(proceed: true) } }) {
       PageHeader("Mediathek") {
-        RoundButton("search", "Suchen") { push(.searchNow("")) }
+        RoundButton("search", "Suchen") { push(.search("")) }
         DeviceButton()
         ProfileButton()
       }

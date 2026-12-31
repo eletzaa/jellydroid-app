@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ProfileButton: View {
   var body: some View {
-    Pressing(label: "Profil und Einstellungen", scale: 1.1, onTap: { push(.settingsList) }) {
+    Pressing(label: "Profil und Einstellungen", scale: 1.1, onTap: { push(.settings) }) {
       Avatar(app.jf.userName, 44, image: app.jf.loggedIn ? app.jf.profileImage(app.jf.userId) : nil).frame(width: Metrics.tapTarget, height: Metrics.tapTarget)
     }
   }

@@ -58,11 +58,11 @@ struct DetailPage: View {
     ScrollPage(topInset: false) {
       HeroImage(url: m.backdrop, fallback: m.image).frame(height: heroHeight).padding(.bottom, -54)
         .overlay(alignment: .top) {
-          GlassGroup(heroHeight: true) {
+          GlassGroup(picture: true) {
             HStack {
-              RoundButton("back", "Zurück", ic: 20, heroHeight: true) { goBack() }
+              RoundButton("back", "Zurück", ic: 20, picture: true) { goBack() }
               Spacer()
-              if !isMissing { DeviceButton(heroHeight: true) }
+              if !isMissing { DeviceButton(picture: true) }
             }
           }
           .padding(.horizontal, 14).padding(.top, AppWindow.topInset + 4)
@@ -117,7 +117,7 @@ struct DetailPage: View {
       VStack(spacing: 0) {
         if isMissing {
           if let s = m.statusLabel, m.seerr != 4, m.requestStatus != 3 {
-            PillButton(s, icon: "clock", wide: true) { push(.requestTitles) }
+            PillButton(s, icon: "clock", wide: true) { push(.requests) }
           } else {
             PillButton("Anfragen", icon: "plus", primary: true, wide: true) { showRequestSheet(m) }
           }
@@ -173,7 +173,7 @@ struct DetailPage: View {
   private var castRow: some View {
     MediaRow("Besetzung") {
       ForEach(persons, id: \.self) { p in
-        Pressing(label: p.name, onTap: { push(.searchNow(p.name)) }) {
+        Pressing(label: p.name, onTap: { push(.search(p.name)) }) {
           VStack(spacing: 8) {
             Avatar(p.name, 64, image: p.image, twoLines: true)
             Text(p.name).txt(13, line: 17, f.dim).lineLimit(2).multilineTextAlignment(.center)

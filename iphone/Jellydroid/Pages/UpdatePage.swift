@@ -25,7 +25,7 @@ struct UpdatePage: View {
       if !newFeatures.isEmpty { RowBox(title: "Neu in V\(v ?? "")") { ForEach(newFeatures, id: \.self) { ListRow($0) } } }
       if isInstalling { progressRow } else { versionPicker(v) }
       if !isInstalling, update.openCount > 0 {
-        RowBox(title: update.finishedVersion.map { "V\($0) ist installiert" } ?? "Einrichtung") { ListRow("Noch nicht eingerichtet", value: update.openCount == 1 ? "1 Funktion" : "\(update.openCount) Funktionen", onTap: { push(.featureList) }) }.padding(.top, 26)
+        RowBox(title: update.finishedVersion.map { "V\($0) ist installiert" } ?? "Einrichtung") { ListRow("Noch nicht eingerichtet", value: update.openCount == 1 ? "1 Funktion" : "\(update.openCount) Funktionen", onTap: { push(.features) }) }.padding(.top, 26)
       }
     }
     .task { _ = await update.searchNow() }

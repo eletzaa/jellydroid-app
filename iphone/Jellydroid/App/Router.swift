@@ -2,13 +2,13 @@ import SwiftUI
 
 /// Subpages that are pushed onto the stack of a tab.
 enum Destination: Hashable {
-  case detail(Media), collection(Media), searchNow(String), requestTitles
-  case settingsList, accounts, playbackSection, downloads, newsNotifier, licenses, signInAction(String)
-  case tvSettingsView, update, featureList
+  case detail(Media), collection(Media), search(String), requests
+  case settings, accounts, playback, downloads, notifications, licenses, signIn(String)
+  case tvSettings, update, features
 }
 
 /// Full screen above everything.
-enum FullScreen: Hashable { case player, nowPlaying, pairTv }
+enum FullScreen: Hashable { case player, nowPlaying, pairing }
 
 struct BottomSheet: Identifiable {
   let id = UUID()

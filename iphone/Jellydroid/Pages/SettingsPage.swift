@@ -26,14 +26,14 @@ struct SettingsPage: View {
         ListRow("Seerr", icon: "plus", onTap: { push(.accounts) }) { PairedSession(ok: app.seerr.loggedIn && app.srOk != false) }
       }
       RowBox(title: "App") {
-        ListRow("Wiedergabe", icon: "sliders", onTap: { push(.playbackSection) })
+        ListRow("Wiedergabe", icon: "sliders", onTap: { push(.playback) })
         ListRow("Downloads", value: Preferences.downloadOptions[app.prefs.i("dlq")], icon: "install", onTap: { push(.downloads) })
-        ListRow("Mitteilungen", value: "\(enabled) an", icon: "bell", onTap: { push(.newsNotifier) })
+        ListRow("Mitteilungen", value: "\(enabled) an", icon: "bell", onTap: { push(.notifications) })
         if !app.hidden.isEmpty { ListRow("Ausgeblendete Titel", value: "\(app.hidden.count)", icon: "eyeoff", onTap: hiddenTitles) }
       }
       RowBox(title: "Fernseher") {
-        if tv.paired { ListRow(tv.name, value: tv.connected ? (tv.on ? "An" : "Aus") : "Nicht erreichbar", icon: "tv", onTap: { push(.tvSettingsView) }) }
-        ListRow(tv.paired ? "Anderen Fernseher verbinden" : "Fernseher hinzufügen", icon: "plus", onTap: { router.present(.pairTv) })
+        if tv.paired { ListRow(tv.name, value: tv.connected ? (tv.on ? "An" : "Aus") : "Nicht erreichbar", icon: "tv", onTap: { push(.tvSettings) }) }
+        ListRow(tv.paired ? "Anderen Fernseher verbinden" : "Fernseher hinzufügen", icon: "plus", onTap: { router.present(.pairing) })
       }
       RowBox(title: "Info") {
         ListRow("Version", value: appVersion)
@@ -69,7 +69,7 @@ struct Profile: View {
       LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: 14, alignment: .top)], spacing: 16) {
         ForEach(l, id: \.id) { u in
           let isCurrent = u.id == app.jf.userId
-          Pressing(label: u.name, picked: isCurrent, onTap: { if isCurrent { router.sheetItem = nil } else { push(.signInAction(u.name)) } }) {
+          Pressing(label: u.name, picked: isCurrent, onTap: { if isCurrent { router.sheetItem = nil } else { push(.signIn(u.name)) } }) {
             VStack(spacing: 8) {
               Avatar(u.name, 64, image: app.jf.profileImage(u.id)).padding(6).overlay { Circle().strokeBorder(isCurrent ? Palette.ok : .clear, lineWidth: 3) }
               Text(u.name).txt(13, line: 18, f.ink).lineLimit(1)
@@ -78,7 +78,7 @@ struct Profile: View {
         }
       }
       .padding(.vertical, 12)
-      PillButton("Mit anderem Profil anmelden", icon: "plus", wide: true) { push(.signInAction("")) }
+      PillButton("Mit anderem Profil anmelden", icon: "plus", wide: true) { push(.signIn("")) }
     }
     .task { allOf = (try? await app.jf.publicUsers()) ?? [] }
   }
@@ -95,7 +95,7 @@ struct AccountsPage: View {
       SubpageHeader("Konten")
       PanelField(label: "Jellyfin", text: $jf, hint: "https://", addressText: true, onDone: { Task { await persist(true) } }).padding(edgeInset)
       RowBox {
-        ListRow("Angemeldet als", value: app.jf.loggedIn ? app.jf.userName : "Niemand", onTap: { if app.jf.loggedIn { showSheet { Profile() } } else { push(.signInAction("")) } })
+        ListRow("Angemeldet als", value: app.jf.loggedIn ? app.jf.userName : "Niemand", onTap: { if app.jf.loggedIn { showSheet { Profile() } } else { push(.signIn("")) } })
         ListRow("Verbindung", onTap: { Task { await app.home(force: true) } }) { PairedSession(ok: app.jf.loggedIn && app.jfOk != false) }
       }
       if j != app.jf.url { PillButton("Adresse speichern", icon: "check", primary: true, busy: isChecking) { Task { await persist(true) } }.frame(maxWidth: .infinity).padding(.bottom, 26) }
@@ -137,7 +137,7 @@ struct AccountsPage: View {
       if jellyfin {
         try await app.jf.probe(jf)
         jf = app.jf.url
-        if !app.jf.loggedIn { return push(.signInAction("")) }
+        if !app.jf.loggedIn { return push(.signIn("")) }
       } else if sr.trimmingCharacters(in: .whitespaces).isEmpty {
         app.seerr.logout()
       } else {

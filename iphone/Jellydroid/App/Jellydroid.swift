@@ -77,7 +77,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
   func sceneWillEnterForeground(_ s: UIScene) {
     #if DEBUG
-      if DemoMode.enabled { return DemoMode.start() }
+      if DemoMode.isActive { return DemoMode.start() }
     #endif
     tv.resume()
     update.resume()
@@ -125,7 +125,7 @@ struct RootView: View {
           switch v {
           case .player: PlayerPage()
           case .nowPlaying: NowPlayingPage()
-          case .pairTv: SetupPage(tvOnly: true)
+          case .pairing: SetupPage(tvOnly: true)
           }
         }
         .transition(Motion.reducedMotion ? .opacity : .opacity.combined(with: .offset(y: 40))).zIndex(1)

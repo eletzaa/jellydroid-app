@@ -30,7 +30,7 @@ nonisolated struct Palette: Equatable, Sendable {
 }
 
 private nonisolated struct PaletteKey: EnvironmentKey { static let defaultValue = Palette.night }
-private nonisolated struct InnerRadiusKey: EnvironmentKey { static let defaultValue = Metrics.boxView }
+private nonisolated struct InnerRadiusKey: EnvironmentKey { static let defaultValue = Metrics.boxRadius }
 
 extension EnvironmentValues {
   var palette: Palette {
@@ -50,7 +50,7 @@ extension View {
 
 /// Metrics used by several components.
 nonisolated enum Metrics {
-  static let edgeInset = 20.0, gapSize = 12.0, boxView = 26.0, picture = 16.0, lineHeight = 54.0
+  static let edgeInset = 20.0, gapSize = 12.0, boxRadius = 26.0, imageRadius = 16.0, rowHeight = 54.0
 
   /// Smallest tap target and largest width of forms.
   static let tapTarget = 48.0, narrow = 600.0

@@ -112,17 +112,17 @@ struct TvPage: View {
     if !tv.paired {
       ScrollPage {
         PageHeader("Fernseher")
-        EmptyState("tv", "Kein Fernseher verbunden") { PillButton("Fernseher verbinden", icon: "plus", primary: true) { router.present(.pairTv) } }
+        EmptyState("tv", "Kein Fernseher verbunden") { PillButton("Fernseher verbinden", icon: "plus", primary: true) { router.present(.pairing) } }
       }
     } else if tv.link == .unknown {
       ScrollPage {
         PageHeader(tv.name)
-        EmptyState("tv", "Der Fernseher kennt dieses Handy nicht mehr") { PillButton("Neu verbinden", icon: "plus", primary: true) { router.present(.pairTv) } }
+        EmptyState("tv", "Der Fernseher kennt dieses Handy nicht mehr") { PillButton("Neu verbinden", icon: "plus", primary: true) { router.present(.pairing) } }
       }
     } else if !tv.connected {
       let isSearching = tv.link == .searching
       ScrollPage {
-        PageHeader(tv.name) { RoundButton("gear", "Fernseher einstellen") { push(.tvSettingsView) } }
+        PageHeader(tv.name) { RoundButton("gear", "Fernseher einstellen") { push(.tvSettings) } }
         EmptyState("tv", isSearching ? "Verbindung wird aufgebaut" : app.wifi ? "Der Fernseher ist nicht erreichbar" : "Nur im Heimnetz erreichbar") {
           if isSearching { Spinner() } else { PillButton("Erneut verbinden", icon: "reset", primary: true) { tv.networkChanged() } }
         }
@@ -153,7 +153,7 @@ struct TvPage: View {
 
   private var head: some View {
     PageHeader(tv.name) {
-      RoundButton("gear", "Fernseher einstellen") { push(.tvSettingsView) }
+      RoundButton("gear", "Fernseher einstellen") { push(.tvSettings) }
       RoundButton("power", tv.on ? "Ausschalten" : "Einschalten", on: !tv.on) { setPower(!tv.on) }
     }
   }
@@ -404,14 +404,14 @@ struct TvSettings: View {
         RowBox(title: "Design am Fernseher") { ChipBox(names: ["Dynamisch", "Dunkel", "Hell"], cur: Self.designs.firstIndex(of: c["theme"].str ?? "AUTO") ?? 0) { applyValue("theme", Self.designs[$0]) } }
         RowBox(title: "Wiedergabe") {
           if !players.isEmpty { Dropdown("Abspielen mit", players.map { $0["label"].str ?? "" }, players.firstIndex { $0["id"].str == c["player"].str } ?? 0) { applyValue("player", players[$0]["id"].str ?? "") } }
-          if c["airplay"].isLoaded { ToggleRow("AirPlay-Empfang", c["airplay"].bool) { applyValue("airplay", $0) } }
+          if c["airplay"].exists { ToggleRow("AirPlay-Empfang", c["airplay"].bool) { applyValue("airplay", $0) } }
         }
       } else {
         RowBox { ListRow("Verbindung") { PairedSession(ok: tv.connected) } }
       }
       RowBox(title: "Jellydroid am Fernseher") {
         ListRow("Updates", value: update.version.map { "V\($0) verfügbar" } ?? update.installed.map { "V\($0)" }, icon: "install", onTap: { push(.update) })
-        if update.isOpen > 0 { ListRow("Noch nicht eingerichtet", value: "\(update.isOpen)", icon: "sliders", onTap: { push(.featureList) }) }
+        if update.openCount > 0 { ListRow("Noch nicht eingerichtet", value: "\(update.openCount)", icon: "sliders", onTap: { push(.features) }) }
       }
       PillButton("Fernseher entfernen", icon: "trash") {
         showConfirmSheet("\(tv.name) entfernen", "Entfernen", icon: "trash", cancelLabel: "Abbrechen") {

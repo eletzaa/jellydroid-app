@@ -7,7 +7,7 @@ struct MainTabs: View {
   private static let t = [("Start", "house"), ("Entdecken", "compass"), ("Mediathek", "lib"), ("Fernseher", "remote")]
 
   var body: some View {
-    TabView(selection: Binding { router.tabIndex } set: { router.lastTap($0) }) {
+    TabView(selection: Binding { router.tabIndex } set: { router.tabTapped($0) }) {
       ForEach(Array(Self.t.enumerated()), id: \.offset) { i, t in
         Tab(value: i) {
           NavigationStack(path: Binding { router.stackPaths[i] } set: { router.stackPaths[i] = $0 }) {
@@ -38,18 +38,18 @@ struct MainTabs: View {
     switch z {
     case .detail(let m): DetailPage(m)
     case .collection(let m): CollectionPage(m: m)
-    case .searchNow(let q): SearchPage(q: q)
-    case .requestTitles: RequestsPage()
-    case .settingsList: SettingsPage()
+    case .search(let q): SearchPage(q: q)
+    case .requests: RequestsPage()
+    case .settings: SettingsPage()
     case .accounts: AccountsPage()
-    case .playbackSection: PlaybackSettingsPage()
+    case .playback: PlaybackSettingsPage()
     case .downloads: DownloadSettings()
-    case .newsNotifier: NotificationsPage()
+    case .notifications: NotificationsPage()
     case .licenses: LicensesPage()
-    case .signInAction(let n): SignInPage(accountName: n)
-    case .tvSettingsView: TvSettings()
+    case .signIn(let n): SignInPage(accountName: n)
+    case .tvSettings: TvSettings()
     case .update: UpdatePage()
-    case .featureList: FeaturesPage()
+    case .features: FeaturesPage()
     }
   }
 }

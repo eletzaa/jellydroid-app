@@ -17,10 +17,10 @@ enum ImageLoader {
   private static var pendingLoads: [String: Task<UIImage?, Never>] = [:]
 
   static func remember(_ u: String, _ b: UIImage) { storageView.setObject(b, forKey: u as NSString, cost: Int(b.size.width * b.size.height * b.scale * b.scale * 4)) }
-  static func exists(_ u: String?) -> UIImage? { u.flatMap { storageView.object(forKey: $0 as NSString) } }
+  static func cached(_ u: String?) -> UIImage? { u.flatMap { storageView.object(forKey: $0 as NSString) } }
 
   static func loadContent(_ u: String, head: [String: String] = [:]) async -> UIImage? {
-    if let b = exists(u) { return b }
+    if let b = cached(u) { return b }
     if let t = pendingLoads[u] { return await t.value }
     let t = Task { () -> UIImage? in
       let rawData: UIImage?
@@ -58,7 +58,7 @@ struct RemoteImage: View {
     self.fallback = fallback
     self.plain = plain
     self.head = head
-    _picture = State(initialValue: ImageLoader.exists(url))
+    _picture = State(initialValue: ImageLoader.cached(url))
   }
 
   var body: some View {
@@ -67,7 +67,7 @@ struct RemoteImage: View {
       .clipped()
       .accessibilityHidden(true)
       .task(id: url) {
-        if let b = ImageLoader.exists(url) {
+        if let b = ImageLoader.cached(url) {
           if b !== picture { picture = b }
           return
         }
@@ -85,11 +85,11 @@ struct RemoteImage: View {
 /// 16:9 with radius 16.
 struct ImageTile<I: View>: View {
   let url: String?
-  var r = Metrics.picture
+  var r = Metrics.imageRadius
   var fallback: String?
   @ViewBuilder let destinationId: I
 
-  init(_ url: String?, r: Double = Metrics.picture, fallback: String? = nil, @ViewBuilder destinationId: () -> I) {
+  init(_ url: String?, r: Double = Metrics.imageRadius, fallback: String? = nil, @ViewBuilder destinationId: () -> I) {
     self.url = url
     self.r = r
     self.fallback = fallback
@@ -102,7 +102,7 @@ struct ImageTile<I: View>: View {
   }
 }
 extension ImageTile where I == EmptyView {
-  init(_ url: String?, r: Double = Metrics.picture, fallback: String? = nil) { self.init(url, r: r, fallback: fallback) { EmptyView() } }
+  init(_ url: String?, r: Double = Metrics.imageRadius, fallback: String? = nil) { self.init(url, r: r, fallback: fallback) { EmptyView() } }
 }
 
 extension View {

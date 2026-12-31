@@ -441,7 +441,7 @@ final class Play {
   func setAudio(_ index: Int) {
     audio = index
     if chromecast == nil, local != nil || source?.direct == true {
-      videoPlayer.audioTrackIndex(audios.firstIndex { $0.index == index } ?? -1)
+      videoPlayer.selectAudioTrack(audios.firstIndex { $0.index == index } ?? -1)
       notifyListener("/Progress", immediately: true)
     } else {
       reload()

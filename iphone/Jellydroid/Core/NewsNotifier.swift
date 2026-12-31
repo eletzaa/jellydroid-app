@@ -5,7 +5,7 @@ import UserNotifications
 /// Notifications without a server of our own: the app checks for news in the background.
 /// iOS decides how often that happens.
 final class Notify: NSObject, UNUserNotificationCenterDelegate {
-  static let onlyInstance = Notify()
+  static let shared = Notify()
   private static let taskIdentifier = "de.jellydroid.app.neues"
 
   /// Opens the title from a tapped notification.
@@ -13,7 +13,7 @@ final class Notify: NSObject, UNUserNotificationCenterDelegate {
 
   /// Has to run before the app finishes launching.
   static func start() {
-    UNUserNotificationCenter.current().delegate = onlyInstance
+    UNUserNotificationCenter.current().delegate = shared
     BGTaskScheduler.shared.register(forTaskWithIdentifier: taskIdentifier, using: .main) { t in
       MainActor.assumeIsolated {
         schedule()

@@ -1,11 +1,11 @@
 import SwiftUI
 
 /// Short toast above the tab bar. It lives in its own window so it is visible above sheets too.
-func showToast(_ text: String) { ToastCenter.onlyInstance.present(text) }
+func showToast(_ text: String) { ToastCenter.shared.present(text) }
 
 @Observable
 private final class ToastCenter {
-  static let onlyInstance = ToastCenter()
+  static let shared = ToastCenter()
   private(set) var text: String?
   @ObservationIgnored private var overlayWindow: UIWindow?
   @ObservationIgnored private var timerTask: Task<Void, Never>?
@@ -38,7 +38,7 @@ private final class ToastCenter {
       GeometryReader { g in
         VStack {
           Spacer()
-          if let t = ToastCenter.onlyInstance.text {
+          if let t = ToastCenter.shared.text {
             Text(t).txt(14, line: 19, .white).multilineTextAlignment(.center).padding(.horizontal, 20).padding(.vertical, 12)
               .glassSurface(22, darkGlass: true, mediaKind: .picture).environment(\.colorScheme, .dark)
               .id(t).transition(.opacity.combined(with: .offset(y: 14)))
