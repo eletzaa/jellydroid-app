@@ -8,7 +8,7 @@ let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? S
 final class Jellyfin {
   /// Zählt An- und Abmeldungen mit, der Schlüsselbund meldet sie nicht.
   private var stand = 0
-  private(set) var url = Store.string("jf.url") ?? ""
+  var url = Store.string("jf.url") ?? ""
   var token: String? { Store.secret("jf.token") }
   var userId: String? { Store.string("jf.user") }
   private var u: String { userId ?? "" }
