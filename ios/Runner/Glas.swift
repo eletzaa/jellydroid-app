@@ -4,7 +4,7 @@ import UIKit
 
 /// Liquid Glass von iOS 26: Flächen, runde Knöpfe, Schalter, Umschalter und die Tableiste.
 final class GlasFactory: NSObject, FlutterPlatformViewFactory {
-  enum Art: String, CaseIterable { case glas, glastaste, glastabs, glasschalter, glaswahl, glasrand }
+  enum Art: String, CaseIterable { case glas, glastaste, glastabs, glasschalter, glaswahl, glasrand, probe }
 
   static var da: Bool {
     if #available(iOS 26.0, *) { return true }
@@ -36,6 +36,7 @@ final class GlasFactory: NSObject, FlutterPlatformViewFactory {
       case .glasschalter: return Glasschalter(a, kanal)
       case .glaswahl: return Glaswahl(a, kanal)
       case .glasrand: return Glasrand(a, kanal)
+      case .probe: return Probe()
       }
     }
     return Leer()
@@ -553,4 +554,72 @@ private final class Glastabs: NSObject, FlutterPlatformView, UITabBarDelegate {
   func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) { kanal.invokeMethod("tipp", arguments: item.tag) }
 
   func view() -> UIView { bar }
+}
+
+@available(iOS 26.0, *)
+private final class Probe: NSObject, FlutterPlatformView {
+  private let box = UIView()
+  override init() {
+    super.init()
+    func knopf(_ s: String) -> UIButton {
+      var c = UIButton.Configuration.glass()
+      c.image = UIImage(systemName: s)
+      c.cornerStyle = .capsule
+      let b = UIButton(configuration: c)
+      b.overrideUserInterfaceStyle = .dark
+      return b
+    }
+    func flaeche(_ s: String) -> UIVisualEffectView {
+      let e = UIGlassEffect(style: .regular)
+      e.isInteractive = true
+      let v = UIVisualEffectView(effect: e)
+      v.overrideUserInterfaceStyle = .dark
+      v.cornerConfiguration = .capsule()
+      let i = UIImageView(image: UIImage(systemName: s))
+      i.tintColor = .white
+      i.frame = CGRect(x: 15, y: 15, width: 18, height: 18)
+      v.contentView.addSubview(i)
+      return v
+    }
+    func behaelter(_ y: Double, _ abstand: Double) -> UIView {
+      let e = UIGlassContainerEffect()
+      e.spacing = abstand
+      let v = UIVisualEffectView(effect: e)
+      v.frame = CGRect(x: 0, y: y, width: 340, height: 60)
+      box.addSubview(v)
+      return v.contentView
+    }
+    func reihe(_ p: UIView, _ y: Double, _ l: [UIView], _ luecke: Double) {
+      for (i, v) in l.enumerated() {
+        v.frame = CGRect(x: 10 + Double(i) * (48 + luecke), y: y + 6, width: 48, height: 48)
+        p.addSubview(v)
+      }
+    }
+    let n = ["tv", "bookmark", "checkmark"]
+    reihe(behaelter(0, 16), 0, n.map(knopf), 6)
+    reihe(behaelter(60, 16), 0, n.map(knopf), -8)
+    reihe(behaelter(120, 16), 0, n.map(flaeche), 6)
+    reihe(behaelter(180, 16), 0, n.map(flaeche), -8)
+    reihe(box, 240, n.map(knopf), -8)
+    reihe(behaelter(300, 8), 0, n.map(knopf), 12)
+    reihe(behaelter(360, 8), 0, n.map(flaeche), 12)
+    for t in [3.0] {
+      DispatchQueue.main.asyncAfter(deadline: .now() + t) { [box] in
+        guard let w = box.window else { return }
+        let a = CACurrentMediaTime()
+        let bild = UIGraphicsImageRenderer(bounds: box.convert(CGRect(x: 0, y: 0, width: 340, height: 240), to: w)).image { _ in
+          w.drawHierarchy(in: w.bounds, afterScreenUpdates: false)
+        }
+        NSLog("PROBE Dauer %f", CACurrentMediaTime() - a)
+        let i = UIImageView(image: bild)
+        i.frame = CGRect(x: 0, y: 430, width: 170, height: 120)
+        box.addSubview(i)
+        if let s = w.resizableSnapshotView(from: box.convert(CGRect(x: 0, y: 0, width: 340, height: 240), to: w), afterScreenUpdates: false, withCapInsets: .zero) {
+          s.frame = CGRect(x: 180, y: 430, width: 170, height: 120)
+          box.addSubview(s)
+        }
+      }
+    }
+  }
+  func view() -> UIView { box }
 }

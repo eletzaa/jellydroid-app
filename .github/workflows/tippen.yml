@@ -20,7 +20,7 @@ jobs:
       - run: flutter pub get
       - name: Simulator und App
         run: |
-          brew install -q ffmpeg
+          brew install -q cliclick
           ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print([x["udid"] for r in sorted(d) for x in d[r] if "iOS" in r and x["name"].startswith("iPhone")][-1])')
           echo "SIM=$ID" >> $GITHUB_ENV
           defaults write com.apple.iphonesimulator ShowChrome -bool false
@@ -32,8 +32,25 @@ jobs:
           sleep 15
       - run: |
           cd $RUNNER_TEMP
-          xcrun simctl io $SIM recordVideo --codec h264 v.mp4 & R=$!
-          sleep 44; kill -INT $R; wait $R || true
-          ffmpeg -v error -i v.mp4 -vf "fps=20,crop=iw:ih*0.13:0:ih*0.09,scale=300:-1,drawtext=text='%{pts\\:flt}':fontsize=12:fontcolor=white,tile=6x50" -frames:v 3 -q:v 5 k%d.jpg || ffmpeg -v error -i v.mp4 -vf "fps=20,crop=iw:ih*0.13:0:ih*0.09,scale=300:-1,tile=6x50" -frames:v 3 -q:v 5 k%d.jpg
-          ls -la
-          for n in 1 2 3; do [ -f k$n.jpg ] && echo "BILD k$n $(base64 -i k$n.jpg)"; done
+          s() { xcrun simctl io $SIM screenshot $1.png; sips -Z 1100 -s format jpeg $1.png --out k.jpg >/dev/null; echo "BILD $1 $(base64 -i k.jpg)"; }
+          s ruhe
+          osascript -e 'tell application "Simulator" to activate'; sleep 2
+          read X Y B H <<< $(osascript -e 'tell application "System Events" to tell process "Simulator" to get {position, size} of window 1' | tr -d ',')
+          echo "Fenster $X $Y $B $H"
+          python3 - $X $Y $B $H $SIM <<'P'
+          import subprocess,sys,json,time,base64
+          x,y,b,h=map(int,sys.argv[1:5]);sim=sys.argv[5]
+          import re
+          subprocess.run(['xcrun','simctl','io',sim,'screenshot','g.png'],check=True)
+          o=subprocess.run(['sips','-g','pixelWidth','-g','pixelHeight','g.png'],capture_output=True,text=True).stdout
+          w,hh=[int(v)/3 for v in re.findall(r': (\d+)',o)]
+          m=b/w;oben=h-hh*m
+          def p(px,py): return f'{round(x+px*m)},{round(y+oben+py*m)}'
+          subprocess.run(['cliclick','c:'+p(200,800)]);time.sleep(1)
+          for n,py in (('zug-knopf',100+330),('zug-flaeche',100+390),('zug-eng',100+30)):
+            subprocess.run(['cliclick','-w','40','dd:'+p(50,py),*['dm:'+p(50+d,py) for d in range(8,57,8)]])
+            time.sleep(.5)
+            subprocess.run(['xcrun','simctl','io',sim,'screenshot',n+'.png'],check=True)
+            subprocess.run(['cliclick','du:'+p(106,py)]);time.sleep(1)
+          P
+          for n in zug-knopf zug-flaeche zug-eng; do sips -Z 1100 -s format jpeg $n.png --out k.jpg >/dev/null; echo "BILD $n $(base64 -i k.jpg)"; done
