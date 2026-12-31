@@ -92,7 +92,7 @@ abstract class _NativState<T extends StatefulWidget> extends State<T> {
     _uhr?.cancel();
     if (!waermt) return;
     setState(() => _warm = 2);
-    _uhr = Timer(const Duration(milliseconds: 370), () {
+    _uhr = Timer(const Duration(milliseconds: 720), () {
       setState(() => _warm = 1);
       _uhr = Timer(const Duration(milliseconds: 170), () => setState(() => _warm = 0));
     });
@@ -210,7 +210,7 @@ class _Flach extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
         decoration: ShapeDecoration(
-          color: farbe ?? (dunkel ? const Color(0x4D555A62) : Farben.tag.glas.withValues(alpha: .7)),
+          color: farbe ?? (dunkel ? const Color(0x992A2C30) : Farben.tag.glas.withValues(alpha: .7)),
           shape: r == null
               ? StadiumBorder(side: BorderSide(color: farbe ?? (dunkel ? Farben.nacht : Farben.tag).a(.12)))
               : RoundedRectangleBorder(borderRadius: BorderRadius.circular(r!), side: BorderSide(color: farbe ?? (dunkel ? Farben.nacht : Farben.tag).a(.12))),

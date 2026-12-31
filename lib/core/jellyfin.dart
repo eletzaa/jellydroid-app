@@ -176,6 +176,15 @@ class Jellyfin {
   Future<List<Media>> episodes(String seriesId) async =>
       (await _items('/Shows/$seriesId/Episodes?UserId=$userId&Fields=Overview&IsMissing=false$_img')).where((e) => (e.season ?? 0) > 0 || true).toList();
 
+  /// Dateien aller Folgen einer Serie, für die Größe beim Laden.
+  Future<Map<String, Source>> sources(String seriesId) async {
+    final j = await _req('/Shows/$seriesId/Episodes?UserId=$userId&Fields=MediaSources&IsMissing=false');
+    return {
+      for (final o in j['Items'] as List)
+        if ((o['MediaSources'] as List? ?? []).firstOrNull case final s?) o['Id'] as String: parseSource(o['Id'], s),
+    };
+  }
+
   /// Bei einer Serie die Folge, mit der es weitergeht.
   Future<Media> playable(Media m) async {
     final id = m.isSeerr ? m.jellyfinId! : m.id;

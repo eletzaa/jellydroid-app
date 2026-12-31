@@ -10,6 +10,7 @@ import '../core/tv.dart';
 import '../player/native.dart';
 import '../player/play.dart';
 import '../ui/bausteine.dart';
+import '../ui/kacheln.dart';
 import 'einrichten.dart';
 import 'laeuft.dart';
 import 'player.dart';
@@ -238,6 +239,158 @@ Future<void> ladeBlatt(BuildContext context, Media m) {
       ),
     ),
   );
+}
+
+String staffelName(int n) => n == 0 ? 'Extras' : 'Staffel $n';
+
+/// Staffeln der Reihe nach, Extras am Ende.
+List<int> staffelnVon(List<Media> l) => l.map((e) => e.season ?? 0).toSet().toList()..sort((a, b) => (a == 0 ? 999 : a) - (b == 0 ? 999 : b));
+
+/// Die nächsten drei Folgen ab [ab], ohne Extras, geladene und gesehene.
+List<Media> naechsteFolgen(List<Media> l, Media? ab, bool Function(Media) geladen) {
+  final i = ab == null ? -1 : l.indexWhere((e) => e.id == ab.id);
+  return l.skip(i < 0 ? 0 : i).where((e) => (e.season ?? 0) > 0 && !geladen(e) && (!e.played || e.id == ab?.id)).take(3).toList();
+}
+
+/// Blatt "Laden" einer Serie: ganze Serie, nächste drei Folgen oder eigene Auswahl über alle Staffeln.
+Future<void> serienLadeBlatt(BuildContext context, Media serie, List<Media> bekannt, Media? naechste) async {
+  const titel = 'Laden';
+  final neu = ValueNotifier(0), kopf = ValueNotifier(const Blattkopf(titel)), sel = <String>{};
+  var folgen = bekannt, dateien = <String, Source>{};
+  var art = 1, auswahl = false, q = app.wahl.i('dlq');
+  String? fehler;
+  int? staffel = naechste?.season;
+  var offen = true;
+
+  bool da(Media e) => downloads.of(e.id) != null;
+  List<Media> ganze() => folgen.where((e) => (e.season ?? 0) > 0 && !da(e)).toList();
+  List<Media> drei() => naechsteFolgen(folgen, naechste, da);
+  List<Media> gewaehlt() => folgen.where((e) => sel.contains(e.id) && !da(e)).toList();
+  List<Media> menge() => auswahl || art == 2 ? gewaehlt() : art == 0 ? ganze() : drei();
+  String zahl(int n) => n == 1 ? '1 Folge' : '$n Folgen';
+  int bytes(List<Media> l, int q) => l.fold(0, (s, e) => s + (dateien[e.id] == null ? 0 : Downloads.estimate(dateien[e.id]!, e.runtime, q)));
+  String groesse(List<Media> l, int q) => dateien.isEmpty ? (fehler == null ? '…' : '') : gigabytes(bytes(l, q));
+  List<Media> inStaffel() => folgen.where((e) => (e.season ?? 0) == staffel).toList();
+
+  late final VoidCallback zeichne;
+  void zeigeAuswahl(bool an) {
+    auswahl = an;
+    if (!an) art = sel.isNotEmpty ? 2 : art == 2 ? 1 : art;
+    zeichne();
+  }
+
+  zeichne = () {
+    if (!offen) return;
+    final nr = staffelnVon(folgen);
+    if (!nr.contains(staffel)) staffel = nr.firstOrNull;
+    kopf.value = !auswahl
+        ? const Blattkopf(titel)
+        : Blattkopf('Folgen auswählen', stelle: staffel, zurueck: () => zeigeAuswahl(false), fest: (_) => Chips(
+              [for (final n in nr) [staffelName(n), if (gewaehlt().where((e) => (e.season ?? 0) == n).length case final k when k > 0) '$k'].join(' · ')],
+              nr.indexOf(staffel ?? 0), (i) {
+                staffel = nr[i];
+                zeichne();
+              }, pad: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+            ));
+    neu.value++;
+  };
+
+  Future<void> lade() async {
+    try {
+      if (folgen.isEmpty) folgen = await app.jf.episodes(serie.id);
+      naechste ??= folgen.where((e) => (e.season ?? 0) > 0 && !e.played).firstOrNull;
+      staffel ??= naechste?.season;
+      if (drei().isEmpty && art == 1) art = 0;
+      zeichne();
+      dateien = await app.jf.sources(serie.id);
+    } catch (e) {
+      fehler = App.fehler(e);
+    }
+    zeichne();
+  }
+
+  Widget waehlen(BuildContext c) {
+    final l = inStaffel(), frei = l.where((e) => !da(e)).toList(), voll = frei.isNotEmpty && frei.every((e) => sel.contains(e.id));
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Druck(
+        scale: .985, selected: voll,
+        onTap: frei.isEmpty ? null : () {
+          for (final e in frei) {
+            voll ? sel.remove(e.id) : sel.add(e.id);
+          }
+          zeichne();
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          child: Row(children: [Expanded(child: Text('Ganze Staffel', style: txt(16, line: 21, color: Farben.of(c).a(frei.isEmpty ? .45 : 1)))), Haken(voll || frei.isEmpty)]),
+        ),
+      ),
+      for (final (i, e) in l.indexed)
+        Opacity(
+          key: ValueKey(e.id), opacity: da(e) ? .45 : 1,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Bildzeile(
+              image: e.image, ersatz: serie.image, title: '${e.episode ?? i + 1}. ${e.name}', wahl: da(e) ? null : sel.contains(e.id),
+              sub: da(e) ? (downloads.has(e.id) ? 'Geladen' : 'Wird geladen') : [if (e.runtime.inMinutes > 0) '${e.runtime.inMinutes} Min', if (dateien[e.id] != null) groesse([e], q), if (e.played) 'Gesehen'].join(' · '),
+              onTap: da(e) ? null : () {
+                sel.contains(e.id) ? sel.remove(e.id) : sel.add(e.id);
+                zeichne();
+              },
+            ),
+          ),
+        ),
+    ]);
+  }
+
+  lade();
+  await zeigeBlatt(
+    context, titel, kopf: kopf,
+    (c) => ListenableBuilder(
+      listenable: neu,
+      builder: (c, _) {
+        if (folgen.isEmpty) return fehler == null ? const Padding(padding: EdgeInsets.all(30), child: Center(child: Dreher())) : Text(fehler!, textAlign: TextAlign.center, style: txt(15, line: 20, color: Farben.of(c).dim));
+        if (auswahl) return waehlen(c);
+        final alle = ganze(), n3 = drei(), l = menge();
+        void setze(int i) {
+          art = i;
+          zeichne();
+        }
+
+        return Column(children: [
+          WahlKasten([
+            Wahl('Ganze Serie', sel: art == 0, value: alle.isEmpty ? 'Geladen' : zahl(alle.length), onTap: alle.isEmpty ? null : () => setze(0)),
+            Wahl(n3.length == 1 ? 'Nächste Folge' : 'Nächste ${n3.isEmpty ? 3 : n3.length} Folgen', sel: art == 1, value: n3.isEmpty ? null : n3.length == 1 ? n3.first.label : 'ab ${n3.first.label}', onTap: n3.isEmpty ? null : () => setze(1)),
+            Wahl('Folgen auswählen', sel: art == 2, value: sel.isEmpty ? null : '${gewaehlt().length} gewählt', weiter: true, onTap: () => zeigeAuswahl(true)),
+          ]),
+          WahlKasten([
+            for (final (i, t) in Wahlen.laden.indexed)
+              Wahl(t, sel: q == i, value: groesse(l, i), onTap: () {
+                q = i;
+                zeichne();
+              }),
+          ], unten: 0),
+        ]);
+      },
+    ),
+    footer: (c) => ListenableBuilder(
+      listenable: neu,
+      builder: (c, _) {
+        final l = menge();
+        return Knopf(
+          l.isEmpty ? (auswahl ? 'Folgen auswählen' : 'Laden') : ['${zahl(l.length)} laden', if (auswahl && dateien.isNotEmpty) groesse(l, q)].join(' · '),
+          icon: 'install', primary: true, wide: true,
+          onTap: l.isEmpty ? null : () {
+            if (!downloads.passt(bytes(l, q))) return Meldung.zeige('Zu wenig Speicher auf dem Gerät');
+            Navigator.of(c).pop();
+            Meldung.zeige(app.wahl.b('dlw') && !app.wifi ? 'Lädt, sobald WLAN da ist' : l.length == 1 ? '1 Folge wird geladen' : '${l.length} Folgen werden geladen');
+            downloads.addAll(l, q, dateien);
+          },
+        );
+      },
+    ),
+  );
+  offen = false;
 }
 
 /// Blatt zum Anfragen: Staffeln bei Serien, Qualität bei Filmen.

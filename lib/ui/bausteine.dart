@@ -4,6 +4,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/services.dart';
 
 import '../player/native.dart';
@@ -675,10 +676,12 @@ class _HaltenState extends State<_Halten> {
 
 /// Zeile, die als Ganzes ausgewählt wird (Geräte, Staffeln, Sortierung).
 class Wahl extends StatelessWidget {
-  const Wahl(this.text, {super.key, required this.sel, this.onTap, this.icon, this.value});
+  const Wahl(this.text, {super.key, required this.sel, this.onTap, this.icon, this.value, this.weiter = false});
   final String text;
   final String? icon, value;
-  final bool sel;
+
+  /// Führt in eine weitere Ansicht.
+  final bool sel, weiter;
   final VoidCallback? onTap;
 
   @override
@@ -694,6 +697,7 @@ class Wahl extends StatelessWidget {
             if (icon != null) Ic(icon!, size: 22, color: d),
             Expanded(child: Text(text, style: txt(16, line: 21, color: fg))),
             if (value != null) Text(value!, style: txt(15, line: 20, color: d, ziffern: true)),
+            if (weiter) Ic('chevR', size: 14, color: d),
           ]),
         ))),
       ),
@@ -701,6 +705,18 @@ class Wahl extends StatelessWidget {
   }
 
   Widget _markiert(double r, Widget w) => Native.glas && !sel ? w : Griff(r: r, farbe: Farben.ok, flach: BoxDecoration(color: sel ? Farben.ok : Farben.ok.withValues(alpha: 0), borderRadius: BorderRadius.circular(r)), child: w);
+}
+
+/// Runder Haken für Mehrfachauswahl.
+class Haken extends StatelessWidget {
+  const Haken(this.on, {super.key});
+  final bool on;
+  @override
+  Widget build(BuildContext context) => AnimatedContainer(
+        duration: Zeit.von(context, Zeit.kurz), width: 28, height: 28, alignment: Alignment.center,
+        decoration: ShapeDecoration(color: on ? Farben.ok : Farben.ok.withValues(alpha: 0), shape: CircleBorder(side: BorderSide(width: 2, color: on ? Farben.ok : Farben.of(context).a(.28)))),
+        child: on ? const Ic('check', size: 16, color: Farben.okInk) : null,
+      );
 }
 
 /// Kasten um [Wahl]-Zeilen, 6 Abstand zur Markierung.
@@ -1273,12 +1289,21 @@ class Reihe extends StatelessWidget {
 }
 
 /// Blatt von unten. iPhone: schwebend mit 8 Abstand, die Ecken laufen gleichmäßig neben denen des Bildschirms, Android: bündig mit Radius 28.
-Future<T?> zeigeBlatt<T>(BuildContext context, String title, WidgetBuilder body, {WidgetBuilder? footer}) =>
-    Navigator.of(context, rootNavigator: true).push(_Blattweg<T>(title, body, footer, Farben.of(context)));
+/// Kopf eines Blatts mit mehreren Ansichten. [fest] bleibt beim Rollen stehen, [stelle] rollt bei einem Wechsel nach oben.
+class Blattkopf {
+  const Blattkopf(this.title, {this.zurueck, this.fest, this.stelle});
+  final String title;
+  final VoidCallback? zurueck;
+  final WidgetBuilder? fest;
+  final Object? stelle;
+}
+
+Future<T?> zeigeBlatt<T>(BuildContext context, String title, WidgetBuilder body, {WidgetBuilder? footer, ValueListenable<Blattkopf>? kopf}) =>
+    Navigator.of(context, rootNavigator: true).push(_Blattweg<T>(kopf ?? ValueNotifier(Blattkopf(title)), body, footer, Farben.of(context)));
 
 class _Blattweg<T> extends PopupRoute<T> {
-  _Blattweg(this.title, this.body, this.footer, this.farben);
-  final String title;
+  _Blattweg(this.kopf, this.body, this.footer, this.farben);
+  final ValueListenable<Blattkopf> kopf;
   final WidgetBuilder body;
   final WidgetBuilder? footer;
   final Farben farben;
@@ -1353,23 +1378,25 @@ class _BlattState extends State<_Blatt> {
                 borderRadius: ecke,
                 child: DefaultTextStyle(
                   style: txt(15, line: 20, color: f.ink),
-                  child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  child: ValueListenableBuilder(valueListenable: widget.r.kopf, builder: (context, kopf, _) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     GestureDetector(
                       behavior: HitTestBehavior.opaque, onVerticalDragUpdate: ziehen, onVerticalDragEnd: los,
                       child: Column(children: [
                         Container(width: 36, height: 5, margin: EdgeInsets.only(top: ios ? 8 : 14), decoration: BoxDecoration(color: f.a(.28), borderRadius: BorderRadius.circular(3))),
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(24, 4, 12, 4),
+                          padding: EdgeInsets.fromLTRB(kopf.zurueck == null ? 24 : 12, 4, 12, 4),
                           child: Row(children: [
-                            Expanded(child: Semantics(header: true, child: Text(widget.r.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: disp(22, w: FontWeight.w700, line: 28, spacing: -.02, color: f.ink)))),
+                            if (kopf.zurueck != null) Padding(padding: const EdgeInsets.only(right: 8), child: Rund('back', 'Zurück', size: 40, onTap: kopf.zurueck)),
+                            Expanded(child: Semantics(header: true, child: Text(kopf.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: disp(22, w: FontWeight.w700, line: 28, spacing: -.02, color: f.ink)))),
                             Rund('close', 'Schließen', size: 40, ic: 16, onTap: () => Navigator.of(context).pop()),
                           ]),
                         ),
                       ]),
                     ),
-                    Flexible(child: SingleChildScrollView(padding: EdgeInsets.fromLTRB(_innen, 4, _innen, widget.r.footer == null ? (ios ? _innen : 20) + unten : 6), child: _Innen(r: ios ? math.max(Mass.kasten, r - _innen) : Mass.kasten, child: Builder(builder: widget.r.body)))),
+                    if (kopf.fest != null) Builder(builder: kopf.fest!),
+                    Flexible(child: SingleChildScrollView(key: ValueKey((kopf.title, kopf.stelle)), padding: EdgeInsets.fromLTRB(_innen, 4, _innen, widget.r.footer == null ? (ios ? _innen : 20) + unten : 6), child: _Innen(r: ios ? math.max(Mass.kasten, r - _innen) : Mass.kasten, child: Builder(builder: widget.r.body)))),
                     if (widget.r.footer != null) Padding(padding: EdgeInsets.fromLTRB(_innen, 8, _innen, (ios ? _innen : 20) + unten), child: Builder(builder: widget.r.footer!)),
-                  ]),
+                  ])),
                 ),
               )),
             ),

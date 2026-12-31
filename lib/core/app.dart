@@ -182,12 +182,6 @@ class App extends ChangeNotifier {
   static String keyOf(Media m) => '${m.isSeries ? 's' : 'f'}:${m.title.toLowerCase()}';
   List<Media> visible(List<Media> l) => hidden.isEmpty ? l : l.where((m) => !hidden.contains(keyOf(m))).toList();
 
-  void hide(Media m) {
-    hidden.add(keyOf(m));
-    Store.prefs.setStringList('versteckt', hidden.toList());
-    changed();
-  }
-
   void unhideAll() {
     hidden.clear();
     Store.prefs.remove('versteckt');
