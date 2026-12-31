@@ -173,7 +173,7 @@ class _DetailSeiteState extends State<DetailSeite> {
                 Positioned.fill(child: Titelbild(m.backdrop, ersatz: m.image)),
                 Positioned(
                   left: 14, right: 14, top: MediaQuery.viewPaddingOf(context).top + 4,
-                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Rund('back', 'Zurück', glas: true, ic: 20, onTap: () => Navigator.of(context).pop()), if (!_fehlt) const GeraeteKnopf(glas: true)]),
+                  child: GlasGruppe(child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Rund('back', 'Zurück', glas: true, ic: 20, onTap: () => Navigator.of(context).pop()), if (!_fehlt) const GeraeteKnopf(glas: true)])),
                 ),
               ])),
             ),
@@ -197,44 +197,46 @@ class _DetailSeiteState extends State<DetailSeite> {
                   ),
                   if (!_fehlt && x.progress > 0) Padding(padding: const EdgeInsets.only(top: 14), child: Restzeit(x)),
                   const SizedBox(height: 18),
-                  if (_fehlt) ...[
-                    m.statusLabel != null && m.seerr != 4 && m.requestStatus != 3
-                        ? Knopf(m.statusLabel!, icon: 'clock', wide: true, onTap: () => seite(const AnfragenSeite()))
-                        : Knopf('Anfragen', icon: 'plus', primary: true, wide: true, onTap: () => anfrageBlatt(context, m, onDone: () => setState(() {}))),
-                    if (dienst != null) Padding(padding: const EdgeInsets.only(top: 10), child: Knopf('Bei ${dienst.name} suchen', icon: 'search', wide: true, onTap: () => _dienst(dienst))),
-                  ] else
-                    Knopf(
-                      [x.progress > 0 ? 'Weiterschauen' : 'Abspielen', if (z != 'phone') zielName(z) else if (_serieArt && x.label != null && !m.isEpisode) x.label!].join(' · '),
-                      icon: 'play', primary: true, wide: true, onTap: _serieArt && _folge == null ? null : () => abspielen(x),
-                    ),
-                  const SizedBox(height: 18),
-                  Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-                    if (!_fehlt)
-                      m.type == 'Series'
-                          ? _Tat('install', alle ? 'Geladen' : 'Laden', alle, () => alle ? zuDownloads() : serienLadeBlatt(context, m, _folgen, _folge))
-                          : _Tat('install', dl == null ? 'Laden' : dl.done ? 'Geladen' : dl.state == 'fehler' ? 'Fehler' : '${(dl.progress * 100).round()} %', dl != null, () => dl == null ? ladeBlatt(context, x) : zuDownloads()),
-                    _Tat(wl ? 'markon' : 'mark', 'Merken', wl, () => _tu(() => app.mark(_serie ?? m, !wl))),
-                    if (!_fehlt)
-                      _Tat('check', 'Gesehen', seen, () => _tu(() async {
-                            final t = _serie ?? m;
-                            t.played = !seen;
-                            try {
-                              await app.jf.setPlayed(t.id, !seen);
-                              for (final e in _folgen) {
-                                e.played = !seen;
+                  GlasGruppe(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    if (_fehlt) ...[
+                      m.statusLabel != null && m.seerr != 4 && m.requestStatus != 3
+                          ? Knopf(m.statusLabel!, icon: 'clock', wide: true, onTap: () => seite(const AnfragenSeite()))
+                          : Knopf('Anfragen', icon: 'plus', primary: true, wide: true, onTap: () => anfrageBlatt(context, m, onDone: () => setState(() {}))),
+                      if (dienst != null) Padding(padding: const EdgeInsets.only(top: 10), child: Knopf('Bei ${dienst.name} suchen', icon: 'search', wide: true, onTap: () => _dienst(dienst))),
+                    ] else
+                      Knopf(
+                        [x.progress > 0 ? 'Weiterschauen' : 'Abspielen', if (z != 'phone') zielName(z) else if (_serieArt && x.label != null && !m.isEpisode) x.label!].join(' · '),
+                        icon: 'play', primary: true, wide: true, onTap: _serieArt && _folge == null ? null : () => abspielen(x),
+                      ),
+                    const SizedBox(height: 18),
+                    Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
+                      if (!_fehlt)
+                        m.type == 'Series'
+                            ? _Tat('install', alle ? 'Geladen' : 'Laden', alle, () => alle ? zuDownloads() : serienLadeBlatt(context, m, _folgen, _folge))
+                            : _Tat('install', dl == null ? 'Laden' : dl.done ? 'Geladen' : dl.state == 'fehler' ? 'Fehler' : '${(dl.progress * 100).round()} %', dl != null, () => dl == null ? ladeBlatt(context, x) : zuDownloads()),
+                      _Tat(wl ? 'markon' : 'mark', 'Merken', wl, () => _tu(() => app.mark(_serie ?? m, !wl))),
+                      if (!_fehlt)
+                        _Tat('check', 'Gesehen', seen, () => _tu(() async {
+                              final t = _serie ?? m;
+                              t.played = !seen;
+                              try {
+                                await app.jf.setPlayed(t.id, !seen);
+                                for (final e in _folgen) {
+                                  e.played = !seen;
+                                }
+                                app.watched();
+                              } catch (_) {
+                                t.played = seen;
+                                rethrow;
                               }
-                              app.watched();
-                            } catch (_) {
-                              t.played = seen;
-                              rethrow;
-                            }
-                          })),
-                    if (trailer != null)
-                      _Tat('youtube', 'Trailer', false, () => _trailer(trailer))
-                    else if (!_textDa && !_fehlt)
-                      const Schimmer(child: SizedBox(width: 66, child: Column(children: [Block(w: 48, h: 48, r: 24), SizedBox(height: 9), Block(w: 40, h: 10, r: 5), SizedBox(height: 2)]))),
-                    if (m.isEpisode && m.seriesId != null) _Tat('tv', 'Serie', false, () => zeigeDetail(_serie ?? Media(id: m.seriesId!, type: 'Series', name: m.title, image: m.image, backdrop: m.backdrop))),
-                  ]),
+                            })),
+                      if (trailer != null)
+                        _Tat('youtube', 'Trailer', false, () => _trailer(trailer))
+                      else if (!_textDa && !_fehlt)
+                        const Schimmer(child: SizedBox(width: 66, child: Column(children: [Block(w: 48, h: 48, r: 24), SizedBox(height: 9), Block(w: 40, h: 10, r: 5), SizedBox(height: 2)]))),
+                      if (m.isEpisode && m.seriesId != null) _Tat('tv', 'Serie', false, () => zeigeDetail(_serie ?? Media(id: m.seriesId!, type: 'Series', name: m.title, image: m.image, backdrop: m.backdrop))),
+                    ]),
+                  ])),
                   const SizedBox(height: 20),
                   AnimatedSize(
                     duration: Zeit.von(context, Zeit.kurz), curve: Zeit.weich, alignment: Alignment.topCenter,

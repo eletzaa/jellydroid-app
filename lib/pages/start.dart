@@ -62,17 +62,17 @@ class StartSeite extends StatelessWidget {
                 Positioned.fill(child: Druck(onTap: () => zeigeDetail(h), label: h.title, scale: 1, child: Titelbild(h.backdrop, ersatz: h.image))),
                 Positioned(top: MediaQuery.viewPaddingOf(context).top, left: 0, right: 0, child: const Padding(
                   padding: EdgeInsets.fromLTRB(20, 6, 14, 0),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.end, spacing: 4, children: [GeraeteKnopf(glas: true), ProfilKnopf()]),
+                  child: GlasGruppe(child: Row(mainAxisAlignment: MainAxisAlignment.end, spacing: 4, children: [GeraeteKnopf(glas: true), ProfilKnopf()])),
                 )),
                 Positioned(left: 20, right: 20, bottom: 4, child: Schmal(links: true, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Text(h.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: disp(38, w: FontWeight.w700, line: 42, spacing: -.03, color: f.ink)),
                   if (h.subtitle.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(h.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: txt(15, line: 20, color: f.dim))),
                   if (h.progress > 0) Padding(padding: const EdgeInsets.only(top: 14), child: Restzeit(h)),
                   const SizedBox(height: 16),
-                  Row(spacing: 10, children: [
+                  GlasGruppe(child: Row(spacing: 10, children: [
                     Expanded(child: Knopf(h.progress > 0 ? 'Weiterschauen' : 'Abspielen', icon: 'play', primary: true, wide: true, onTap: () => abspielen(h))),
                     Rund('info', 'Details', size: 48, onTap: () => zeigeDetail(h)),
-                  ]),
+                  ])),
                 ]))),
               ]),
             ),

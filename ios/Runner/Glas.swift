@@ -4,7 +4,7 @@ import UIKit
 
 /// Liquid Glass von iOS 26: Flächen, runde Knöpfe, Schalter, Umschalter und die Tableiste.
 final class GlasFactory: NSObject, FlutterPlatformViewFactory {
-  enum Art: String, CaseIterable { case glas, glastaste, glastabs, glasschalter, glaswahl, glasrand }
+  enum Art: String, CaseIterable { case glas, glasgruppe, glastabs, glasschalter, glaswahl, glasrand }
 
   static var da: Bool {
     if #available(iOS 26.0, *) { return true }
@@ -31,7 +31,7 @@ final class GlasFactory: NSObject, FlutterPlatformViewFactory {
       let kanal = FlutterMethodChannel(name: "jellydroid/\(art.rawValue)/\(id)", binaryMessenger: messenger)
       switch art {
       case .glas: return Glasflaeche(a, kanal)
-      case .glastaste: return Glastaste(a, kanal)
+      case .glasgruppe: return Glasgruppe(a, kanal)
       case .glastabs: return Glastabs(a, kanal)
       case .glasschalter: return Glasschalter(a, kanal)
       case .glaswahl: return Glaswahl(a, kanal)
@@ -271,13 +271,15 @@ private enum Schrift {
   }
 }
 
-/// Knopf von iOS mit Symbol, Text oder beidem. Er wächst, verzerrt sich und leuchtet beim Drücken von selbst.
+/// Knopf aus Glas mit Symbol, Text oder beidem. Er wächst, verzerrt sich und leuchtet beim Drücken von selbst.
+/// Fläche aus Glas statt UIButton mit Glas: Der löst sich beim Drücken von seinen Nachbarn, die Fläche verschmilzt mit ihnen.
 @available(iOS 26.0, *)
-private final class Glastaste: NSObject, FlutterPlatformView {
+private final class Glastaste: NSObject {
   /// Sofort gedrückt. Wer gleich weiterzieht, rollt die Seite, und der Knopf lässt los.
-  private final class Taste: UIButton {
+  final class Taste: UIButton {
     var lang = false
     var gegriffen: (() -> Void)?
+    weak var glas: UIView?
     private var ort = CGPoint.zero, zeit = 0.0
 
     override func beginTracking(_ t: UITouch, with e: UIEvent?) -> Bool {
@@ -293,7 +295,7 @@ private final class Glastaste: NSObject, FlutterPlatformView {
       // Gleiche Grenzen wie in liquid.dart
       if t.timestamp - zeit < 0.3, hypot(p.x - ort.x, p.y - ort.y) > 18 {
         cancelTracking(with: e)
-        Self.loslassen(self)
+        Self.loslassen(glas ?? self)
         return false
       }
       return super.continueTracking(t, with: e)
@@ -308,133 +310,87 @@ private final class Glastaste: NSObject, FlutterPlatformView {
     }
   }
 
-  private final class Box: UIView {
-    var angeordnet: (() -> Void)?, erschienen: (() -> Void)?
-    override func didMoveToWindow() {
-      super.didMoveToWindow()
-      if window != nil { erschienen?() }
-    }
-    override func layoutSubviews() {
-      super.layoutSubviews()
-      angeordnet?()
-    }
-  }
-
-  private let box = Box()
-  private let knopf = Taste(configuration: .glass())
+  let glas = UIVisualEffectView()
+  let knopf = Taste(configuration: .plain())
   /// Nachgezeichnetes Glas und darauf Symbol und Text. Sie liegen darüber, bis sich das Glas angepasst hat: Was darunter läge, sähe das Glas als seinen Grund.
-  private let grund = UIView()
-  private let decke = UIButton(configuration: .plain())
-  private let kanal: FlutterMethodChannel
-  private var a: [String: Any] = [:]
+  let grund = UIView()
+  let decke = UIButton(configuration: .plain())
+  private let melde: (String, Any?) -> Void
+  private(set) var a: [String: Any] = [:]
   private var halten: UILongPressGestureRecognizer?
   private var breite = -1.0
+  private var effekt: [AnyHashable] = []
 
-  init(_ a: [String: Any], _ kanal: FlutterMethodChannel) {
-    self.kanal = kanal
+  init(_ a: [String: Any], _ melde: @escaping (String, Any?) -> Void) {
+    self.melde = melde
     super.init()
-    box.addSubview(knopf)
-    knopf.gegriffen = { [weak self] in
-      if let self, !self.decke.isHidden { self.enthuelle() }
+    knopf.glas = glas
+    knopf.automaticallyUpdatesConfiguration = false
+    glas.contentView.addSubview(knopf)
+    for v in [grund, decke] {
+      v.isUserInteractionEnabled = false
+      v.isHidden = true
     }
-    for v in [grund, decke] { v.isUserInteractionEnabled = false }
-    grund.isHidden = true
     grund.layer.borderWidth = 1
-    box.addSubview(grund)
     decke.accessibilityElementsHidden = true
-    decke.isHidden = true
-    box.addSubview(decke)
-    box.angeordnet = { [weak self] in self?.ordne() }
-    box.erschienen = { [weak self] in self?.verdecke() }
+    decke.automaticallyUpdatesConfiguration = false
     knopf.addAction(UIAction { [weak self] _ in
-      if self?.knopf.lang == false { kanal.invokeMethod("tipp", arguments: 0) }
+      if let self, !self.knopf.lang { self.melde("tipp", self.a["id"]) }
     }, for: .primaryActionTriggered)
     setze(a)
-    kanal.setMethodCallHandler { [weak self] c, result in
-      self?.setze(c.arguments as? [String: Any] ?? [:])
-      result(nil)
+  }
+
+  var getoent: Bool { a["farbe"] is NSNumber }
+  var rahmen: CGRect { CGRect(x: zahl("x"), y: zahl("y"), width: zahl("w"), height: zahl("h")) }
+
+  /// Mit [weich] entsteht das Glas aus dem Nichts.
+  func stelle(_ glasform: Bool, weich: Bool = false) {
+    let f = UIGlassEffect(style: .regular)
+    f.isInteractive = a["an"] as? Bool ?? true
+    if getoent { f.tintColor = farbe(a) }
+    if weich {
+      UIView.animate(withDuration: 0.25) {
+        self.glas.effect = glasform ? f : nil
+        self.knopf.alpha = glasform ? self.blass : 0
+      }
+    } else {
+      glas.effect = glasform ? f : nil
     }
   }
+
+  private var blass: Double { a["an"] as? Bool ?? true ? 1 : 0.45 }
 
   private func zahl(_ k: String) -> Double { (a[k] as? NSNumber)?.doubleValue ?? 0 }
 
   private func ordne() {
-    let l = zahl("luft")
-    knopf.frame = box.bounds.insetBy(dx: l, dy: l)
-    decke.frame = knopf.frame
-    grund.frame = knopf.frame
-    if knopf.bounds.width != breite {
-      breite = knopf.bounds.width
-      if a["mitte"] as? Bool ?? false || a["schriftfarbe"] is NSNumber { zeige(aussehen()) }
+    if glas.frame != rahmen {
+      glas.frame = rahmen
+      decke.frame = rahmen
+      grund.frame = rahmen
+      knopf.frame = glas.bounds
     }
+    breite = rahmen.width
   }
 
   private func zeige(_ c: UIButton.Configuration) {
     knopf.configuration = c
-    if !decke.isHidden { decke.configuration = flach(c) }
+    decke.configuration = c
+    decke.contentHorizontalAlignment = knopf.contentHorizontalAlignment
   }
 
   /// Farben wie _Flach in liquid.dart.
-  private func flach(_ c: UIButton.Configuration) -> UIButton.Configuration {
-    let dunkel = box.overrideUserInterfaceStyle == .dark
-    var d = UIButton.Configuration.plain()
-    d.image = c.image
-    d.attributedTitle = c.attributedTitle
-    d.titleTextAttributesTransformer = c.titleTextAttributesTransformer
-    d.titleAlignment = c.titleAlignment
-    d.titleLineBreakMode = c.titleLineBreakMode
-    d.imagePlacement = c.imagePlacement
-    d.imagePadding = c.imagePadding
-    d.contentInsets = c.contentInsets
-    d.showsActivityIndicator = c.showsActivityIndicator
-    d.baseForegroundColor = c.baseForegroundColor
-    d.cornerStyle = c.cornerStyle
-    d.background.cornerRadius = c.background.cornerRadius
-    let f = getoent ? glasfarbe(farbe(a)) : UIColor(white: 1, alpha: dunkel ? 0.09 : 0.45)
-    grund.backgroundColor = f
+  private func male(_ dunkel: Bool) {
+    grund.backgroundColor = getoent ? glasfarbe(farbe(a)) : UIColor(white: 1, alpha: dunkel ? 0.09 : 0.45)
     grund.layer.borderColor = (getoent ? UIColor.clear : UIColor(white: dunkel ? 1 : 0, alpha: 0.12)).cgColor
-    grund.cornerConfiguration = (a["r"] as? NSNumber).map { .corners(radius: .fixed($0.doubleValue)) } ?? .capsule()
-    decke.contentHorizontalAlignment = knopf.contentHorizontalAlignment
-    decke.isEnabled = knopf.isEnabled
-    return d
-  }
-
-  private var getoent: Bool { a["farbe"] is NSNumber }
-  private var lauf = 0
-
-  private func verdecke() {
-    lauf += 1
-    let l = lauf
-    for v in [knopf, grund] { v.layer.removeAllAnimations() }
-    decke.isHidden = false
-    grund.isHidden = false
-    grund.alpha = 1
-    decke.configuration = flach(aussehen())
-    knopf.alpha = 0.02
-    DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in
-      if self?.lauf == l { self?.enthuelle() }
-    }
-  }
-
-  /// Symbol und Text bleiben bis zum Schluss stehen. Deckende Farbe blendet erst aus, wenn das Glas ganz da ist, sonst wird der Knopf dazwischen grau.
-  private func enthuelle() {
-    lauf += 1
-    let l = lauf
-    if getoent { knopf.alpha = 1 }
-    UIView.animate(withDuration: knopf.isTracking ? 0.08 : 0.2, delay: 0, options: .allowUserInteraction) {
-      self.knopf.alpha = 1
-      self.grund.alpha = 0
-    } completion: { _ in
-      guard self.lauf == l else { return }
-      self.decke.isHidden = true
-      self.grund.isHidden = true
-    }
+    let ecken: UICornerConfiguration = (a["r"] as? NSNumber).map { .corners(radius: .fixed($0.doubleValue)) } ?? .capsule()
+    grund.cornerConfiguration = ecken
+    glas.cornerConfiguration = ecken
   }
 
   @objc private func gehalten(_ g: UILongPressGestureRecognizer) {
     guard g.state == .began else { return }
     knopf.lang = true
-    kanal.invokeMethod("lang", arguments: nil)
+    melde("lang", a["id"])
   }
 
   /// Symbol, auf Wunsch in seinem Kreis.
@@ -466,20 +422,12 @@ private final class Glastaste: NSObject, FlutterPlatformView {
   }
 
   private func aussehen() -> UIButton.Configuration {
-    var c: UIButton.Configuration = getoent ? .prominentGlass() : .glass()
-    if getoent { c.baseBackgroundColor = farbe(a) }
-    // Glas wird über dunklem Inhalt dunkel, die Farbe muss mitgehen
+    var c = UIButton.Configuration.plain()
     c.baseForegroundColor = a["schriftfarbe"] is NSNumber ? farbe(["farbe": a["schriftfarbe"]!]) : .label
-    if let r = (a["r"] as? NSNumber)?.doubleValue {
-      c.cornerStyle = .fixed
-      c.background.cornerRadius = r
-    } else {
-      c.cornerStyle = .capsule
-    }
     let hinten = a["hinten"] as? Bool ?? false, busy = a["busy"] as? Bool ?? false
     c.image = bild()
     // Auf getöntem Glas macht iOS Schrift und Symbol sonst halb durchsichtig
-    let fest = a["schriftfarbe"] is NSNumber ? farbe(["farbe": a["schriftfarbe"]!]).withAlphaComponent(a["an"] as? Bool ?? true ? 1 : 0.45) : nil
+    let fest = a["schriftfarbe"] is NSNumber ? farbe(["farbe": a["schriftfarbe"]!]) : nil
     if let fest { c.image = c.image?.withTintColor(fest, renderingMode: .alwaysOriginal) }
     c.showsActivityIndicator = busy
     c.imagePlacement = hinten ? .trailing : .leading
@@ -522,17 +470,25 @@ private final class Glastaste: NSObject, FlutterPlatformView {
     return c
   }
 
-  private func setze(_ neu: [String: Any]) {
+  func setze(_ neu: [String: Any]) {
     let vorher = a["name"] as? String, wechsel = !a.isEmpty && vorher != neu["name"] as? String
     a = neu
+    ordne()
     let c = aussehen()
     // iOS färbt Schrift auf Glas nach dem Modus. Dunkle Schrift braucht deshalb Hell, auch in der dunklen App
-    var dunkel = a["dunkel"] as? Bool ?? true, weiss: CGFloat = 0
-    if a["schriftfarbe"] is NSNumber, farbe(["farbe": a["schriftfarbe"]!]).getWhite(&weiss, alpha: nil) { dunkel = weiss > 0.5 }
-    box.overrideUserInterfaceStyle = dunkel ? .dark : .light
+    let dunkel = a["dunkel"] as? Bool ?? true
+    var weiss: CGFloat = 0, schrift = dunkel
+    if a["schriftfarbe"] is NSNumber, farbe(["farbe": a["schriftfarbe"]!]).getWhite(&weiss, alpha: nil) { schrift = weiss > 0.5 }
+    for v in [glas, decke] as [UIView] { v.overrideUserInterfaceStyle = schrift ? .dark : .light }
+    male(dunkel)
+    let e: [AnyHashable] = [a["farbe"] as? NSNumber ?? 0, a["an"] as? Bool ?? true, schrift]
+    if !effekt.isEmpty, effekt != e { stelle(true, weich: true) }
+    effekt = e
     knopf.accessibilityLabel = a["label"] as? String
     knopf.accessibilityTraits = a["gewaehlt"] as? Bool ?? false ? [.button, .selected] : .button
     knopf.isEnabled = a["an"] as? Bool ?? true
+    knopf.alpha = blass
+    decke.alpha = blass
     let lang = a["lang"] as? Bool ?? false
     if lang, halten == nil {
       let g = UILongPressGestureRecognizer(target: self, action: #selector(gehalten))
@@ -546,6 +502,120 @@ private final class Glastaste: NSObject, FlutterPlatformView {
       UIView.transition(with: knopf, duration: 0.2, options: [.transitionCrossDissolve, .allowUserInteraction]) { self.zeige(c) }
     } else {
       zeige(c)
+    }
+  }
+}
+
+/// Knöpfe, die beieinander liegen, in einem gemeinsamen Behälter. Nur darin fließt Glas ineinander.
+@available(iOS 26.0, *)
+private final class Glasgruppe: NSObject, FlutterPlatformView {
+  private final class Box: UIView {
+    var erschienen: (() -> Void)?
+    override func didMoveToWindow() {
+      super.didMoveToWindow()
+      if window != nil { erschienen?() }
+    }
+    override func layoutSubviews() {
+      super.layoutSubviews()
+      subviews.first?.frame = bounds
+    }
+  }
+
+  private let box = Box()
+  private let behaelter = UIVisualEffectView()
+  private let kanal: FlutterMethodChannel
+  private var tasten: [Int: Glastaste] = [:]
+  private var verdeckt = false, lauf = 0, naehe = -1.0
+
+  init(_ a: [String: Any], _ kanal: FlutterMethodChannel) {
+    self.kanal = kanal
+    super.init()
+    box.addSubview(behaelter)
+    box.erschienen = { [weak self] in self?.verdecke() }
+    setze(a)
+    kanal.setMethodCallHandler { [weak self] c, result in
+      self?.setze(c.arguments as? [String: Any] ?? [:])
+      result(nil)
+    }
+  }
+
+  private func setze(_ a: [String: Any]) {
+    let l = a["tasten"] as? [[String: Any]] ?? [], neu = Set(l.compactMap { ($0["id"] as? NSNumber)?.intValue })
+    for (id, t) in tasten where !neu.contains(id) {
+      tasten[id] = nil
+      t.stelle(false, weich: true)
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [t] in [t.glas, t.grund, t.decke].forEach { $0.removeFromSuperview() } }
+    }
+    for w in l {
+      guard let id = (w["id"] as? NSNumber)?.intValue else { continue }
+      if let t = tasten[id] {
+        t.setze(w)
+        continue
+      }
+      let t = Glastaste(w) { [kanal] in kanal.invokeMethod($0, arguments: $1) }
+      tasten[id] = t
+      t.knopf.gegriffen = { [weak self, weak t] in
+        guard let self, let t else { return }
+        self.enthuelle(sofort: true)
+        // Der gedrückte Knopf wächst über seine Nachbarn
+        self.behaelter.contentView.bringSubviewToFront(t.glas)
+      }
+      behaelter.contentView.addSubview(t.glas)
+      box.addSubview(t.grund)
+      box.addSubview(t.decke)
+      t.stelle(true, weich: !verdeckt && box.window != nil)
+      if verdeckt { [t.grund, t.decke].forEach { $0.isHidden = false } }
+    }
+    // In Ruhe bleiben die Knöpfe getrennt, erst wenn einer dem anderen näher kommt, fließen sie zusammen
+    let r = tasten.values.map(\.rahmen)
+    var eng = 10.0
+    for (i, p) in r.enumerated() {
+      for q in r[(i + 1)...] {
+        eng = min(eng, hypot(max(0, max(p.minX - q.maxX, q.minX - p.maxX)), max(0, max(p.minY - q.maxY, q.minY - p.maxY))))
+      }
+    }
+    if eng != naehe {
+      naehe = eng
+      let e = UIGlassContainerEffect()
+      e.spacing = max(0, eng - 2)
+      behaelter.effect = e
+    }
+  }
+
+  private func verdecke() {
+    lauf += 1
+    let l = lauf
+    verdeckt = true
+    for t in tasten.values {
+      t.grund.layer.removeAllAnimations()
+      t.grund.alpha = 1
+      t.grund.isHidden = false
+      t.decke.isHidden = false
+    }
+    behaelter.alpha = 0.02
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in
+      if self?.lauf == l { self?.enthuelle(sofort: false) }
+    }
+  }
+
+  /// Deckende Farbe blendet erst aus, wenn das Glas ganz da ist, sonst wird der Knopf dazwischen grau. Fast durchsichtiges Glas tauscht in einem Schritt.
+  private func enthuelle(sofort: Bool) {
+    guard verdeckt else { return }
+    lauf += 1
+    let l = lauf
+    verdeckt = false
+    behaelter.alpha = 1
+    for t in tasten.values where sofort || !t.getoent { t.grund.isHidden = true }
+    for t in tasten.values where sofort { t.decke.isHidden = true }
+    if sofort { return }
+    UIView.animate(withDuration: 0.2, delay: 0, options: .allowUserInteraction) {
+      for t in self.tasten.values { t.grund.alpha = 0 }
+    } completion: { _ in
+      guard self.lauf == l else { return }
+      for t in self.tasten.values {
+        t.grund.isHidden = true
+        t.decke.isHidden = true
+      }
     }
   }
 

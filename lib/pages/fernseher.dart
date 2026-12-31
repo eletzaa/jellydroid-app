@@ -173,21 +173,21 @@ class _FernseherSeiteState extends State<FernseherSeite> {
                 AnimatedSwitcher(duration: Zeit.von(context, Zeit.kurz), child: pad == 0 ? Wischfeld(_taste, key: const ValueKey(0)) : Tastenkreuz(_taste, key: const ValueKey(1))),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                  child: GlasGruppe(child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                     Rund('ret', 'Zurück', size: 52, onTap: () => _taste('back')),
                     Rund('house', 'Startseite', size: 52, onTap: () => _taste('home')),
                     Rund('sidebar', 'Sidebar', size: 52, onTap: () => _taste('menu')),
                     Rund('keyb', 'Tastatur', size: 52, onTap: () => zeigeBlatt(context, 'Am Fernseher schreiben', (_) => const _Tastatur())),
-                  ]),
+                  ])),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: Row(spacing: 12, children: [
+                  child: GlasGruppe(child: Row(spacing: 12, children: [
                     _Laut('minus', 'Leiser', -1),
                     Expanded(child: tv.volume == null ? const SizedBox() : Schieber(v, dick: true, label: 'Lautstärke', onChange: _setze, onEnd: (x) => _setze(x, ende: true))),
                     _Laut('plus', 'Lauter', 1),
                     Rund(tv.muted ? 'mute' : 'speaker', 'Stumm', size: 52, on: tv.muted, onTap: () => sende(tv.call('mute'))),
-                  ]),
+                  ])),
                 ),
               ]),
             )),

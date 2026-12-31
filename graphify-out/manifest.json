@@ -174,9 +174,9 @@
     "semantic_hash": ""
   },
   "lib/pages/detail.dart": {
-    "mtime": 1798707578.586081,
-    "seen": 1798707600.390291,
-    "ast_hash": "e3b83576370221045259ba978e292565",
+    "mtime": 1798708693.768205,
+    "seen": 1798708851.3924563,
+    "ast_hash": "0c62ff017d9d6bf18a6ec3a8ecb932e8",
     "semantic_hash": ""
   },
   "lib/pages/downloads.dart": {
@@ -204,15 +204,15 @@
     "semantic_hash": ""
   },
   "lib/pages/fernseher.dart": {
-    "mtime": 1798669190.0395887,
-    "seen": 1798669226.4291463,
-    "ast_hash": "24cbb6c121df880e1b4304239a4e522d",
+    "mtime": 1798708693.7700512,
+    "seen": 1798708851.3924665,
+    "ast_hash": "9e356c3c8edb9cb9a3c5ed8b8a199b43",
     "semantic_hash": ""
   },
   "lib/pages/laeuft.dart": {
-    "mtime": 1798670447.2180636,
-    "seen": 1798670464.2476785,
-    "ast_hash": "e18442309b703f37b4c0da10ac402428",
+    "mtime": 1798708693.7694528,
+    "seen": 1798708851.3924685,
+    "ast_hash": "9f86788ed5c5387516b9cca945aa21fe",
     "semantic_hash": ""
   },
   "lib/pages/mediathek.dart": {
@@ -222,9 +222,9 @@
     "semantic_hash": ""
   },
   "lib/pages/player.dart": {
-    "mtime": 1798662550.5977638,
-    "seen": 1798669226.4291508,
-    "ast_hash": "730eebbbf8d1811c69b867afef508f4f",
+    "mtime": 1798708693.768832,
+    "seen": 1798708851.3924725,
+    "ast_hash": "63628d481811d3db46003d8e9ae65f80",
     "semantic_hash": ""
   },
   "lib/pages/shell.dart": {
@@ -234,9 +234,9 @@
     "semantic_hash": ""
   },
   "lib/pages/start.dart": {
-    "mtime": 1798669190.0395887,
-    "seen": 1798669226.429153,
-    "ast_hash": "0f48ced892fb209dac6ce108f32df102",
+    "mtime": 1798708693.766814,
+    "seen": 1798708851.3924766,
+    "ast_hash": "4a06dff110af409ced256fe28015b633",
     "semantic_hash": ""
   },
   "lib/pages/wege.dart": {
@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "lib/ui/bausteine.dart": {
-    "mtime": 1798707525.2378926,
-    "seen": 1798707600.3903108,
-    "ast_hash": "efc5cd4379ce23909bfbfc9806c9259d",
+    "mtime": 1798708722.715909,
+    "seen": 1798708851.3924882,
+    "ast_hash": "297554a49be3dcb9b77add6833986a98",
     "semantic_hash": ""
   },
   "lib/ui/icons.dart": {
@@ -492,9 +492,9 @@
     "semantic_hash": ""
   },
   "ios/Runner/Glas.swift": {
-    "mtime": 1798707477.2432764,
-    "seen": 1798707600.3902645,
-    "ast_hash": "bd2ec16a54cca66325b0f65cf6688952",
+    "mtime": 1798708588.2625494,
+    "seen": 1798708851.3924139,
+    "ast_hash": "34934c0099229d9bca54ca9cc86962fc",
     "semantic_hash": ""
   },
   "tool/glasbild.dart": {
@@ -528,9 +528,9 @@
     "semantic_hash": ""
   },
   "lib/ui/liquid.dart": {
-    "mtime": 1798707525.23688,
-    "seen": 1798707600.3903146,
-    "ast_hash": "df63973ae8a9fd125dc1f6f9ca110ddc",
+    "mtime": 1798708618.9565403,
+    "seen": 1798708851.3924947,
+    "ast_hash": "8485de54cbf9e45792f54d3b974c6048",
     "semantic_hash": ""
   },
   "test/airplay_test.dart": {
@@ -558,15 +558,15 @@
     "semantic_hash": ""
   },
   "tool/tippbild.dart": {
-    "mtime": 1798673863.7767487,
-    "seen": 1798673907.3800194,
-    "ast_hash": "b1e16156473991a8eed116d9c315329d",
+    "mtime": 1798708693.770527,
+    "seen": 1798708851.3925369,
+    "ast_hash": "8cb8162da12021565dac72c4cad7d37c",
     "semantic_hash": ""
   },
   "tool/tippen.py": {
-    "mtime": 1798681800.853315,
-    "seen": 1798707600.3903456,
-    "ast_hash": "aa038780cd933f6144a50c603d2440bd",
+    "mtime": 1798708693.7709444,
+    "seen": 1798708851.3925385,
+    "ast_hash": "89ac6794b8eac9af3c915b1e0116ffd1",
     "semantic_hash": ""
   },
   "lib/core/update.dart": {
@@ -678,9 +678,15 @@
     "semantic_hash": ""
   },
   "test/detail_laden_test.dart": {
-    "mtime": 1798707578.5862515,
-    "seen": 1798707600.3903222,
-    "ast_hash": "c2fa9f39cf4b0a88e5e195d7dcd06fbf",
+    "mtime": 1798707615.5157077,
+    "seen": 1798708851.3925061,
+    "ast_hash": "5554d94d9e8b93ed11610b060af1c29f",
+    "semantic_hash": ""
+  },
+  "test/glasgruppe_test.dart": {
+    "mtime": 1798708830.5388489,
+    "seen": 1798708851.3925085,
+    "ast_hash": "fb61bc83d25805e34709f53ab537f150",
     "semantic_hash": ""
   }
 }

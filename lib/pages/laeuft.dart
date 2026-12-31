@@ -169,13 +169,13 @@ class _LaeuftSeiteState extends State<LaeuftSeite> {
                               ]);
                             }),
                             const SizedBox(height: 10),
-                            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                            GlasGruppe(child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                               if (s.folge) Rund('prev', 'Vorige Folge', onTap: s.prev ? () => s.go(-1) : null) else const SizedBox(width: Mass.tipp),
                               Rund('rw', '10 Sekunden zurück', size: 52, ic: 27, onTap: () => s.jump(-10)),
                               Rund(s.playing ? 'pause' : 'play', s.playing ? 'Pause' : 'Abspielen', size: 76, hell: true, onTap: s.toggle),
                               Rund('ff', '10 Sekunden vor', size: 52, ic: 27, onTap: () => s.jump(10)),
                               if (s.folge) Rund('next', 'Nächste Folge', onTap: s.next ? () => s.go(1) : null) else const SizedBox(width: Mass.tipp),
-                            ]),
+                            ])),
                           ]),
                           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                             const SizedBox(height: 16),
@@ -192,13 +192,13 @@ class _LaeuftSeiteState extends State<LaeuftSeite> {
                               if (s.qualities.isNotEmpty) Auswahl('Qualität', s.qualities, s.quality, s.setQuality),
                             ], pad: EdgeInsets.zero),
                             const SizedBox(height: 16),
-                            Row(spacing: 10, children: [
+                            GlasGruppe(child: Row(spacing: 10, children: [
                               Expanded(child: Knopf(istIos ? 'Auf dem iPhone weiterschauen' : 'Auf dem Telefon weiterschauen', icon: 'phone', wide: true, onTap: hierWeiter)),
                               Rund('close', 'Beenden', size: 48, ic: 20, onTap: () async {
                                 await s.stop();
                                 if (vollbild == 'laeuft') aussen.currentState!.pop();
                               }),
-                            ]),
+                            ])),
                           ]),
                         ])),
                       ),

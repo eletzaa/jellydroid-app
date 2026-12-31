@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import '../player/native.dart';
 import 'icons.dart';
 import 'liquid.dart';
+export 'liquid.dart' show GlasGruppe;
 import 'plattform.dart';
 import 'theme.dart';
 
@@ -343,9 +344,9 @@ class _ChipsState extends State<Chips> {
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
         scrollDirection: Axis.horizontal, padding: widget.pad,
-        child: Row(spacing: 8, children: [
+        child: GlasGruppe(child: Row(spacing: 8, children: [
           for (final (i, n) in widget.names.indexed) Chip2(n, key: _keys[i] ??= GlobalKey(), sel: i == widget.current, onTap: () => widget.onPick(i)),
-        ]),
+        ])),
       );
 }
 
@@ -1278,10 +1279,10 @@ class Kopf extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 8, 14, 12),
-        child: SizedBox(height: 48, child: Row(spacing: Native.glas ? 8 : 4, children: [
+        child: GlasGruppe(child: SizedBox(height: 48, child: Row(spacing: Native.glas ? 8 : 4, children: [
           Expanded(child: Semantics(header: true, child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(32, w: FontWeight.w700, line: 38, spacing: -.028, color: Farben.of(context).ink)))),
           for (final a in actions) a,
-        ])),
+        ]))),
       );
 }
 
@@ -1294,11 +1295,11 @@ class Unterkopf extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(14, 6, 14, 18),
-        child: Row(spacing: 10, children: [
+        child: GlasGruppe(child: Row(spacing: 10, children: [
           Rund('back', 'Zurück', ic: 20, onTap: onBack ?? () => Navigator.of(context).maybePop()),
           Expanded(child: Semantics(header: true, child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(22, w: FontWeight.w700, line: 28, spacing: -.02, color: Farben.of(context).ink)))),
           ?right,
-        ]),
+        ])),
       );
 }
 

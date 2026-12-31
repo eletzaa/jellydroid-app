@@ -31,7 +31,8 @@ Future<void> main() async {
         if (e.value.currentContext?.findRenderObject() case final RenderBox b when b.hasSize) e.key: [b.localToGlobal(b.size.center(Offset.zero)).dx, b.localToGlobal(b.size.center(Offset.zero)).dy],
     };
     final m = MediaQueryData.fromView(WidgetsBinding.instance.platformDispatcher.views.first).size;
-    datei.writeAsStringSync(jsonEncode({'groesse': [m.width, m.height], 'orte': p, 'zahl': _zahl, 'rolle': rolle.hasClients ? rolle.offset : 0}));
+    // Umbenennen, damit tippen.py nie eine halbe Datei liest
+    (File('${datei.path}.neu')..writeAsStringSync(jsonEncode({'groesse': [m.width, m.height], 'orte': p, 'zahl': _zahl, 'rolle': rolle.hasClients ? rolle.offset : 0}))).renameSync(datei.path);
   });
   runApp(CupertinoApp(
     debugShowCheckedModeBanner: false,
@@ -39,24 +40,24 @@ Future<void> main() async {
     home: Grund(
       child: Randblur(
         child: ListView(controller: rolle, padding: const EdgeInsets.fromLTRB(20, 90, 20, 0), children: [
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          GlasGruppe(child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             _ort('zurueck', (t) => Rund('back', 'Zurück', glas: true, ic: 20, onTap: t)),
             _ort('cast', (t) => Rund('cast', 'Abspielen auf', glas: true, onTap: t)),
-          ]),
+          ])),
           const SizedBox(height: 40),
-          Row(spacing: 8, children: [_ort('chip', (t) => Chip2('Filme', sel: true, onTap: t)), Chip2('Serien', sel: false, onTap: () {})]),
+          GlasGruppe(child: Row(spacing: 8, children: [_ort('chip', (t) => Chip2('Filme', sel: true, onTap: t)), Chip2('Serien', sel: false, onTap: () {})])),
           const SizedBox(height: 16),
           _ort('breit', (t) => Knopf('Abspielen', icon: 'play', primary: true, wide: true, onTap: t)),
           const SizedBox(height: 16),
           _ort('neutral', (t) => Knopf('Bei Netflix suchen', icon: 'search', wide: true, onTap: t)),
           const SizedBox(height: 16),
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          GlasGruppe(child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             _ort('klapp', (t) => Klappknopf('Staffel 1', open: false, onTap: t)),
             _ort('halten', (t) => Rund('pause', 'Anhalten', size: 52, onTap: () {}, onLong: t)),
             Rund('play', 'Abspielen', size: 52, hell: true, onTap: () {}),
             Rund('tv', 'Phil', on: true, onTap: () {}),
             _ort('laden', (t) => Rund('install', 'Laden', size: 40, onTap: t)),
-          ]),
+          ])),
           const SizedBox(height: 16),
           StatefulBuilder(builder: (_, set) => Kasten(pad: EdgeInsets.zero, [
                 _ort('schalter', (t) => Schalter('Nur im WLAN', _an, (v) {
@@ -66,10 +67,10 @@ Future<void> main() async {
                 _ort('auswahl', (t) => Auswahl('Qualität', const ['Original · 1080p · 9,9 Mbit/s und mehr', '1080p'], 0, (_) => t())),
                 Stufen('Tempo', '1×', (_) {}),
               ])),
-          Builder(builder: (c) => Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Builder(builder: (c) => GlasGruppe(child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                 _ort('weiter', (t) => Knopf('Seite öffnen', onTap: () => _oeffne(c, t))),
                 for (final i in ['tv', 'mark', 'check', 'info']) Rund(i, i, size: 40, onTap: () {}),
-              ])),
+              ]))),
           for (var i = 1; i < 60; i++) Bildzeile2(i),
         ]),
       ),

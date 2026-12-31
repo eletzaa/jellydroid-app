@@ -213,7 +213,7 @@ class _PlayerSeiteState extends State<PlayerSeite> {
                 ),
                 Positioned(
                   left: links - 2, right: rechts - 2, top: 18,
-                  child: Row(spacing: 12, children: [
+                  child: GlasGruppe(child: Row(spacing: 12, children: [
                     Rund('back', 'Zurück', glas: true, ic: 20, onTap: _schliesse),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(m?.title ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(18, line: 23, color: Farben.weiss)),
@@ -229,11 +229,11 @@ class _PlayerSeiteState extends State<PlayerSeite> {
                       if (play.episodes.length > 1 && (m?.isEpisode ?? false)) Rund('list', 'Folgen', glas: true, onTap: () => _oeffne('eps')),
                       Rund('gear', 'Einstellungen', glas: true, onTap: () => _oeffne('set')),
                     ]),
-                  ]),
+                  ])),
                 ),
                 if (play.error == null)
                   Center(
-                    child: Row(mainAxisSize: MainAxisSize.min, spacing: 22, children: [
+                    child: GlasGruppe(child: Row(mainAxisSize: MainAxisSize.min, spacing: 22, children: [
                       if (m?.isEpisode ?? false) Rund('prev', 'Vorige Folge', glas: true, onTap: play.neighbour(-1) == null ? null : () => play.go(-1)),
                       Rund('rw', '10 Sekunden zurück', size: 56, ic: 28, glas: true, onTap: () => play.jump(-10)),
                       SizedBox.square(
@@ -244,7 +244,7 @@ class _PlayerSeiteState extends State<PlayerSeite> {
                       ),
                       Rund('ff', '10 Sekunden vor', size: 56, ic: 28, glas: true, onTap: () => play.jump(10)),
                       if (m?.isEpisode ?? false) Rund('next', 'Nächste Folge', glas: true, onTap: next == null ? null : () => play.go(1)),
-                    ]),
+                    ])),
                   ),
                 Positioned(left: links, right: rechts, bottom: 22, child: _leiste(pos, w - links - rechts)),
               ]),
@@ -334,10 +334,10 @@ class _PlayerSeiteState extends State<PlayerSeite> {
                 Text('${n.episode ?? ''}. ${n.name}', maxLines: 2, overflow: TextOverflow.ellipsis, style: disp(16, line: 21, color: Farben.weiss)),
               ])),
             ]),
-            Row(spacing: 8, children: [
+            GlasGruppe(child: Row(spacing: 8, children: [
               Expanded(child: Knopf(play.ended ? 'Schließen' : 'Abspann', h: 40, wide: true, onTap: () => play.ended ? _schliesse() : setState(() => _bleibt = play.item?.id))),
               Expanded(child: Knopf('Abspielen', icon: 'play', primary: true, h: 40, wide: true, onTap: () => play.go(1))),
-            ]),
+            ])),
           ])),
         ),
       );

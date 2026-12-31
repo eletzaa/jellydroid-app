@@ -64,6 +64,15 @@ for n in ['zurueck', 'breit', 'neutral', 'halten']:
     time.sleep(1)
     print('HALTEN', n, stand()['zahl'].get(n, 0) - vor)
     if stand()['zahl'].get(n, 0) - vor != 1: schlecht.append('halten ' + n)
+# Zum Nachbarn ziehen: Auf den Bildern fließen beide Knöpfe ineinander
+for n, dx in [('chip', 60), ('halten', 60), ('laden', -60)]:
+    vor = stand()['zahl'].get(n, 0)
+    lauf('cliclick', '-w', '40', 'dd:' + punkt(n), 'w:400', *['dm:' + punkt(n, dx * i // 8) for i in range(1, 9)])
+    time.sleep(.5)
+    bild('zug-' + n)
+    lauf('cliclick', 'du:' + punkt(n, dx))
+    time.sleep(1)
+    print('ZUG', n, 'Tipps', stand()['zahl'].get(n, 0) - vor)
 # Seitenwechsel in Zeitlupe: Auf den Bildern dürfen keine Streifen fehlen
 for w in ['weiter', 'raus']:
     lauf('cliclick', 'c:' + punkt(w))
