@@ -21,7 +21,7 @@ void ausrichten({bool quer = false}) {
 
 /// Seitenwechsel innerhalb der App. Auf dem iPhone mit Zurückwischen vom Rand.
 Route<T> weg<T>(Widget page) => istIos
-    ? CupertinoPageRoute<T>(builder: (_) => page)
+    ? _Seitenweg<T>(builder: (_) => page)
     : PageRouteBuilder<T>(
         transitionDuration: Zeit.kurz, reverseTransitionDuration: Zeit.raus,
         pageBuilder: (_, _, _) => page,
@@ -30,6 +30,13 @@ Route<T> weg<T>(Widget page) => istIos
           child: Zeit.ruhig(c) ? w : SlideTransition(position: Tween(begin: const Offset(.07, 0), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: Zeit.weich)), child: w),
         ),
       );
+
+/// Ohne den Schleier von Flutter über der unteren Seite. Er macht weiße Knöpfe beim Zurückgehen kurz grau.
+class _Seitenweg<T> extends CupertinoPageRoute<T> {
+  _Seitenweg({required super.builder});
+  @override
+  Color? get barrierColor => null;
+}
 
 /// Vollbild über allem: Player, "Läuft auf", Einrichtung.
 class Vollbild<T> extends PageRouteBuilder<T> {
