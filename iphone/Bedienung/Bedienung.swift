@@ -182,9 +182,11 @@ final class Abspielen: Demo {
     tippe("Pause")
     XCTAssertTrue(knopf("Abspielen").waitForExistence(timeout: 5))
     knopf("Bedienung ausblenden").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72)).tap()
-    XCTAssertTrue(knopf("Zurück").waitForNonExistence(timeout: 5))
+    // Ausgeblendete Knöpfe bleiben im Baum der Bedienungshilfen, deshalb zählt die Fläche dahinter
+    XCTAssertTrue(knopf("Bedienung einblenden").waitForExistence(timeout: 5))
     bild("player-pause")
     knopf("Bedienung einblenden").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72)).tap()
+    XCTAssertTrue(knopf("Bedienung ausblenden").waitForExistence(timeout: 5))
     tippe("Zurück")
     XCTAssertTrue(knopf("Profil und Einstellungen").waitForExistence(timeout: 8))
     bild("nach-player")
