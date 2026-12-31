@@ -159,7 +159,7 @@ final class Tv {
   @ObservationIgnored private var nr = 0
   @ObservationIgnored private var fails = 0
   @ObservationIgnored private var run = 0
-  @ObservationIgnored private var offen: [Int: Zusage<J>] = [:]
+  @ObservationIgnored private var offen: [Int: Zusage] = [:]
   @ObservationIgnored private var spaeter: Task<Void, Never>?
   @ObservationIgnored private(set) var active = false
   /// Nach jeder Änderung von state.
@@ -318,10 +318,10 @@ final class Tv {
       while r == run {
         await Jellydroid.pause(15)
         guard r == run else { return }
-        let z = Zusage<Void>()
+        let z = Zusage()
         ws.sendPing { e in
           Task { @MainActor in
-            if let e { z.brich(e) } else { z.erfuelle(()) }
+            if let e { z.brich(e) } else { z.erfuelle() }
           }
         }
         do { try await z.wert(frist: 15) } catch { ws.cancel() }
@@ -357,7 +357,7 @@ final class Tv {
   func call(_ method: String, _ p: [String: Any]? = nil) async throws -> J {
     guard let ws, let up else { throw TvError("failed") }
     nr += 1
-    let id = nr, z = Zusage<J>()
+    let id = nr, z = Zusage()
     offen[id] = z
     defer { offen[id] = nil }
     var m: [String: Any] = ["id": id, "m": method]

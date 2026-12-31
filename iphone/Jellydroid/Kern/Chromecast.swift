@@ -73,7 +73,7 @@ final class Cast {
   @ObservationIgnored private var s: NWConnection?
   @ObservationIgnored private var buf = Data()
   @ObservationIgnored private var nr = 0
-  @ObservationIgnored private var offen: [Int: Zusage<J>] = [:]
+  @ObservationIgnored private var offen: [Int: Zusage] = [:]
   @ObservationIgnored private var transport: String?
   @ObservationIgnored private var session: String?
   @ObservationIgnored private var mediaSession: Int?
@@ -107,14 +107,14 @@ final class Cast {
     let tls = NWProtocolTLS.Options()
     // Chromecasts haben selbst signierte Zertifikate, wie bei allen Sendern ohne Google-SDK
     sec_protocol_options_set_verify_block(tls.securityProtocolOptions, { _, _, ok in ok(true) }, .main)
-    let c = NWConnection(host: .init(f.host), port: .init(integerLiteral: UInt16(clamping: f.port)), using: NWParameters(tls: tls)), da = Zusage<Void>()
+    let c = NWConnection(host: .init(f.host), port: .init(integerLiteral: UInt16(clamping: f.port)), using: NWParameters(tls: tls)), da = Zusage()
     s = c
     buf = Data()
     gehoert = Date()
     c.stateUpdateHandler = { [weak self] z in
       MainActor.assumeIsolated {
         switch z {
-        case .ready: da.erfuelle(())
+        case .ready: da.erfuelle()
         case .failed, .cancelled:
           da.brich(Fehler("Nicht verbunden"))
           self?.weg(c)
@@ -197,7 +197,7 @@ final class Cast {
   private func frage(_ ns: String, _ dest: String, _ m: [String: Any], frist: Double = 20) async throws -> J {
     guard s != nil else { throw Fehler("Nicht verbunden") }
     nr += 1
-    let id = nr, z = Zusage<J>()
+    let id = nr, z = Zusage()
     offen[id] = z
     defer { offen[id] = nil }
     sende(ns, dest, m.merging(["requestId": id]) { $1 })

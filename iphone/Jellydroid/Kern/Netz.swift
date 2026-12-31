@@ -93,15 +93,15 @@ func enc(_ s: String) -> String { s.addingPercentEncoding(withAllowedCharacters:
 func pause(_ sekunden: Double) async { try? await Task.sleep(nanoseconds: UInt64(sekunden * 1e9)) }
 
 /// Ergebnis, das später kommt. Wartende bekommen es einmal, auf Wunsch mit Frist.
-final class Zusage<T> {
-  private var ergebnis: Result<T, Error>?
-  private var warten: [CheckedContinuation<T, Error>] = []
+final class Zusage {
+  private var ergebnis: Result<J, Error>?
+  private var warten: [CheckedContinuation<J, Error>] = []
   var fertig: Bool { ergebnis != nil }
 
-  func erfuelle(_ v: T) { setze(.success(v)) }
+  func erfuelle(_ v: J = J(nil)) { setze(.success(v)) }
   func brich(_ e: Error) { setze(.failure(e)) }
 
-  private func setze(_ r: Result<T, Error>) {
+  private func setze(_ r: Result<J, Error>) {
     guard ergebnis == nil else { return }
     ergebnis = r
     let w = warten
@@ -109,7 +109,8 @@ final class Zusage<T> {
     w.forEach { $0.resume(with: r) }
   }
 
-  func wert(frist: Double, _ e: Error = Zeitablauf()) async throws -> T {
+  @discardableResult
+  func wert(frist: Double, _ e: Error = Zeitablauf()) async throws -> J {
     if let r = ergebnis { return try r.get() }
     let uhr = Task { [weak self] in
       try await Task.sleep(nanoseconds: UInt64(frist * 1e9))
