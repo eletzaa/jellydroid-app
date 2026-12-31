@@ -51,6 +51,9 @@ struct PlayerSeite: View {
     weg?.cancel()
     withAnimation(an ? Zeit.kurz : Zeit.raus) { ui = an }
     guard an else { return }
+    #if DEBUG
+      if Vorfuehrung.bedienungBleibt { return }
+    #endif
     weg = Task {
       await pause(5)
       if !Task.isCancelled, play.playing, feld == nil, zieht == nil { withAnimation(Zeit.raus) { ui = false } }

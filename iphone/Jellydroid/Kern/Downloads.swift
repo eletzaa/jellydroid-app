@@ -81,10 +81,11 @@ final class Downloads {
     list = Store.json("downloads").list.compactMap(Download.init(json:))
     let l = Lader(self)
     lader = l
+    let alte = list
     Task {
       // Was beim System nicht mehr läuft, wartet auf einen neuen Start
       let da = await l.laufende()
-      for d in list where !da.contains(d.id) && !startet.contains(d.id) {
+      for d in alte where !da.contains(d.id) && !startet.contains(d.id) {
         if d.state == "laden" || d.state == "warten" && !d.file.isEmpty { d.state = l.angehalten(d.id) ? "pause" : "fehler" }
       }
       speichern()

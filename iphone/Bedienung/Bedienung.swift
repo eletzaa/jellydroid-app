@@ -161,29 +161,25 @@ final class Uebergang: Demo {
 }
 
 final class Abspielen: Demo {
-  /// Die Bedienung blendet nach fünf Sekunden aus, dann holt ein Tipp in die Mitte sie zurück.
-  private func tippe(_ n: String, bis da: String) {
-    for _ in 1...5 {
-      if !knopf(n).exists { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).tap() }
-      if knopf(n).waitForExistence(timeout: 3) { knopf(n).tap() }
-      if knopf(da).waitForExistence(timeout: 3) { return }
-    }
-    XCTFail("„\(n)“ öffnet „\(da)“ nicht")
-  }
-
   func testPlayer() {
-    starte()
+    starte(["JD_BLEIBT": "1"])
     tippe("Weiterschauen")
-    bild("player", nach: 6)
-    tippe("Einstellungen", bis: "Schließen")
+    XCTAssertTrue(knopf("Pause").waitForExistence(timeout: 20))
+    bild("player", nach: 2)
+    tippe("Einstellungen")
     bild("player-einstellungen")
     tippe("Schließen")
-    tippe("Folgen", bis: "Schließen")
+    tippe("Folgen")
     bild("player-folgen")
     tippe("Schließen")
-    tippe("Pause", bis: "Abspielen")
+    tippe("Pause")
+    XCTAssertTrue(knopf("Abspielen").waitForExistence(timeout: 5))
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).tap()
+    XCTAssertTrue(knopf("Zurück").waitForNonExistence(timeout: 5))
     bild("player-pause")
-    tippe("Zurück", bis: "Profil und Einstellungen")
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).tap()
+    tippe("Zurück")
+    XCTAssertTrue(knopf("Profil und Einstellungen").waitForExistence(timeout: 8))
     bild("nach-player")
   }
 }

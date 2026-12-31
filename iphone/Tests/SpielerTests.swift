@@ -76,7 +76,6 @@ final class SpielerTests {
     app.jf.url = "\(Self.server)/jf"
     Store.setSecret("jf.token", "test")
     Store.set("jf.user", "lena")
-    downloads.start()
     downloads.removeAll()
     let m = Media(id: "film", type: "Movie", name: "Test")
     m.runtime = 20

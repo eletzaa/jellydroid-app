@@ -5,6 +5,8 @@
   enum Vorfuehrung {
     private static let url = ProcessInfo.processInfo.environment["JD_DEMO"]
     static var an: Bool { url != nil }
+    /// Im Test tippt nichts innerhalb von fünf Sekunden, solange ein Film läuft.
+    static let bedienungBleibt = ProcessInfo.processInfo.environment["JD_BLEIBT"] != nil
     private static var lief = false
 
     static func richteEin() {
