@@ -58,7 +58,7 @@ private func waerme(_ v: UIView) {
   guard v.window != nil else { return }
   v.layer.removeAllAnimations()
   v.alpha = 0.02
-  UIView.animate(withDuration: 0.15, delay: 0.35, options: .allowUserInteraction) { v.alpha = 1 }
+  UIView.animate(withDuration: 0.15, delay: 0.7, options: .allowUserInteraction) { v.alpha = 1 }
 }
 
 private func farbe(_ a: [String: Any]) -> UIColor {
