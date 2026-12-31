@@ -1,13 +1,13 @@
 import SwiftUI
 
-struct PairedSession: View {
+struct ConnectionBadge: View {
   let ok: Bool
   @Environment(\.palette) private var f
   var body: some View {
     let c = ok ? f.okText : f.errorText
     HStack(spacing: 7) {
       Circle().fill(c).frame(width: 7, height: 7)
-      Text(ok ? "Verbunden" : "Getrennt").txt(13, .mediumWeight, line: 17, c)
+      Text(ok ? "Verbunden" : "Getrennt").txt(13, .medium, line: 17, c)
     }
     .padding(.horizontal, 11).frame(height: 28).background(ok ? Palette.okSurface : Palette.errorSurface, in: Capsule())
   }
@@ -81,8 +81,8 @@ struct Avatar: View {
     let w = name.split(separator: " ")
     let t = w.isEmpty ? "?" : twoLines && w.count > 1 ? "\(w[0].prefix(1))\(w[w.count - 1].prefix(1))" : String(w[0].prefix(1))
     avatarColor(name)
-      .overlay { Text(t.uppercased()).disp(size * 0.4, .semiboldWeight, .white).dynamicTypeSize(.large) }
-      .overlay { if let image { RemoteImage(image, plain: .clear) } }
+      .overlay { Text(t.uppercased()).disp(size * 0.4, .semibold, .white).dynamicTypeSize(.large) }
+      .overlay { if let image { RemoteImage(image, placeholderColor: .clear) } }
       .frame(width: size, height: size).clipShape(Circle())
   }
 }
@@ -91,14 +91,14 @@ struct Avatar: View {
 struct ProgressLine: View {
   let value: Double
   var tone: Color?
-  var baseQuery: Color?
+  var track: Color?
   var h = 4.0
   @Environment(\.palette) private var f
 
-  init(_ value: Double, tone: Color? = nil, baseQuery: Color? = nil, h: Double = 4) {
+  init(_ value: Double, tone: Color? = nil, track: Color? = nil, h: Double = 4) {
     self.value = value
     self.tone = tone
-    self.baseQuery = baseQuery
+    self.track = track
     self.h = h
   }
 
@@ -106,7 +106,7 @@ struct ProgressLine: View {
     GeometryReader { g in
       Capsule().fill(tone ?? f.ink).frame(width: g.size.width * min(1, max(0, value)))
     }
-    .frame(height: h).background(baseQuery ?? f.a(0.22)).clipShape(Capsule()).accessibilityHidden(true)
+    .frame(height: h).background(track ?? f.a(0.22)).clipShape(Capsule()).accessibilityHidden(true)
   }
 }
 
@@ -114,7 +114,7 @@ struct MarkerRow: View {
   let text: String
   var star = false
   @Environment(\.palette) private var f
-  var body: some View { Text(star ? "★ \(text)" : text).txt(12.5, .mediumWeight, line: 16, star ? f.warmAccent : f.ink).padding(.horizontal, 9).frame(height: 24).background(f.a(0.12), in: Capsule()) }
+  var body: some View { Text(star ? "★ \(text)" : text).txt(12.5, .medium, line: 16, star ? f.warmAccent : f.ink).padding(.horizontal, 9).frame(height: 24).background(f.a(0.12), in: Capsule()) }
 }
 
 /// Placeholder in the size of what is still loading. Put it inside Shimmer.
@@ -216,9 +216,9 @@ struct TrackSlider: View {
 struct Entrance<I: View>: View {
   var index = 0
   @ViewBuilder let contentView: I
-  @State private var exists = Motion.reducedMotion
+  @State private var hasAppeared = Motion.reducedMotion
   var body: some View {
-    contentView.opacity(exists ? 1 : 0).offset(y: exists ? 0 : 8).onAppear { withAnimation(Motion.quickFade.delay(Double(min(index, 8)) * 0.04)) { exists = true } }
+    contentView.opacity(hasAppeared ? 1 : 0).offset(y: hasAppeared ? 0 : 8).onAppear { withAnimation(Motion.quickFade.delay(Double(min(index, 8)) * 0.04)) { hasAppeared = true } }
   }
 }
 

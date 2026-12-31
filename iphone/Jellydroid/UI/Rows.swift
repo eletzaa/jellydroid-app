@@ -101,7 +101,7 @@ struct ToggleRow: View {
   }
 
   private func applyValue(_ v: Bool) {
-    Haptics.prefs()
+    Haptics.selection()
     onChange(v)
   }
 }
@@ -124,7 +124,7 @@ struct Dropdown: View {
     let i = min(max(0, current), max(0, options.count - 1))
     DropdownList(options: options, current: i, onPick: onPick) { isOpen, toggleOpen in
       ListRow(text, onTap: options.isEmpty ? nil : toggleOpen) {
-        AtMost(w: 220) { DropdownPill(text: options.isEmpty ? "Keine" : options[i], isOpen: isOpen, h: 36, pointSize: 14, weightOf: .mediumWeight, leftSide: 14, gapWidth: 8, enabled: !options.isEmpty, onTap: toggleOpen) }
+        AtMost(w: 220) { DropdownPill(text: options.isEmpty ? "Keine" : options[i], isOpen: isOpen, h: 36, pointSize: 14, textWeight: .medium, sidePadding: 14, gapWidth: 8, enabled: !options.isEmpty, onTap: toggleOpen) }
           .layoutPriority(1)
       }
     }
@@ -145,8 +145,8 @@ struct DropdownPill: View {
   let isOpen: Bool
   var h = 48.0
   var pointSize = 18.0
-  var weightOf = FontWeight.semiboldWeight
-  var leftSide = 20.0
+  var textWeight = FontWeight.semibold
+  var sidePadding = 20.0
   var gapWidth = 16.0
   var chevron = true
   var enabled = true
@@ -156,14 +156,14 @@ struct DropdownPill: View {
   var body: some View {
     let k = h - (h > 40 ? 16 : 8)
     GlassButton(label: text, enabled: enabled, onTap: {
-      Haptics.prefs()
+      Haptics.selection()
       onTap()
     }) {
       HStack(spacing: gapWidth) {
-        Text(text).disp(pointSize, weightOf, line: pointSize + 4).lineLimit(1)
+        Text(text).disp(pointSize, textWeight, line: pointSize + 4).lineLimit(1)
         if chevron { ChevronCircle(isOpen: isOpen, size: k) }
       }
-      .foregroundStyle(f.ink).padding(.leading, leftSide).padding(.trailing, chevron ? (h - k) / 2 : leftSide).frame(height: h)
+      .foregroundStyle(f.ink).padding(.leading, sidePadding).padding(.trailing, chevron ? (h - k) / 2 : sidePadding).frame(height: h)
     }
   }
 }
@@ -193,9 +193,9 @@ struct StepperRow: View {
     ListRow(text) {
       GlassGroup(gapWidth: 8) {
         HStack(spacing: 0) {
-          HoldRepeat(icon: "minus", label: "\(text) weniger", size: 36, ic: 14, start: 0.5, ticker: 0.09) { onStep(-1) }
-          Text(value).disp(14, .mediumWeight, line: 18, f.ink, monospacedDigits: true).frame(minWidth: 54)
-          HoldRepeat(icon: "plus", label: "\(text) mehr", size: 36, ic: 14, start: 0.5, ticker: 0.09) { onStep(1) }
+          HoldRepeat(icon: "minus", label: "\(text) weniger", size: 36, ic: 14, start: 0.5, interval: 0.09) { onStep(-1) }
+          Text(value).disp(14, .medium, line: 18, f.ink, monospacedDigits: true).frame(minWidth: 54)
+          HoldRepeat(icon: "plus", label: "\(text) mehr", size: 36, ic: 14, start: 0.5, interval: 0.09) { onStep(1) }
         }
       }
       .background { Capsule().fill(f.a(0.10)).padding(2) }
@@ -210,26 +210,26 @@ struct HoldRepeat: View {
   var size = 52.0
   var ic: Double?
   var start = 0.5
-  var ticker = 0.18
+  var interval = 0.18
   let performAction: () -> Void
-  @State private var animator: Task<Void, Never>?
+  @State private var repeatTask: Task<Void, Never>?
   @State private var counted = false
 
   var body: some View {
     RoundButton(icon, label, size: size, ic: ic, onTap: { if !counted { performAction() } }, longPressed: { enabled in
-      animator?.cancel()
+      repeatTask?.cancel()
       guard enabled else { return }
       counted = false
-      animator = Task {
+      repeatTask = Task {
         await pause(start)
         while !Task.isCancelled {
           counted = true
           performAction()
-          await pause(ticker)
+          await pause(interval)
         }
       }
     })
-    .onDisappear { animator?.cancel() }
+    .onDisappear { repeatTask?.cancel() }
   }
 }
 
@@ -240,31 +240,31 @@ struct OptionRow: View {
   var icon: String?
   var value: String?
   /// Leads to another view.
-  var proceed = false
+  var opensPage = false
   var onTap: (() -> Void)?
   @Environment(\.palette) private var f
   @Environment(\.innerRadius) private var innerRadius
 
-  init(_ text: String, sel: Bool, icon: String? = nil, value: String? = nil, proceed: Bool = false, onTap: (() -> Void)?) {
+  init(_ text: String, sel: Bool, icon: String? = nil, value: String? = nil, opensPage: Bool = false, onTap: (() -> Void)?) {
     self.text = text
     self.sel = sel
     self.icon = icon
     self.value = value
-    self.proceed = proceed
+    self.opensPage = opensPage
     self.onTap = onTap
   }
 
   var body: some View {
     let d = sel ? Palette.okInk.opacity(0.7) : f.dim, r = min(innerRadius - 6, 25)
     Pressing(scale: 0.985, enabled: onTap != nil, picked: sel, onTap: {
-      Haptics.prefs()
+      Haptics.selection()
       onTap?()
     }) {
       HStack(spacing: 12) {
         if let icon { Ic(icon, size: 22).foregroundStyle(d) }
         Text(text).txt(16, line: 21, sel ? Palette.okInk : f.ink).frame(maxWidth: .infinity, alignment: .leading).multilineTextAlignment(.leading)
         if let value { Text(value).txt(15, line: 20, d, monospacedDigits: true).lineLimit(1) }
-        if proceed { Ic("chevR", size: 14).foregroundStyle(d) }
+        if opensPage { Ic("chevR", size: 14).foregroundStyle(d) }
       }
       .padding(.horizontal, 14).padding(.vertical, 5).frame(minHeight: 50)
       .background { RoundedRectangle(cornerRadius: r, style: .continuous).fill(sel ? Palette.ok : .clear) }
@@ -312,8 +312,8 @@ struct PanelField: View {
   var addressText = false
   var isSearch = false
   var h = 52.0
-  var pressKey = SubmitLabel.done
-  var contentView: UITextContentType?
+  var submitKey = SubmitLabel.done
+  var contentType: UITextContentType?
   var onChange: (() -> Void)?
   var onDone: (() -> Void)?
   @FocusState private var focusField: Bool
@@ -328,7 +328,7 @@ struct PanelField: View {
           let p = Text(hint).foregroundStyle(f.a(0.5))
           if passwordText { SecureField("", text: $text, prompt: p) } else { TextField("", text: $text, prompt: p) }
         }
-        .focused($focusField).txt(16, line: 21, f.ink).tint(f.ink).autocorrectionDisabled().textInputAutocapitalization(.never).keyboardType(addressText ? .URL : .default).textContentType(contentView).submitLabel(pressKey)
+        .focused($focusField).txt(16, line: 21, f.ink).tint(f.ink).autocorrectionDisabled().textInputAutocapitalization(.never).keyboardType(addressText ? .URL : .default).textContentType(contentType).submitLabel(submitKey)
         .onSubmit { onDone?() }
         .onChange(of: text) { onChange?() }
         .accessibilityLabel(label ?? hint)

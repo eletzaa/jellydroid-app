@@ -23,10 +23,10 @@ struct CoreTests {
     let (up, down) = sessionKeys(k, Data(repeating: 3, count: 16), Data(repeating: 4, count: 16))
     #expect(hex(up) == "228138478980aa89dbcf9de4366768e935d523ca3ce78a215c5a0f9060c51de9")
     #expect(hex(down) == "d2c46386f174047142aa41f21552ddd75711eab41301b835893425e2ed541392")
-    let s = Sealer(up), firstWhere = "c2a2f3cd3472fda61c18e0946ad56db5fec9d669dd616f3248f6ce448c6dbe2fa9e0899e"
-    #expect(hex(try s.seal(#"{"id":1,"m":"state"}"#)) == firstWhere)
+    let s = Sealer(up), firstSealed = "c2a2f3cd3472fda61c18e0946ad56db5fec9d669dd616f3248f6ce448c6dbe2fa9e0899e"
+    #expect(hex(try s.seal(#"{"id":1,"m":"state"}"#)) == firstSealed)
     #expect(hex(try s.seal(#"{"id":1,"m":"state"}"#)) == "c95956ce422902ce7708d47e877680939ae34b17ea5ef396a4cd724509a728fa24186306")
-    #expect(try Sealer(up).open(rawData(firstWhere)) == #"{"id":1,"m":"state"}"#)
+    #expect(try Sealer(up).open(rawData(firstSealed)) == #"{"id":1,"m":"state"}"#)
   }
 
   @Test func foreignKeysAreRejected() {
@@ -53,7 +53,7 @@ struct CoreTests {
     #expect(Update.compareVersions("2.0", "1.99") > 0)
     #expect(Update.highest(["Jellydroid-V1.9.apk", "Jellydroid-V1.32.apk", "Jellydroid-V1.40.apk.txt", "archiv"]) == "1.32")
     #expect(Update.highest(["archiv"]) == nil)
-    let z = Update.rowList("# key\tab\tname\tseite\na\t1.30\tAlt\t-\r\nb\t1.32\tNeu\tairplay\nc\t1.33\tSpäter\t-\n")
+    let z = Update.parseRows("# key\tab\tname\tseite\na\t1.30\tAlt\t-\r\nb\t1.32\tNeu\tairplay\nc\t1.33\tSpäter\t-\n")
     #expect(Update.releaseChanges(z, "1.31", "1.32") == ["Neu"])
   }
 
@@ -80,14 +80,14 @@ struct CoreTests {
   }
 
   @Test func nextEpisodesSkipDownloadedWatchedAndExtras() {
-    func episodeItem(_ s: Int, _ f: Int, _ toggleWatched: Bool = false) -> Media {
+    func makeEpisode(_ s: Int, _ f: Int, _ watched: Bool = false) -> Media {
       let m = Media(id: "s\(s)f\(f)", type: "Episode", name: "Folge \(f)")
       m.season = s
       m.episode = f
-      m.played = toggleWatched
+      m.played = watched
       return m
     }
-    let l = (1...6).map { episodeItem(1, $0, true) } + (1...6).map { episodeItem(2, $0, $0 < 5) } + [episodeItem(0, 1)]
+    let l = (1...6).map { makeEpisode(1, $0, true) } + (1...6).map { makeEpisode(2, $0, $0 < 5) } + [makeEpisode(0, 1)]
     func ids(_ since: Media?, _ exists: Set<String> = []) -> [String] { nextEpisodes(l, since) { exists.contains($0.id) }.map(\.id) }
     #expect(ids(l[10]) == ["s2f5", "s2f6"])
     #expect(ids(l[3]) == ["s1f4", "s2f5", "s2f6"])

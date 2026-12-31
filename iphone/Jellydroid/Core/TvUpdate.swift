@@ -13,7 +13,7 @@ final class Update {
   static let minimumVersion = "1.31"
 
   private var latest: String?
-  private var rowList: [[String]] = []
+  private var featureRows: [[String]] = []
   private var cachedVersion = Store.json("tvver")
   @ObservationIgnored private var at = Date.distantPast
   @ObservationIgnored private var timerTask: Task<Void, Never>?
@@ -37,7 +37,7 @@ final class Update {
   /// Names of the features that come with the new version.
   var newFeatures: [String] {
     guard let v = version, let i = installed else { return [] }
-    return Self.releaseChanges(rowList, i, v)
+    return Self.releaseChanges(featureRows, i, v)
   }
 
   private var st: J { tv.connected ? tv.state["update"] : J(nil) }
@@ -87,7 +87,7 @@ final class Update {
     defer { isSearching = false }
     guard let l = try? await send("GET", "https://api.github.com/repos/\(Self.repo)/contents/launcher/ausgabe").json else { return false }
     // Works without release notes too
-    if let t = try? await send("GET", "https://raw.githubusercontent.com/\(Self.repo)/main/installer/daten/funktionen.tsv").body { rowList = Self.rowList(t) }
+    if let t = try? await send("GET", "https://raw.githubusercontent.com/\(Self.repo)/main/installer/daten/funktionen.tsv").body { featureRows = Self.parseRows(t) }
     latest = Self.highest(l.list.compactMap { $0["name"].str })
     at = Date()
     return true
@@ -120,11 +120,11 @@ final class Update {
     fileNames.compactMap { $0.firstMatch(of: /^Jellydroid-V(\d+(?:\.\d+)+)\.apk$/).map { String($0.1) } }.max { compareVersions($0, $1) < 0 }
   }
 
-  static func rowList(_ tsv: String) -> [[String]] {
+  static func parseRows(_ tsv: String) -> [[String]] {
     tsv.split(whereSeparator: \.isNewline).filter { !$0.hasPrefix("#") }.map { $0.trimmingCharacters(in: .whitespaces).components(separatedBy: "\t") }.filter { $0.count > 3 }
   }
 
-  static func releaseChanges(_ rowList: [[String]], _ fromVersion: String, _ upTo: String) -> [String] {
-    rowList.filter { compareVersions($0[1], fromVersion) > 0 && compareVersions($0[1], upTo) <= 0 }.map { $0[2] }
+  static func releaseChanges(_ featureRows: [[String]], _ fromVersion: String, _ upTo: String) -> [String] {
+    featureRows.filter { compareVersions($0[1], fromVersion) > 0 && compareVersions($0[1], upTo) <= 0 }.map { $0[2] }
   }
 }

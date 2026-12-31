@@ -134,7 +134,7 @@ private struct SeriesDownloadSheet: View {
       OptionBox {
         OptionRow("Ganze Serie", sel: choice == 0, value: allOf.isEmpty ? "Geladen" : countLabel(allOf.count), onTap: allOf.isEmpty ? nil : { choice = 0 })
         OptionRow(n3.count == 1 ? "Nächste Folge" : "Nächste \(n3.isEmpty ? 3 : n3.count) Folgen", sel: choice == 1, value: n3.isEmpty ? nil : n3.count == 1 ? n3[0].label : "ab \(n3[0].label ?? "")", onTap: n3.isEmpty ? nil : { choice = 1 })
-        OptionRow("Folgen auswählen", sel: choice == 2, value: sel.isEmpty ? nil : "\(picked.count) gewählt", proceed: true) { setPicking(true) }
+        OptionRow("Folgen auswählen", sel: choice == 2, value: sel.isEmpty ? nil : "\(picked.count) gewählt", opensPage: true) { setPicking(true) }
       }
       OptionBox(bottomInset: 0) { ForEach(Array(Preferences.downloadOptions.enumerated()), id: \.offset) { i, t in OptionRow(t, sel: q == i, value: sizeText(l, i)) { q = i } } }
     }
@@ -157,7 +157,7 @@ private struct SeriesDownloadSheet: View {
           let sub = alreadyThere
             ? (downloads.has(e.id) ? "Geladen" : "Wird geladen")
             : [e.minutes > 0 ? "\(e.minutes) Min" : nil, mediaFiles[e.id] != nil ? sizeText([e], q) : nil, e.played ? "Gesehen" : nil].compactMap { $0 }.joined(separator: " · ")
-          ImageRow(image: e.image, title: "\(e.episode ?? 0). \(e.name)", sub: sub, fallback: seriesItem.image, prefs: alreadyThere ? nil : sel.contains(e.id), enabled: !alreadyThere, onTap: { if sel.remove(e.id) == nil { sel.insert(e.id) } }).opacity(alreadyThere ? 0.45 : 1).padding(.horizontal, 8)
+          ImageRow(image: e.image, title: "\(e.episode ?? 0). \(e.name)", sub: sub, fallback: seriesItem.image, checked: alreadyThere ? nil : sel.contains(e.id), enabled: !alreadyThere, onTap: { if sel.remove(e.id) == nil { sel.insert(e.id) } }).opacity(alreadyThere ? 0.45 : 1).padding(.horizontal, 8)
         }
       }
     }

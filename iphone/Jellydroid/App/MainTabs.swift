@@ -84,7 +84,7 @@ struct Mini: View {
       RoundButton(s.playing ? "pause" : "play", s.playing ? "Pause" : "Abspielen", ic: 20, plain: true) { s.toggle() }
     }
     .padding(EdgeInsets(top: 5, leading: 7, bottom: 5, trailing: 5)).frame(height: 60)
-    .overlay(alignment: .bottom) { SecondsTicker { ProgressLine(s.dur > 0 ? s.pos / s.dur : 0, tone: f.a(0.7), baseQuery: .clear, h: 2) }.padding(.horizontal, 30) }
+    .overlay(alignment: .bottom) { SecondsTicker { ProgressLine(s.dur > 0 ? s.pos / s.dur : 0, tone: f.a(0.7), track: .clear, h: 2) }.padding(.horizontal, 30) }
     .glassSurface(30, darkGlass: f.dark, mediaKind: .bottomBar)
     .frame(maxWidth: 480).padding(.horizontal, 16)
   }

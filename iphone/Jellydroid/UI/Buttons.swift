@@ -57,7 +57,7 @@ struct PillButton: View {
 
   private func tapButton() {
     if busy { return }
-    Haptics.prefs()
+    Haptics.selection()
     onTap()
   }
 }
@@ -117,7 +117,7 @@ struct RoundButton: View {
   }
 
   private func tapButton() {
-    Haptics.prefs()
+    Haptics.selection()
     onTap()
   }
 }
@@ -130,10 +130,10 @@ struct Chip: View {
 
   var body: some View {
     GlassButton(label: text, tone: sel ? Palette.ok : nil, picked: sel, onTap: {
-      Haptics.prefs()
+      Haptics.selection()
       onTap()
     }) {
-      Text(text).disp(15, .mediumWeight, line: 20, sel ? Palette.okInk : f.ink).lineLimit(1).padding(.horizontal, 16).frame(height: 36)
+      Text(text).disp(15, .medium, line: 20, sel ? Palette.okInk : f.ink).lineLimit(1).padding(.horizontal, 16).frame(height: 36)
     }
     .padding(.vertical, 6)
   }
@@ -218,12 +218,12 @@ struct SearchFieldButton: View {
 
   var body: some View {
     GlassButton(label: "Suchen", onTap: {
-      Haptics.prefs()
+      Haptics.selection()
       onTap()
     }) {
       HStack(spacing: 12) {
         Ic("search", size: 20)
-        Text(text).disp(16, .mediumWeight, line: 21)
+        Text(text).disp(16, .medium, line: 21)
         Spacer(minLength: 0)
       }
       .foregroundStyle(f.ink).padding(.horizontal, 18).frame(height: 48)

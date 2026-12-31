@@ -22,8 +22,8 @@ struct SettingsPage: View {
       }
       RowBox(title: "Design") { ChipBox(names: ["System", "Dunkel", "Hell"], cur: Self.designs.firstIndex(of: app.prefs.design) ?? 0) { app.prefs.set("design", Self.designs[$0]) } }
       RowBox(title: "Konten") {
-        ListRow("Jellyfin", icon: "play", onTap: { push(.accounts) }) { PairedSession(ok: app.jf.loggedIn && app.jfOk != false) }
-        ListRow("Seerr", icon: "plus", onTap: { push(.accounts) }) { PairedSession(ok: app.seerr.loggedIn && app.srOk != false) }
+        ListRow("Jellyfin", icon: "play", onTap: { push(.accounts) }) { ConnectionBadge(ok: app.jf.loggedIn && app.jfOk != false) }
+        ListRow("Seerr", icon: "plus", onTap: { push(.accounts) }) { ConnectionBadge(ok: app.seerr.loggedIn && app.srOk != false) }
       }
       RowBox(title: "App") {
         ListRow("Wiedergabe", icon: "sliders", onTap: { push(.playback) })
@@ -96,11 +96,11 @@ struct AccountsPage: View {
       PanelField(label: "Jellyfin", text: $jf, hint: "https://", addressText: true, onDone: { Task { await persist(true) } }).padding(edgeInset)
       RowBox {
         ListRow("Angemeldet als", value: app.jf.loggedIn ? app.jf.userName : "Niemand", onTap: { if app.jf.loggedIn { showSheet { Profile() } } else { push(.signIn("")) } })
-        ListRow("Verbindung", onTap: { Task { await app.home(force: true) } }) { PairedSession(ok: app.jf.loggedIn && app.jfOk != false) }
+        ListRow("Verbindung", onTap: { Task { await app.home(force: true) } }) { ConnectionBadge(ok: app.jf.loggedIn && app.jfOk != false) }
       }
       if j != app.jf.url { PillButton("Adresse speichern", icon: "check", primary: true, busy: isChecking) { Task { await persist(true) } }.frame(maxWidth: .infinity).padding(.bottom, 26) }
       PanelField(label: "Seerr", text: $sr, hint: "https://", addressText: true, onDone: { Task { await persist(false) } }).padding(edgeInset)
-      RowBox { ListRow("Verbindung", onTap: { Task { await app.discover(force: true) } }) { PairedSession(ok: app.seerr.loggedIn && app.srOk != false) } }
+      RowBox { ListRow("Verbindung", onTap: { Task { await app.discover(force: true) } }) { ConnectionBadge(ok: app.seerr.loggedIn && app.srOk != false) } }
       if s != app.seerr.url || (!app.seerr.loggedIn && !s.isEmpty) {
         PillButton(s == app.seerr.url ? "Bei Seerr anmelden" : "Adresse speichern", icon: "check", primary: true, busy: isChecking) { Task { await persist(false) } }.frame(maxWidth: .infinity).padding(.bottom, 26)
       }

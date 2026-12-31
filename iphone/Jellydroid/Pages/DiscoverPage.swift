@@ -6,7 +6,7 @@ struct DiscoverPage: View {
   private func matchingSource(_ l: [Media]) -> [Media] { app.visible(l).filter { filterIndex == 0 || (filterIndex == 2) == $0.isSeries } }
 
   private struct Block: Identifiable {
-    let id: String, heading: [Media]
+    let id: String, items: [Media]
     var w = 200.0
     var requestTitles = false
   }
@@ -14,16 +14,16 @@ struct DiscoverPage: View {
   private var blocks: [Block] {
     var l: [Block] = []
     if app.seerr.loggedIn {
-      l.append(Block(id: "Beliebt", heading: app.trending, w: 280))
-      l.append(Block(id: "Deine Anfragen", heading: app.requests, requestTitles: true))
-      for s in services { l.append(Block(id: "Neu bei \(s.name)", heading: app.onService[s.name] ?? [])) }
-      l.append(Block(id: "Beliebte Filme", heading: app.movies))
-      l.append(Block(id: "Beliebte Serien", heading: app.series))
+      l.append(Block(id: "Beliebt", items: app.trending, w: 280))
+      l.append(Block(id: "Deine Anfragen", items: app.requests, requestTitles: true))
+      for s in services { l.append(Block(id: "Neu bei \(s.name)", items: app.onService[s.name] ?? [])) }
+      l.append(Block(id: "Beliebte Filme", items: app.movies))
+      l.append(Block(id: "Beliebte Serien", items: app.series))
     } else {
-      l.append(Block(id: "Neu in deiner Mediathek", heading: app.latest, w: 280))
+      l.append(Block(id: "Neu in deiner Mediathek", items: app.latest, w: 280))
     }
-    l += app.genreRows.map { Block(id: $0.name, heading: $0.heading) }
-    return l.map { Block(id: $0.id, heading: matchingSource($0.heading), w: $0.w, requestTitles: $0.requestTitles) }.filter { !$0.heading.isEmpty }
+    l += app.genreRows.map { Block(id: $0.name, items: $0.items) }
+    return l.map { Block(id: $0.id, items: matchingSource($0.items), w: $0.w, requestTitles: $0.requestTitles) }.filter { !$0.items.isEmpty }
   }
 
   var body: some View {
@@ -41,7 +41,7 @@ struct DiscoverPage: View {
         }
         SearchFieldButton(text: "Filme, Serien, Personen") { push(.search("")) }.padding(EdgeInsets(top: 0, leading: 20, bottom: 10, trailing: 20))
         Chips(names: ["Alle", "Filme", "Serien"], current: filterIndex) { filterIndex = $0 }
-        ForEach(l) { b in MediaRow(b.id, onTap: b.requestTitles ? { push(.requests) } : nil) { ForEach(b.heading) { MediaTile(m: $0, w: b.w) } } }
+        ForEach(l) { b in MediaRow(b.id, onTap: b.requestTitles ? { push(.requests) } : nil) { ForEach(b.items) { MediaTile(m: $0, w: b.w) } } }
         if l.isEmpty { if app.loadingDisc { LoadingView() } else { EmptyState("compass", "Hier gibt es noch nichts") } }
       }
     }
@@ -78,7 +78,7 @@ struct SearchPage: View {
       GlassGroup(gapWidth: 14) {
         HStack(spacing: 10) {
           RoundButton("back", "Zurück", ic: 20) { goBack() }
-          PanelField(text: $text, hint: "Filme, Serien, Personen", auto: q.isEmpty, isSearch: true, h: 48, pressKey: .search, onDone: { app.searched(queryText) })
+          PanelField(text: $text, hint: "Filme, Serien, Personen", auto: q.isEmpty, isSearch: true, h: 48, submitKey: .search, onDone: { app.searched(queryText) })
         }
       }
       .padding(EdgeInsets(top: 6, leading: 14, bottom: 14, trailing: 16))

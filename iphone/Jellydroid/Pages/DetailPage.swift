@@ -94,7 +94,7 @@ struct DetailPage: View {
   @ViewBuilder
   private var head: some View {
     let x = isSeriesOrEpisode ? episodeItem ?? m : m, markings = markings
-    Text(m.title).disp(34, .boldWeight, line: 38, spacing: -0.03, f.ink).accessibilityAddTraits(.isHeader)
+    Text(m.title).disp(34, .bold, line: 38, spacing: -0.03, f.ink).accessibilityAddTraits(.isHeader)
     if m.isEpisode { Text(m.subtitle).txt(15, line: 20, f.dim).padding(.top, 2) }
     if !markings.isEmpty || !(fileLoaded || isMissing) {
       FlowLayout(gapWidth: 6) {
@@ -195,10 +195,10 @@ struct DetailPage: View {
     ForEach(Array(l.enumerated()), id: \.element.id) { i, e in
       let readyItem = downloads.of(e.id)
       ImageRow(
-        image: e.image, title: "\(e.episode ?? i + 1). \(e.name)", sub: [e.minutes > 0 ? "\(e.minutes) Min" : nil, e.progress > 0 ? "noch \(e.restMin) Min" : nil].compactMap { $0 }.joined(separator: " · "), fallback: m.image, rightNow: e.id == episodeItem?.id,
+        image: e.image, title: "\(e.episode ?? i + 1). \(e.name)", sub: [e.minutes > 0 ? "\(e.minutes) Min" : nil, e.progress > 0 ? "noch \(e.restMin) Min" : nil].compactMap { $0 }.joined(separator: " · "), fallback: m.image, isCurrent: e.id == episodeItem?.id,
         onTap: { startPlayback(e) }
       ) {
-        if e.progress > 0 { ProgressLine(e.progress, tone: .white, baseQuery: .white.opacity(0.32)).cornerInset(.bottom, 8) }
+        if e.progress > 0 { ProgressLine(e.progress, tone: .white, track: .white.opacity(0.32)).cornerInset(.bottom, 8) }
         if e.played { WatchedMark().cornerInset(.topTrailing, 6) }
       } right: {
         RoundButton(readyItem?.done == true ? "check" : "install", readyItem == nil ? "Folge \(e.episode ?? i + 1) laden" : "Geladen", size: 40, on: readyItem != nil) { if readyItem == nil { showDownloadSheet(e) } else { openDownloads() } }
@@ -223,7 +223,7 @@ struct DetailPage: View {
             ForEach(Array(z.enumerated()), id: \.offset) { _, p in
               HStack(alignment: .top, spacing: 16) {
                 Text(p.0).txt(14, line: 19, f.dim)
-                Text(p.1).txt(14, .mediumWeight, line: 19, f.ink, monospacedDigits: true).multilineTextAlignment(.trailing).frame(maxWidth: .infinity, alignment: .trailing)
+                Text(p.1).txt(14, .medium, line: 19, f.ink, monospacedDigits: true).multilineTextAlignment(.trailing).frame(maxWidth: .infinity, alignment: .trailing)
               }
               .padding(.horizontal, 18).padding(.vertical, 8)
             }

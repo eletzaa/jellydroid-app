@@ -72,7 +72,7 @@ final class AppModel {
   var movies: [Media] = []
   var series: [Media] = []
   var onService: [String: [Media]] = [:]
-  var genreRows: [(name: String, heading: [Media])] = []
+  var genreRows: [(name: String, items: [Media])] = []
   private(set) var loadingHome = false
   private(set) var loadingDisc = false
   @ObservationIgnored private var homeAt = Date.distantPast
@@ -174,7 +174,7 @@ final class AppModel {
       onService = [:]
     }
     if jf.loggedIn, let g = try? await jf.genres().prefix(8) {
-      genreRows = await allOf(Array(g)) { n in (name: n, heading: (try? await self.jf.byGenre(n)) ?? []) }.filter { $0.heading.count > 2 }
+      genreRows = await allOf(Array(g)) { n in (name: n, items: (try? await self.jf.byGenre(n)) ?? []) }.filter { $0.items.count > 2 }
     }
     discAt = Date()
   }

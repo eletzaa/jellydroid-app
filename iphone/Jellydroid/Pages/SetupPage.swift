@@ -68,8 +68,8 @@ private struct SeerrPassword: View {
   var body: some View {
     SheetFrame("Bei Seerr anmelden") {
       VStack(spacing: 14) {
-        PanelField(label: "Benutzer", text: $u, pressKey: .next, contentView: .username)
-        PanelField(label: "Passwort", text: $p, passwordText: true, pressKey: .go, contentView: .password, onDone: { kickOff() })
+        PanelField(label: "Benutzer", text: $u, submitKey: .next, contentType: .username)
+        PanelField(label: "Passwort", text: $p, passwordText: true, submitKey: .go, contentType: .password, onDone: { kickOff() })
         PillButton("Anmelden", icon: "check", primary: true, wide: true, busy: busy) { kickOff() }
       }
     }
@@ -241,7 +241,7 @@ struct SetupPage: View {
       .frame(height: 60)
       ScrollView {
         VStack(alignment: .leading, spacing: 0) {
-          Text(e.k == 6 ? "Vom Fernseher übernommen" : Self.nameMap[e.k]).disp(34, .boldWeight, line: 40, spacing: -0.03, f.ink).accessibilityAddTraits(.isHeader).padding(.top, 14).padding(.bottom, 24)
+          Text(e.k == 6 ? "Vom Fernseher übernommen" : Self.nameMap[e.k]).disp(34, .bold, line: 40, spacing: -0.03, f.ink).accessibilityAddTraits(.isHeader).padding(.top, 14).padding(.bottom, 24)
           contentView
           if let t = e.failureText { Text(t).txt(15, line: 20, f.errorText).padding(.top, 14) }
         }
@@ -261,7 +261,7 @@ struct SetupPage: View {
       Color.clear.overlay(alignment: .top) { Mosaic().padding(.horizontal, -60).padding(.top, -30) }.clipped().ignoresSafeArea()
       LinearGradient(stops: [.init(color: n.bg.opacity(0), location: 0), .init(color: n.bg.opacity(0), location: 0.2), .init(color: n.bg.opacity(0.75), location: 0.52), .init(color: n.bg, location: 0.72)], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
       VStack(spacing: 0) {
-        Text("Jellydroid").disp(50, .boldWeight, line: 56, spacing: -0.035, .white).padding(.bottom, 22)
+        Text("Jellydroid").disp(50, .bold, line: 56, spacing: -0.035, .white).padding(.bottom, 22)
         if let t = e.failureText { Text(t).txt(15, line: 20, n.errorText).multilineTextAlignment(.center).padding(.bottom, 14) }
         GlassGroup(gapWidth: 10) {
           VStack(spacing: 10) {
@@ -282,15 +282,15 @@ struct SetupPage: View {
     @Bindable var e = e
     switch e.k {
     case 1:
-      PanelField(label: "Adresse", text: $e.jf, hint: "https://", addressText: true, pressKey: .go, onChange: tapped) { e.proceed() }
+      PanelField(label: "Adresse", text: $e.jf, hint: "https://", addressText: true, submitKey: .go, onChange: tapped) { e.proceed() }
     case 2: SignInForm { e.goTo(3) }
     case 3:
-      PanelField(label: "Adresse", text: $e.sr, hint: "https://", addressText: true, pressKey: .go, onChange: tapped) { e.proceed() }
+      PanelField(label: "Adresse", text: $e.sr, hint: "https://", addressText: true, submitKey: .go, onChange: tapped) { e.proceed() }
       RowBox(pad: .noInsets) { ToggleRow("Mit dem Jellyfin-Konto anmelden", e.includeJellyfin) { n in withAnimation(Motion.quickFade) { e.includeJellyfin = n } } }.padding(.top, 14)
       if !e.includeJellyfin {
         VStack(spacing: 14) {
-          PanelField(label: "E-Mail oder Benutzer", text: $e.u, pressKey: .next, contentView: .username, onChange: tapped)
-          PanelField(label: "Passwort", text: $e.p, passwordText: true, pressKey: .go, contentView: .password, onChange: tapped) { e.proceed() }
+          PanelField(label: "E-Mail oder Benutzer", text: $e.u, submitKey: .next, contentType: .username, onChange: tapped)
+          PanelField(label: "Passwort", text: $e.p, passwordText: true, submitKey: .go, contentType: .password, onChange: tapped) { e.proceed() }
         }
         .padding(.top, 14).transition(.opacity)
       }
@@ -430,8 +430,8 @@ struct SignInForm: View {
 
   private var form: some View {
     VStack(alignment: .leading, spacing: 14) {
-      PanelField(label: "Benutzer", text: $u, pressKey: .next, contentView: .username, onChange: { failureText = nil })
-      PanelField(label: "Passwort", text: $p, passwordText: true, pressKey: .go, contentView: .password, onChange: { failureText = nil }) { kickOff() }
+      PanelField(label: "Benutzer", text: $u, submitKey: .next, contentType: .username, onChange: { failureText = nil })
+      PanelField(label: "Passwort", text: $p, passwordText: true, submitKey: .go, contentType: .password, onChange: { failureText = nil }) { kickOff() }
       if let failureText { Text(failureText).txt(15, line: 20, f.errorText) }
       PillButton("Anmelden", icon: "chevR", primary: true, wide: true, h: 54, busy: busy, enabled: !u.trimmingCharacters(in: .whitespaces).isEmpty) { kickOff() }.padding(.top, 6)
     }
@@ -506,7 +506,7 @@ struct CodeField: View {
     HStack(spacing: 8) {
       ForEach(0..<6, id: \.self) { i in
         let isCurrentBox = entry && i == z.count
-        Text(i < z.count ? String(z[i]) : " ").disp(28, .boldWeight, line: 34, f.ink).frame(maxWidth: 48).frame(height: 62)
+        Text(i < z.count ? String(z[i]) : " ").disp(28, .bold, line: 34, f.ink).frame(maxWidth: 48).frame(height: 62)
           .background { form.fill(f.a(0.10)).strokeBorder(isCurrentBox ? f.ink : f.a(0.14), lineWidth: isCurrentBox ? 2 : 1) }.padding(.leading, i == 3 ? 10 : 0)
       }
     }
@@ -575,7 +575,7 @@ private struct TvPicker: View {
 
   private func pressKey(_ c: String) {
     if busy { return }
-    Haptics.prefs()
+    Haptics.selection()
     failureText = nil
     if c == "<" { code = String(code.dropLast()) } else { code += c }
     guard code.count >= 6, let p else { return }

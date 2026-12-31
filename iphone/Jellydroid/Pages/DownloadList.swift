@@ -15,9 +15,9 @@ struct DownloadList: View {
     let isPausedOrFailed = d.state == "pause" || d.state == "fehler"
     return ImageRow(image: downloads.poster(d) ?? d.media.image, title: d.media.title, sub: [d.media.isEpisode ? d.media.subtitle : Preferences.downloadOptions[d.quality], statusText(d)].joined(separator: " · "), onTap: { if d.done { startPlayback(d.media, destinationId: "phone") } else { toggleDownload(d) } }) {
       if d.media.played { WatchedMark().cornerInset(.topTrailing, 6) }
-      if d.done, d.media.progress > 0 { ProgressLine(d.media.progress, tone: .white, baseQuery: .white.opacity(0.32)).cornerInset(.bottom, 8) }
+      if d.done, d.media.progress > 0 { ProgressLine(d.media.progress, tone: .white, track: .white.opacity(0.32)).cornerInset(.bottom, 8) }
     } belowContent: {
-      if !d.done { ProgressLine(d.progress, tone: Palette.ok, baseQuery: f.a(0.16)).padding(.top, 7) }
+      if !d.done { ProgressLine(d.progress, tone: Palette.ok, track: f.a(0.16)).padding(.top, 7) }
     } right: {
       if d.done {
         RoundButton("trash", "Löschen", size: 40) { deleteItem(d) }

@@ -6,7 +6,7 @@ struct MediaTile: View {
   var w: Double?
   var sub: String?
   /// [playsOnTap]: tapping plays right away, holding opens the details.
-  var progressValue = false
+  var showsProgress = false
   var playsOnTap = false
   var onTap: (() -> Void)?
   @Environment(\.palette) private var f
@@ -19,7 +19,7 @@ struct MediaTile: View {
           if playsOnTap { Ic("play", size: 18).foregroundStyle(.white).frame(width: 36, height: 36).glassSurface(18, darkGlass: true, mediaKind: .picture).environment(\.colorScheme, .dark).cornerInset(.topTrailing, 10) }
           if isMissing, let s = m.statusLabel { StatusBadge(text: s, isOnScreen: m.seerr == 5).cornerInset(.topLeading, 8) }
           if !isMissing, m.played { WatchedMark().cornerInset(.topTrailing, 8) }
-          if progressValue, m.progress > 0 { ProgressLine(m.progress, tone: .white, baseQuery: .white.opacity(0.32)).cornerInset(.bottom, 10) }
+          if showsProgress, m.progress > 0 { ProgressLine(m.progress, tone: .white, track: .white.opacity(0.32)).cornerInset(.bottom, 10) }
         }
         Text(m.title).disp(15, line: 19, f.ink).lineLimit(w == nil ? 2 : 1).multilineTextAlignment(.leading).padding(.top, 9)
         Text(captionText.isEmpty ? " " : captionText).txt(13, line: 18, f.dim, monospacedDigits: true).lineLimit(1)
@@ -39,7 +39,7 @@ struct StatusBadge: View {
   var body: some View {
     HStack(spacing: 4) {
       Ic(isOnScreen ? "check" : "clock", size: 12)
-      Text(text).txt(12, .mediumWeight, line: 16)
+      Text(text).txt(12, .medium, line: 16)
     }
     .foregroundStyle(isOnScreen ? Palette.night.okText : Palette.night.warmAccent).padding(.leading, 6).padding(.trailing, 9).frame(height: 24).background(Color(argb: 0xC714_1821), in: Capsule())
   }
@@ -52,44 +52,44 @@ struct ImageRow<A: View, U: View, R: View>: View {
   let sub: String
   var fallback: String?
   /// Row with a check mark, which then belongs to the tap area.
-  var prefs: Bool?
-  var rightNow = false
+  var checked: Bool?
+  var isCurrent = false
   var enabled = true
   let onTap: () -> Void
-  @ViewBuilder let destinationId: A
+  @ViewBuilder let badge: A
   @ViewBuilder let belowContent: U
   @ViewBuilder let right: R
   @Environment(\.palette) private var f
 
   init(
-    image: String?, title: String, sub: String, fallback: String? = nil, prefs: Bool? = nil, rightNow: Bool = false, enabled: Bool = true, onTap: @escaping () -> Void, @ViewBuilder destinationId: () -> A = { EmptyView() },
+    image: String?, title: String, sub: String, fallback: String? = nil, checked: Bool? = nil, isCurrent: Bool = false, enabled: Bool = true, onTap: @escaping () -> Void, @ViewBuilder badge: () -> A = { EmptyView() },
     @ViewBuilder belowContent: () -> U = { EmptyView() }, @ViewBuilder right: () -> R = { EmptyView() }
   ) {
     self.image = image
     self.title = title
     self.sub = sub
     self.fallback = fallback
-    self.prefs = prefs
-    self.rightNow = rightNow
+    self.checked = checked
+    self.isCurrent = isCurrent
     self.enabled = enabled
     self.onTap = onTap
-    self.destinationId = destinationId()
+    self.badge = badge()
     self.belowContent = belowContent()
     self.right = right()
   }
 
   var body: some View {
     HStack(spacing: 6) {
-      Pressing(scale: 0.98, enabled: enabled, picked: prefs == true, onTap: onTap) {
+      Pressing(scale: 0.98, enabled: enabled, picked: checked == true, onTap: onTap) {
         HStack(spacing: 14) {
-          ImageTile(image, r: 12, fallback: fallback) { destinationId }.frame(width: 112)
+          ImageTile(image, r: 12, fallback: fallback) { badge }.frame(width: 112)
           VStack(alignment: .leading, spacing: 0) {
-            Text(title).disp(16, line: 21, rightNow ? (f.dark ? Palette.ok : f.okText) : f.ink).lineLimit(2)
+            Text(title).disp(16, line: 21, isCurrent ? (f.dark ? Palette.ok : f.okText) : f.ink).lineLimit(2)
             if !sub.isEmpty { Text(sub).txt(13, line: 18, f.dim, monospacedDigits: true).lineLimit(2) }
             belowContent
           }
           .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
-          if let prefs { CheckMark(on: prefs) }
+          if let checked { CheckMark(on: checked) }
         }
         .padding(.vertical, 6)
       }

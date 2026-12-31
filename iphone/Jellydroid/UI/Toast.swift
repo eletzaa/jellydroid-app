@@ -13,7 +13,7 @@ private final class ToastCenter {
   func present(_ t: String) {
     guard let activeScene = AppWindow.activeScene else { return }
     if overlayWindow?.windowScene !== activeScene {
-      let w = UIWindow(windowScene: activeScene), c = UIHostingController(rootView: RemoteImage())
+      let w = UIWindow(windowScene: activeScene), c = UIHostingController(rootView: ToastView())
       c.view.backgroundColor = .clear
       w.rootViewController = c
       w.windowLevel = .statusBar + 1
@@ -33,7 +33,7 @@ private final class ToastCenter {
     }
   }
 
-  private struct RemoteImage: View {
+  private struct ToastView: View {
     var body: some View {
       GeometryReader { g in
         VStack {

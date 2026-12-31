@@ -76,7 +76,7 @@ enum Motion {
 }
 
 enum Haptics {
-  static func prefs() { UISelectionFeedbackGenerator().selectionChanged() }
+  static func selection() { UISelectionFeedbackGenerator().selectionChanged() }
   static func impact(_ s: UIImpactFeedbackGenerator.FeedbackStyle) { UIImpactFeedbackGenerator(style: s).impactOccurred() }
 }
 
@@ -93,23 +93,23 @@ private struct Typesetting: ViewModifier {
   let appFont: AppFont, pointSize: Double, lineHeight: Double?, letterSpacing: Double, tone: Color?, monospacedDigits: Bool
 
   func body(content: Content) -> some View {
-    let additional = (lineHeight ?? pointSize * AppFont.lineHeight) - pointSize * AppFont.lineHeight
+    let extraLeading = (lineHeight ?? pointSize * AppFont.lineHeight) - pointSize * AppFont.lineHeight
     let f = Font.custom(appFont.rawValue, size: pointSize)
-    let t = content.font(monospacedDigits ? f.monospacedDigit() : f).kerning(letterSpacing * pointSize).lineSpacing(max(0, additional)).padding(.vertical, additional / 2)
+    let t = content.font(monospacedDigits ? f.monospacedDigit() : f).kerning(letterSpacing * pointSize).lineSpacing(max(0, extraLeading)).padding(.vertical, extraLeading / 2)
     if let tone { t.foregroundStyle(tone) } else { t }
   }
 }
 
-enum FontWeight { case normal, mediumWeight, semiboldWeight, boldWeight }
+enum FontWeight { case normal, medium, semibold, bold }
 
 extension View {
   /// Headings and buttons.
-  func disp(_ s: Double, _ d: FontWeight = .semiboldWeight, line: Double? = nil, spacing: Double = 0, _ c: Color? = nil, monospacedDigits: Bool = false) -> some View {
-    modifier(Typesetting(appFont: d == .boldWeight ? .displayBold : d == .mediumWeight ? .displayMedium : .displaySemibold, pointSize: s, lineHeight: line, letterSpacing: spacing, tone: c, monospacedDigits: monospacedDigits))
+  func disp(_ s: Double, _ d: FontWeight = .semibold, line: Double? = nil, spacing: Double = 0, _ c: Color? = nil, monospacedDigits: Bool = false) -> some View {
+    modifier(Typesetting(appFont: d == .bold ? .displayBold : d == .medium ? .displayMedium : .displaySemibold, pointSize: s, lineHeight: line, letterSpacing: spacing, tone: c, monospacedDigits: monospacedDigits))
   }
 
   /// Body text.
   func txt(_ s: Double, _ d: FontWeight = .normal, line: Double? = nil, _ c: Color? = nil, monospacedDigits: Bool = false) -> some View {
-    modifier(Typesetting(appFont: d == .normal ? .text : d == .mediumWeight ? .textMedium : .textSemibold, pointSize: s, lineHeight: line, letterSpacing: 0, tone: c, monospacedDigits: monospacedDigits))
+    modifier(Typesetting(appFont: d == .normal ? .text : d == .medium ? .textMedium : .textSemibold, pointSize: s, lineHeight: line, letterSpacing: 0, tone: c, monospacedDigits: monospacedDigits))
   }
 }

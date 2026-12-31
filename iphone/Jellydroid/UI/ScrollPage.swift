@@ -26,7 +26,7 @@ struct ScrollPage<I: View>: View {
   var onReachEnd: (() -> Void)?
   @ViewBuilder let contentView: I
   @Environment(\.palette) private var f
-  @Environment(\.tabNumber) private var serial
+  @Environment(\.tabNumber) private var ownTab
   @State private var t = 0.0
   @State private var scrollTarget = ScrollPosition(edge: .top)
 
@@ -62,7 +62,7 @@ struct ScrollPage<I: View>: View {
     .modifier(DragScale(performAction: onRefresh))
     .onScrollGeometryChange(for: Double.self) { g in let y = Double(g.contentOffset.y + g.contentInsets.top); return (min(1.0, max(0.0, y / 24)) * 20).rounded() / 20 } action: { _, n in t = n }
     .onScrollGeometryChange(for: Bool.self) { g in g.contentSize.height - g.visibleRect.maxY < 900 } action: { _, nearEnd in if nearEnd { onReachEnd?() } }
-    .onChange(of: router.scrollToTop) { _, n in if n?.tabIndex == serial { withAnimation(Motion.smooth(0.4)) { scrollTarget.scrollTo(edge: .top) } } }
+    .onChange(of: router.scrollToTop) { _, n in if n?.tabIndex == ownTab { withAnimation(Motion.smooth(0.4)) { scrollTarget.scrollTo(edge: .top) } } }
   }
 }
 
@@ -91,7 +91,7 @@ struct PageHeader<A: View>: View {
   var body: some View {
     GlassGroup(gapWidth: 12) {
       HStack(spacing: 8) {
-        Text(title).disp(32, .boldWeight, line: 38, spacing: -0.028, f.ink).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, alignment: .leading).accessibilityAddTraits(.isHeader)
+        Text(title).disp(32, .bold, line: 38, spacing: -0.028, f.ink).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, alignment: .leading).accessibilityAddTraits(.isHeader)
         actions
       }
       .frame(height: 48)
@@ -114,7 +114,7 @@ struct SubpageHeader<R: View>: View {
     GlassGroup(gapWidth: 14) {
       HStack(spacing: 10) {
         RoundButton("back", "Zurück", ic: 20) { goBack() }
-        Text(title).disp(22, .boldWeight, line: 28, spacing: -0.02, f.ink).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading).accessibilityAddTraits(.isHeader)
+        Text(title).disp(22, .bold, line: 28, spacing: -0.02, f.ink).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading).accessibilityAddTraits(.isHeader)
         right
       }
     }
@@ -131,7 +131,7 @@ struct TitleRow: View {
   }
   private var rowView: some View {
     HStack(spacing: 6) {
-      Text(title).disp(20, .boldWeight, line: 26, spacing: -0.015, f.ink).lineLimit(1)
+      Text(title).disp(20, .bold, line: 26, spacing: -0.015, f.ink).lineLimit(1)
       if onTap != nil { Ic("chevR", size: 14).foregroundStyle(f.a(0.5)) }
       Spacer(minLength: 0)
     }

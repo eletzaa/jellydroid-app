@@ -3,16 +3,16 @@ import SwiftUI
 // Everything made of Liquid Glass is created here. Before iOS 26 the same components show a flat or frosted surface.
 
 /// Where a piece of glass sits. Only the look before iOS 26 depends on it.
-enum GlassKind { case buttonNamed, picture, bottomBar }
+enum GlassKind { case button, picture, bottomBar }
 
 extension View {
   /// Glass surface with a fixed radius. [tone] tints it, [movable] makes it grow, stretch and glow under the finger.
-  func glassSurface(_ r: Double, darkGlass: Bool, tone: Color? = nil, movable: Bool = false, clearGlass: Bool = false, mediaKind: GlassKind = .buttonNamed) -> some View {
+  func glassSurface(_ r: Double, darkGlass: Bool, tone: Color? = nil, movable: Bool = false, clearGlass: Bool = false, mediaKind: GlassKind = .button) -> some View {
     glassSurface(RoundedRectangle(cornerRadius: r, style: .continuous), darkGlass: darkGlass, tone: tone, movable: movable, clearGlass: clearGlass, mediaKind: mediaKind)
   }
 
   @ViewBuilder
-  func glassSurface(_ form: some Shape, darkGlass: Bool, tone: Color? = nil, movable: Bool = false, clearGlass: Bool = false, mediaKind: GlassKind = .buttonNamed) -> some View {
+  func glassSurface(_ form: some Shape, darkGlass: Bool, tone: Color? = nil, movable: Bool = false, clearGlass: Bool = false, mediaKind: GlassKind = .button) -> some View {
     if #available(iOS 26.0, *) {
       glassEffect((clearGlass ? Glass.clear : .regular).tint(tone).interactive(movable), in: form)
     } else {
@@ -28,7 +28,7 @@ private struct MatteSurface<F: Shape>: View {
     ZStack {
       if let tone {
         form.fill(tone)
-      } else if mediaKind == .buttonNamed {
+      } else if mediaKind == .button {
         form.fill(f.a(0.10))
         form.stroke(f.a(0.16), lineWidth: 1)
       } else {
@@ -204,15 +204,15 @@ struct EdgeBlur: UIViewRepresentable {
         g.colors = palette.map(\.cgColor)
       }
     }
-    private struct StepperButton {
-      let playerSurface = UIVisualEffectView(), maskView = FadeGradient(), strength: Double
+    private struct BlurLayer {
+      let blurView = UIVisualEffectView(), maskView = FadeGradient(), strength: Double
       var animator: UIViewPropertyAnimator?
       init(_ s: Double) { strength = s }
     }
 
     private static let stops = [0.0, 0.1, 0.2, 0.28, 0.44, 0.54, 0.64, 0.74, 0.84, 1.0], opaqueness = [0.83, 0.81, 0.75, 0.68, 0.48, 0.33, 0.20, 0.10, 0.04, 0.0]
     private let glassTint = FadeGradient()
-    private var stepValues: [StepperButton] = []
+    private var blurLayers: [BlurLayer] = []
     private var t = 0.0
     private var tone: UIColor?
 
@@ -220,23 +220,23 @@ struct EdgeBlur: UIViewRepresentable {
       super.init(frame: .zero)
       isUserInteractionEnabled = false
       for (strength, isFinal) in [(0.10, 1.0), (0.16, 0.55)] {
-        let s = StepperButton(strength)
+        let s = BlurLayer(strength)
         s.maskView.applyStops([0, isFinal * 0.5, isFinal], [.black, UIColor(white: 0, alpha: 0.7), .clear])
-        s.playerSurface.mask = s.maskView
-        addSubview(s.playerSurface)
-        stepValues.append(s)
+        s.blurView.mask = s.maskView
+        addSubview(s.blurView)
+        blurLayers.append(s)
       }
       addSubview(glassTint)
-      newStrength()
+      rebuildBlur()
       // In the background iOS ends paused animations, the blur would then be stuck at full strength
-      NotificationCenter.default.addObserver(self, selector: #selector(newStrength), name: UIApplication.didBecomeActiveNotification, object: nil)
+      NotificationCenter.default.addObserver(self, selector: #selector(rebuildBlur), name: UIApplication.didBecomeActiveNotification, object: nil)
     }
     required init?(coder: NSCoder) { nil }
 
     override func layoutSubviews() {
       super.layoutSubviews()
-      for s in stepValues {
-        s.playerSurface.frame = bounds
+      for s in blurLayers {
+        s.blurView.frame = bounds
         s.maskView.frame = bounds
       }
       glassTint.frame = bounds
@@ -245,34 +245,34 @@ struct EdgeBlur: UIViewRepresentable {
     override func didMoveToWindow() {
       super.didMoveToWindow()
       // A running animator must not be released
-      if window == nil { haltSession() } else { newStrength() }
+      if window == nil { stopAnimators() } else { rebuildBlur() }
     }
 
-    private func haltSession() {
-      for i in stepValues.indices {
-        stepValues[i].animator?.stopAnimation(true)
-        stepValues[i].animator = nil
+    private func stopAnimators() {
+      for i in blurLayers.indices {
+        blurLayers[i].animator?.stopAnimation(true)
+        blurLayers[i].animator = nil
       }
     }
 
-    @objc private func newStrength() {
-      haltSession()
+    @objc private func rebuildBlur() {
+      stopAnimators()
       guard window != nil else { return }
-      for i in stepValues.indices {
-        let v = stepValues[i].playerSurface
+      for i in blurLayers.indices {
+        let v = blurLayers[i].blurView
         v.effect = nil
         let l = UIViewPropertyAnimator(duration: 1, curve: .linear) { v.effect = UIBlurEffect(style: .regular) }
         l.pausesOnCompletion = true
-        stepValues[i].animator = l
+        blurLayers[i].animator = l
       }
-      present()
+      applyFraction()
     }
 
     /// The blur is a paused animation: fraction times full blur.
-    private func present() {
+    private func applyFraction() {
       isHidden = t == 0
       glassTint.alpha = t
-      for s in stepValues { s.animator?.fractionComplete = s.strength * t }
+      for s in blurLayers { s.animator?.fractionComplete = s.strength * t }
     }
 
     func applyStops(_ newStrength: Double, _ f: UIColor) {
@@ -285,7 +285,7 @@ struct EdgeBlur: UIViewRepresentable {
       }
       if newStrength != t {
         t = newStrength
-        present()
+        applyFraction()
       }
     }
   }

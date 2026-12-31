@@ -54,7 +54,7 @@ struct LibraryPage: View {
     HStack {
       Pressing(label: "Sortieren", onTap: { showSheet { SortSheet(sectionIndex: t) } }) {
         HStack(spacing: 8) {
-          Text(Preferences.sortOptions[app.prefs.i("sort")]).disp(15, .mediumWeight, line: 20, f.ink)
+          Text(Preferences.sortOptions[app.prefs.i("sort")]).disp(15, .medium, line: 20, f.ink)
           ChevronCircle(isOpen: false, size: 24)
         }
         .frame(height: Metrics.tapTarget)

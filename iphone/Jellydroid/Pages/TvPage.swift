@@ -140,7 +140,7 @@ struct TvPage: View {
         transportControls.frame(maxWidth: Metrics.narrow).frame(maxWidth: .infinity).padding(.horizontal, 20).padding(.bottom, 14)
         MediaRow("", bottomInset: 0) {
           GlassButton(label: "Quelle", r: 16, onTap: {
-            Haptics.prefs()
+            Haptics.selection()
             showSheet { SourceCache() }
           }) { TileKey(text: "Quelle", icon: "source") }
           ForEach(tvApps.favs) { AppTile(a: $0) }
@@ -159,7 +159,7 @@ struct TvPage: View {
   }
 
   private func pressKey(_ k: String, _ isLong: Bool = false) {
-    Haptics.prefs()
+    Haptics.selection()
     Task {
       do { _ = try await tv.call("key", isLong ? ["k": k, "long": true] : ["k": k]) } catch {
         if (error as? TvError)?.code == "keys_blocked", -lastReported.timeIntervalSinceNow < 6 { return }
@@ -199,7 +199,7 @@ struct TvPage: View {
   }
 
   private func louder(_ d: Int) {
-    Haptics.prefs()
+    Haptics.selection()
     transmit { _ = try await tv.call("vol", ["d": d]) }
   }
 
@@ -407,7 +407,7 @@ struct TvSettings: View {
           if c["airplay"].exists { ToggleRow("AirPlay-Empfang", c["airplay"].bool) { applyValue("airplay", $0) } }
         }
       } else {
-        RowBox { ListRow("Verbindung") { PairedSession(ok: tv.connected) } }
+        RowBox { ListRow("Verbindung") { ConnectionBadge(ok: tv.connected) } }
       }
       RowBox(title: "Jellydroid am Fernseher") {
         ListRow("Updates", value: update.version.map { "V\($0) verfügbar" } ?? update.installed.map { "V\($0)" }, icon: "install", onTap: { push(.update) })

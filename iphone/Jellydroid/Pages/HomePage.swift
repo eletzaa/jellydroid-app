@@ -45,7 +45,7 @@ struct HomePage: View {
       ZStack(alignment: .bottomLeading) {
         Pressing(label: h.title, scale: 1, onTap: { showDetail(h) }) { HeroImage(url: h.backdrop, fallback: h.image).frame(height: 500) }
         VStack(alignment: .leading, spacing: 0) {
-          Text(h.title).disp(38, .boldWeight, line: 42, spacing: -0.03, f.ink).lineLimit(2).minimumScaleFactor(0.7).allowsHitTesting(false)
+          Text(h.title).disp(38, .bold, line: 42, spacing: -0.03, f.ink).lineLimit(2).minimumScaleFactor(0.7).allowsHitTesting(false)
           if !h.subtitle.isEmpty { Text(h.subtitle).txt(15, line: 20, f.dim).lineLimit(1).padding(.top, 2).allowsHitTesting(false) }
           if h.progress > 0 { RemainingTime(m: h).padding(.top, 14) }
           GlassGroup(gapWidth: 10) {
@@ -70,7 +70,7 @@ struct HomePage: View {
       }
       .padding(.bottom, 26)
       UpdateNotice()
-      if !remaining.isEmpty { MediaRow("Weiterschauen") { ForEach(remaining) { MediaTile(m: $0, w: 236, progressValue: true, playsOnTap: true) } } }
+      if !remaining.isEmpty { MediaRow("Weiterschauen") { ForEach(remaining) { MediaTile(m: $0, w: 236, showsProgress: true, playsOnTap: true) } } }
       if !episodeItems.isEmpty { MediaRow("Nächste Folgen") { ForEach(episodeItems) { MediaTile(m: $0, w: 200, playsOnTap: true) } } }
       if tv.connected { AppRow() }
       if !newItems.isEmpty {

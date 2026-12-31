@@ -160,7 +160,7 @@ struct PlayerPage: View {
 
   private func jumpIndicator(_ g: CGSize) -> some View {
     let l = jumpAmount < 0
-    return Text("\(l ? "−" : "+")\(abs(jumpAmount)) s").disp(24, .boldWeight, line: 30, .white)
+    return Text("\(l ? "−" : "+")\(abs(jumpAmount)) s").disp(24, .bold, line: 30, .white)
       .frame(width: g.width * 0.38, height: g.height)
       .background { RadialGradient(colors: [.white.opacity(0.22), .white.opacity(0)], center: l ? .leading : .trailing, startRadius: 0, endRadius: min(g.width * 0.38, g.height) * 1.1) }
       .frame(maxWidth: .infinity, alignment: l ? .leading : .trailing).allowsHitTesting(false)
@@ -321,7 +321,7 @@ struct PlayerPage: View {
 private struct SubtitleText: View {
   let text: String, size: Double
   var body: some View {
-    let t = Text(text).txt(size, .mediumWeight, line: size * 1.3).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+    let t = Text(text).txt(size, .medium, line: size * 1.3).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
     ZStack {
       ZStack { ForEach(0..<12, id: \.self) { i in t.foregroundStyle(.black).offset(x: cos(Double(i) * .pi / 6) * size * 0.08, y: sin(Double(i) * .pi / 6) * size * 0.08) } }.compositingGroup().opacity(0.85).accessibilityHidden(true)
       t.foregroundStyle(.white)
@@ -337,7 +337,7 @@ private struct SeekPreview: View {
     let timeText = Text(clock(pos)).disp(14, line: 18, .white, monospacedDigits: true)
     if let v = play.previewTile(pos) {
       let h = 168 * Double(v.t.height) / Double(max(1, v.t.width))
-      RemoteImage(v.url, plain: Palette.night.ph, head: app.jf.headers).frame(width: 168 * Double(v.t.cols), height: h * Double(v.t.rows)).offset(x: -168 * Double(v.x), y: -h * Double(v.y))
+      RemoteImage(v.url, placeholderColor: Palette.night.ph, head: app.jf.headers).frame(width: 168 * Double(v.t.cols), height: h * Double(v.t.rows)).offset(x: -168 * Double(v.x), y: -h * Double(v.y))
         .frame(width: 168, height: h, alignment: .topLeading).clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white, lineWidth: 2) }
         .overlay(alignment: .bottom) { timeText.padding(.horizontal, 8).padding(.vertical, 1).background(Palette.imageGlass, in: Capsule()).padding(.bottom, 6) }
@@ -355,7 +355,7 @@ private struct EpisodeList: View {
       ScrollView {
         LazyVStack(spacing: 4) {
           ForEach(l) { e in
-            ImageRow(image: e.image, title: "\(e.episode.map { "\($0). " } ?? "")\(e.name)", sub: e.minutes > 0 ? "\(e.minutes) Min" : "", rightNow: e.id == play.item?.id, onTap: { onPick(e) }, destinationId: { if e.played { WatchedMark().cornerInset(.topTrailing, 6) } })
+            ImageRow(image: e.image, title: "\(e.episode.map { "\($0). " } ?? "")\(e.name)", sub: e.minutes > 0 ? "\(e.minutes) Min" : "", isCurrent: e.id == play.item?.id, onTap: { onPick(e) }, badge: { if e.played { WatchedMark().cornerInset(.topTrailing, 6) } })
           }
         }
         .padding(EdgeInsets(top: 0, leading: 16, bottom: 20, trailing: 16))

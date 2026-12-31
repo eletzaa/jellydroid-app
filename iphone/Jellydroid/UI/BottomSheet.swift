@@ -53,7 +53,7 @@ struct SheetFrame<F: View, I: View, U: View>: View {
   private var head: some View {
     HStack(spacing: 8) {
       if let goBack { RoundButton("back", "Zurück", size: 40, onTap: goBack) }
-      Text(title).disp(22, .boldWeight, line: 28, spacing: -0.02, f.ink).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading).accessibilityAddTraits(.isHeader)
+      Text(title).disp(22, .bold, line: 28, spacing: -0.02, f.ink).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading).accessibilityAddTraits(.isHeader)
       RoundButton("close", "Schließen", size: 40, ic: 16) { router.sheetItem = nil }
     }
     .padding(EdgeInsets(top: 17, leading: goBack == nil ? 24 : 12, bottom: 4, trailing: 12))

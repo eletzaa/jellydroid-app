@@ -115,7 +115,7 @@ struct NowPlayingPage: View {
     VStack(spacing: 0) {
       FullScreenHeader(s.deviceName, belowContent: s.connectionLabel)
       ImageTile(s.image, r: 24).padding(.top, 14)
-      Text(s.title).disp(26, .boldWeight, line: 31, spacing: -0.02, .white).multilineTextAlignment(.center).lineLimit(2).padding(.top, 20)
+      Text(s.title).disp(26, .bold, line: 31, spacing: -0.02, .white).multilineTextAlignment(.center).lineLimit(2).padding(.top, 20)
       if !s.line.isEmpty { Text(s.line).txt(15, line: 21, f.dim).lineLimit(1) }
       SecondsTicker {
         let p = dragValue ?? s.pos, d = s.dur

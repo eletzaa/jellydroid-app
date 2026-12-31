@@ -79,7 +79,7 @@ private struct DropdownPanel: View {
         VStack(spacing: 0) {
           ForEach(Array(o.options.enumerated()), id: \.offset) { i, t in
             Pressing(label: t, scale: 0.98, picked: i == o.current, onTap: {
-              Haptics.prefs()
+              Haptics.selection()
               dismissList(i)
             }) {
               Text(t).txt(15, line: 20, i == o.current ? Palette.okInk : f.ink).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).frame(height: Metrics.tapTarget)
