@@ -1,5 +1,5 @@
 name: jellydroid
-description: Jellydroid für iPhone und Android
+description: Jellydroid for Android
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -32,22 +32,22 @@ dev_dependencies:
 flutter:
   uses-material-design: false
   assets:
-    - assets/bilder/
-    - assets/schrift/OFL.txt
+    - assets/images/
+    - assets/fonts/OFL.txt
   fonts:
     - family: Display
       fonts:
-        - asset: assets/schrift/inter_display_medium.ttf
+        - asset: assets/fonts/inter_display_medium.ttf
           weight: 500
-        - asset: assets/schrift/inter_display_semibold.ttf
+        - asset: assets/fonts/inter_display_semibold.ttf
           weight: 600
-        - asset: assets/schrift/inter_display_bold.ttf
+        - asset: assets/fonts/inter_display_bold.ttf
           weight: 700
     - family: Text
       fonts:
-        - asset: assets/schrift/inter_text_regular.ttf
+        - asset: assets/fonts/inter_text_regular.ttf
           weight: 400
-        - asset: assets/schrift/inter_text_medium.ttf
+        - asset: assets/fonts/inter_text_medium.ttf
           weight: 500
-        - asset: assets/schrift/inter_text_semibold.ttf
+        - asset: assets/fonts/inter_text_semibold.ttf
           weight: 600

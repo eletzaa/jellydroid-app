@@ -89,4 +89,4 @@ Flutter 3.50.4, danach:
 
 ## Lizenz
 
-GPL-3.0, siehe [LICENSE](LICENSE). Die Schrift Inter steht unter der SIL Open Font License (`assets/schrift/OFL.txt`).
+GPL-3.0, siehe [LICENSE](LICENSE). Die Schrift Inter steht unter der SIL Open Font License (`assets/fonts/OFL.txt`).

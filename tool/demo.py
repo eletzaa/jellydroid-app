@@ -1,5 +1,5 @@
 """Jellyfin and Seerr with made-up titles, for checks in the iPhone simulator and the pictures in the README.
-Usage: demo.py <port> [film]. The pictures come from assets/bilder. DELAY=2 makes it answer only after two seconds."""
+Usage: demo.py <port> [film]. The pictures come from assets/images. DELAY=2 makes it answer only after two seconds."""
 import http.server, json, os, pathlib, re, sys, time
 from urllib.parse import parse_qs, urlsplit
 
@@ -16,21 +16,21 @@ def title(name, image, year, genre, rating, min=0, fsk=12, watched=0, text='', p
 
 
 TITLES = [
-    title('Der Leuchtturm', 'meer', 2023, 'Drama', 7.4, 118, watched=.65, text='Ein Winter allein auf der Insel: Der neue Wärter merkt bald, dass das Licht nicht nur Schiffe lenkt.', people=['Hanno Albers', 'Greta Sommer']),
-    title('Gipfelsturm', 'berge', 2021, 'Abenteuer', 7.1, 97),
-    title('Mord am Kanal', 'stadt', 2025, 'Krimi', 7.6),
+    title('Der Leuchtturm', 'sea', 2023, 'Drama', 7.4, 118, watched=.65, text='Ein Winter allein auf der Insel: Der neue Wärter merkt bald, dass das Licht nicht nur Schiffe lenkt.', people=['Hanno Albers', 'Greta Sommer']),
+    title('Gipfelsturm', 'mountains', 2021, 'Abenteuer', 7.1, 97),
+    title('Mord am Kanal', 'city', 2025, 'Krimi', 7.6),
     title('Neonstadt', 'neon', 2024, 'Science-Fiction', 8.0),
-    title('Nordlicht', 'polarlicht', 2024, 'Krimi', 8.1, text='Während über dem Fjord die Polarnacht beginnt, findet Ida im alten Funkhaus eine Nachricht, die zwanzig Jahre zu spät angekommen ist.', people=['Ida Lund', 'Jonas Berg', 'Mara Holm', 'Erik Dahl']),
-    title('Sternenstaub', 'weltall', 2025, 'Science-Fiction', 7.9, 131),
-    title('Stille Wasser', 'see', 2025, 'Krimi', 7.2, 104),
-    title('Wüstenwind', 'wueste', 2022, 'Abenteuer', 6.9, 112),
+    title('Nordlicht', 'aurora', 2024, 'Krimi', 8.1, text='Während über dem Fjord die Polarnacht beginnt, findet Ida im alten Funkhaus eine Nachricht, die zwanzig Jahre zu spät angekommen ist.', people=['Ida Lund', 'Jonas Berg', 'Mara Holm', 'Erik Dahl']),
+    title('Sternenstaub', 'space', 2025, 'Science-Fiction', 7.9, 131),
+    title('Stille Wasser', 'lake', 2025, 'Krimi', 7.2, 104),
+    title('Wüstenwind', 'desert', 2022, 'Abenteuer', 6.9, 112),
 ]
 BY_ID = {t['Id']: t for t in TITLES}
 EPISODES = [
-    {'Id': f'f{s}{i + 1}', 'Type': 'Episode', 'Name': n, 'SeriesName': 'Nordlicht', 'SeriesId': 'polarlicht', 'ParentIndexNumber': s, 'IndexNumber': i + 1, 'RunTimeTicks': ticks(52), 'ParentBackdropItemId': 'polarlicht', 'ImageTags': {'Primary': '1'},
+    {'Id': f'f{s}{i + 1}', 'Type': 'Episode', 'Name': n, 'SeriesName': 'Nordlicht', 'SeriesId': 'aurora', 'ParentIndexNumber': s, 'IndexNumber': i + 1, 'RunTimeTicks': ticks(52), 'ParentBackdropItemId': 'aurora', 'ImageTags': {'Primary': '1'},
      'UserData': {'Played': s == 1 or i < 4, 'PlaybackPositionTicks': ticks(22) if s == 2 and i == 4 else 0}}
     for s in (1, 2) for i, n in enumerate(['Funkstille', 'Das Eis', 'Zeichen', 'Unter dem Fjord', 'Die lange Nacht', 'Nordwind'])]
-EPISODE_IMAGES = ['neon', 'schnee', 'stadt', 'see', 'polarlicht', 'berge']
+EPISODE_IMAGES = ['neon', 'snow', 'city', 'lake', 'aurora', 'mountains']
 SOURCE = {'MediaSources': [{'Id': 'q', 'Container': 'mp4', 'Bitrate': 12000000, 'Size': 4700000000, 'SupportsDirectPlay': True, 'DefaultAudioStreamIndex': 1, 'MediaStreams': [
     {'Type': 'Video', 'Index': 0, 'Codec': 'hevc', 'Width': 3840, 'Height': 2160, 'VideoRangeType': 'DOVI'},
     {'Type': 'Audio', 'Index': 1, 'Codec': 'eac3', 'Language': 'ger', 'Channels': 6, 'Title': 'Dolby Atmos'},
@@ -45,7 +45,7 @@ def seerr(id, name, image, year, genre, series=False, status=1):
     return r
 
 
-SEERR = {x['id']: x for x in [seerr(1, 'Herbstlaub', 'herbst', 2024, 'Drama', series=True), seerr(2, 'Waldgeister', 'wald', 2025, 'Fantasy'), seerr(3, 'Canyon Run', 'canyon', 2025, 'Action', status=2), seerr(4, 'Schneefall', 'schnee', 2025, 'Krimi', status=3)]}
+SEERR = {x['id']: x for x in [seerr(1, 'Herbstlaub', 'autumn', 2024, 'Drama', series=True), seerr(2, 'Waldgeister', 'forest', 2025, 'Fantasy'), seerr(3, 'Canyon Run', 'canyon', 2025, 'Action', status=2), seerr(4, 'Schneefall', 'snow', 2025, 'Krimi', status=3)]}
 
 
 def answer(p, q):
@@ -69,11 +69,11 @@ def answer(p, q):
     if p.endswith('/Episodes'):
         return items([{**f, **SOURCE} for f in EPISODES])
     if p == '/UserItems/Resume':
-        return items([EPISODES[10], BY_ID['meer']])
+        return items([EPISODES[10], BY_ID['sea']])
     if p == '/Shows/NextUp':
         return items([EPISODES[10]] if w('SeriesId') else [])
     if p.endswith('/Similar'):
-        return items([BY_ID['neon'], BY_ID['see'], BY_ID['stadt']])
+        return items([BY_ID['neon'], BY_ID['lake'], BY_ID['city']])
     if p == '/Genres':
         return items([{'Name': g, 'MovieCount': 2} for g in ('Krimi', 'Drama', 'Science-Fiction', 'Abenteuer')])
     if p == '/Users/Public':
@@ -83,7 +83,7 @@ def answer(p, q):
             return items([])
         l = [x for x in TITLES if x['Type'] in w('IncludeItemTypes').split(',') and w('searchTerm').lower() in x['Name'].lower() and w('Genres') in ('', x['Genres'][0])]
         if w('SortBy') == 'DateCreated':
-            l = [BY_ID[b] for b in ('weltall', 'neon', 'see', 'stadt')]
+            l = [BY_ID[b] for b in ('space', 'neon', 'lake', 'city')]
         return items(l)
     if m := re.fullmatch(r'/Users/lena/Items/(\w+)', p):
         t = next((f for f in EPISODES if f['Id'] == m[1]), BY_ID.get(m[1]))
@@ -117,7 +117,7 @@ class H(http.server.BaseHTTPRequestHandler):
         u = urlsplit(self.path)
         if m := re.match(r'/Items/(\w+)/Images/', u.path):
             b = EPISODE_IMAGES[int(m[1][2]) - 1] if re.fullmatch(r'f\d\d', m[1]) else m[1]
-            f = root / 'assets/bilder' / f'{b}.jpg'
+            f = root / 'assets/images' / f'{b}.jpg'
             return self.reply(200, 'image/jpeg', f.read_bytes()) if f.exists() else self.reply(404, 'text/plain', b'')
         if u.path.endswith('.srt'):
             return self.reply(200, 'text/plain', '1\n00:00:01,000 --> 00:50:00,000\nHörst du das auch?\nDa ist jemand auf der Frequenz.\n'.encode())

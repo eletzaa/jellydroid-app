@@ -36,7 +36,7 @@
 			isa = PBXFileReference;
 			explicitFileType = wrapper.cfbundle;
 			includeInIndex = 0;
-			path = Bedienung.xctest;
+			path = UITests.xctest;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
 		4A4400000000000000000004 = {
@@ -57,19 +57,19 @@
 		};
 		4A4400000000000000000007 = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Bedienung;
+			path = UITests;
 			sourceTree = "<group>";
 		};
 		4A4400000000000000000008 = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			name = bilder;
-			path = ../assets/bilder;
+			name = images;
+			path = ../assets/images;
 			sourceTree = "<group>";
 		};
 		4A4400000000000000000009 = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			name = schrift;
-			path = ../assets/schrift;
+			name = fonts;
+			path = ../assets/fonts;
 			sourceTree = "<group>";
 		};
 		4A440000000000000000000D = {
@@ -135,8 +135,8 @@
 			buildRules = ();
 			dependencies = (4A440000000000000000001B, );
 			fileSystemSynchronizedGroups = (4A4400000000000000000007, );
-			name = Bedienung;
-			productName = Bedienung;
+			name = UITests;
+			productName = UITests;
 			productReference = 4A4400000000000000000003;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};

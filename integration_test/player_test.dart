@@ -10,7 +10,7 @@ import 'package:jellydroid/core/store.dart';
 import 'package:jellydroid/player/native.dart';
 import 'package:path_provider/path_provider.dart';
 
-/// Checks the system's player with real files from a server on the computer (tool/testfilme.sh).
+/// Checks the system's player with real files from a server on the computer (tool/test_films.sh).
 const server = String.fromEnvironment('SERVER', defaultValue: 'http://127.0.0.1:9123');
 
 Map state = {};

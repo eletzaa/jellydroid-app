@@ -417,7 +417,7 @@ class _FoundTv extends StatelessWidget {
 
 class _PosterWall extends StatelessWidget {
   const _PosterWall();
-  static const _b = ['polarlicht', 'neon', 'meer', 'weltall', 'herbst', 'berge', 'canyon', 'wald', 'stadt', 'see', 'schnee', 'wueste'];
+  static const _b = ['aurora', 'neon', 'sea', 'space', 'autumn', 'mountains', 'canyon', 'forest', 'city', 'lake', 'snow', 'desert'];
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
         child: Transform.rotate(
@@ -427,7 +427,7 @@ class _PosterWall extends StatelessWidget {
               Expanded(child: Padding(
                 padding: EdgeInsets.only(top: s == 1 ? 34 : 0),
                 child: Column(spacing: 12, children: [
-                  for (var i = s; i < 12; i += 3) AspectRatio(aspectRatio: 16 / 11, child: ClipRRect(borderRadius: BorderRadius.circular(18), child: Image.asset('assets/bilder/${_b[i]}.jpg', fit: BoxFit.cover))),
+                  for (var i = s; i < 12; i += 3) AspectRatio(aspectRatio: 16 / 11, child: ClipRRect(borderRadius: BorderRadius.circular(18), child: Image.asset('assets/images/${_b[i]}.jpg', fit: BoxFit.cover))),
                 ]),
               )),
           ]),

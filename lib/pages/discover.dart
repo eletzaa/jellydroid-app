@@ -186,14 +186,14 @@ class _Genre extends StatelessWidget {
   final String name;
   final int i;
   final VoidCallback onTap;
-  static const _b = ['wald', 'neon', 'weltall', 'meer', 'schnee', 'canyon', 'stadt', 'polarlicht'];
+  static const _b = ['forest', 'neon', 'space', 'sea', 'snow', 'canyon', 'city', 'aurora'];
   @override
   Widget build(BuildContext context) => Pressable(
         onTap: onTap, label: name,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(18),
           child: Stack(fit: StackFit.expand, children: [
-            Image.asset('assets/bilder/${_b[i % _b.length]}.jpg', fit: BoxFit.cover),
+            Image.asset('assets/images/${_b[i % _b.length]}.jpg', fit: BoxFit.cover),
             const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x4006080E), Color(0xB806080E)]))),
             Positioned(left: 14, right: 14, bottom: 10, child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(16, line: 20, color: Palette.white))),
           ]),

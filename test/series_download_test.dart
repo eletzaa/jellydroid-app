@@ -20,7 +20,7 @@ void main() {
     for (final (n, w) in [('Display', ['display_medium', 'display_semibold', 'display_bold']), ('Text', ['text_regular', 'text_medium', 'text_semibold'])]) {
       final f = FontLoader(n);
       for (final s in w) {
-        f.addFont(rootBundle.load('assets/schrift/inter_$s.ttf'));
+        f.addFont(rootBundle.load('assets/fonts/inter_$s.ttf'));
       }
       await f.load();
     }

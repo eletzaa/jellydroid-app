@@ -7,7 +7,7 @@
   },
   "android/app/build.gradle.kts": {
     "mtime": 1798738650.427958,
-    "seen": 1798738848.075604,
+    "seen": 1798839730.1432104,
     "ast_hash": "031f486c9aa0c98130e2e411c45c1b8a",
     "semantic_hash": ""
   },
@@ -19,7 +19,7 @@
   },
   "android/app/src/main/kotlin/de/jellydroid/app/PlayerBridge.kt": {
     "mtime": 1798738194.0001411,
-    "seen": 1798738848.0756085,
+    "seen": 1798839730.1432137,
     "ast_hash": "9e9fd1061d2759169976f3b643137ab9",
     "semantic_hash": ""
   },
@@ -36,195 +36,183 @@
     "semantic_hash": ""
   },
   "integration_test/player_test.dart": {
-    "mtime": 1798739102.4139595,
-    "seen": 1798739143.1013653,
-    "ast_hash": "e5ef0c308f1caad0184ca6cd0e2940a7",
+    "mtime": 1798839669.2261865,
+    "seen": 1798839730.143219,
+    "ast_hash": "523716f109acae9ba02ee6c75e1ea4b2",
     "semantic_hash": ""
   },
   "lib/core/app.dart": {
     "mtime": 1798739102.4146593,
-    "seen": 1798739143.101443,
+    "seen": 1798839730.1432815,
     "ast_hash": "ec14a2094268ee1fdc36e343f8144a77",
     "semantic_hash": ""
   },
   "lib/core/cast.dart": {
     "mtime": 1798739102.4150672,
-    "seen": 1798739143.1014447,
+    "seen": 1798839730.1432827,
     "ast_hash": "e3901c93000c8c29481083d2b2a2a0f0",
     "semantic_hash": ""
   },
   "lib/core/discovery.dart": {
     "mtime": 1798739102.4154677,
-    "seen": 1798739143.1014462,
+    "seen": 1798839730.1432836,
     "ast_hash": "02646f6af7f982bb1561c24186c9ff2c",
     "semantic_hash": ""
   },
   "lib/core/downloads.dart": {
     "mtime": 1798739102.4161913,
-    "seen": 1798739143.1014476,
+    "seen": 1798839730.1432848,
     "ast_hash": "ed17aeecfa7903512bf77def0dc4d34d",
     "semantic_hash": ""
   },
   "lib/core/jellyfin.dart": {
     "mtime": 1798739102.4164634,
-    "seen": 1798739143.101449,
+    "seen": 1798839730.1432855,
     "ast_hash": "04eca4b6bd44c052e64e6957ecb58f52",
     "semantic_hash": ""
   },
   "lib/core/models.dart": {
     "mtime": 1798739102.416776,
-    "seen": 1798739143.1014502,
+    "seen": 1798839730.1433008,
     "ast_hash": "46eafea06a0223766bc4505605a66f1c",
     "semantic_hash": ""
   },
   "lib/core/net.dart": {
     "mtime": 1798739102.4170227,
-    "seen": 1798739143.1014519,
+    "seen": 1798839730.1433039,
     "ast_hash": "4d8696299eefc8423fa522b7f40276e2",
     "semantic_hash": ""
   },
   "lib/core/notify.dart": {
     "mtime": 1798739102.4173977,
-    "seen": 1798739143.101453,
+    "seen": 1798839730.1433058,
     "ast_hash": "ce3b208ec9b999fcda6304055c921a44",
     "semantic_hash": ""
   },
   "lib/core/seerr.dart": {
     "mtime": 1798739102.4178386,
-    "seen": 1798739143.1014547,
+    "seen": 1798839730.143307,
     "ast_hash": "b7945c5edb428eb08586bd1c51e605d5",
     "semantic_hash": ""
   },
   "lib/core/store.dart": {
     "mtime": 1798739102.4182956,
-    "seen": 1798739143.1014566,
+    "seen": 1798839730.1433086,
     "ast_hash": "47f231216b23888197c2f600a838b144",
     "semantic_hash": ""
   },
   "lib/core/tv.dart": {
     "mtime": 1798739102.4187312,
-    "seen": 1798739143.1014578,
+    "seen": 1798839730.1433098,
     "ast_hash": "5141637085de1e24553e13d918b50135",
     "semantic_hash": ""
   },
   "lib/core/tv_crypto.dart": {
     "mtime": 1798739102.4189863,
-    "seen": 1798739143.1014593,
+    "seen": 1798839730.1433105,
     "ast_hash": "698101d131f50a10ccba43beb2492f18",
     "semantic_hash": ""
   },
   "lib/main.dart": {
-    "mtime": 1798739102.4194043,
-    "seen": 1798739143.1014621,
-    "ast_hash": "1a9c5c1c6dd98675f07599be79a40162",
+    "mtime": 1798839669.226795,
+    "seen": 1798839730.1433134,
+    "ast_hash": "8e0ed7cdf3baf2e9640354ff8282e9f7",
     "semantic_hash": ""
   },
   "lib/pages/detail.dart": {
     "mtime": 1798739102.4199293,
-    "seen": 1798739143.1014638,
+    "seen": 1798839730.1433141,
     "ast_hash": "8840ddbf4929eb3849d08b3276d09485",
     "semantic_hash": ""
   },
   "lib/pages/downloads.dart": {
     "mtime": 1798739102.4206107,
-    "seen": 1798739143.1014671,
+    "seen": 1798839730.143317,
     "ast_hash": "0bbdaabb2846e4e55a72ca376c9e90d2",
     "semantic_hash": ""
   },
   "lib/pages/player.dart": {
     "mtime": 1798739102.4215238,
-    "seen": 1798739143.101478,
+    "seen": 1798839730.1433213,
     "ast_hash": "2e0f577881ddc23b15ab886c25b290a2",
     "semantic_hash": ""
   },
   "lib/pages/shell.dart": {
     "mtime": 1798739102.4225712,
-    "seen": 1798739143.1014857,
+    "seen": 1798839730.1433258,
     "ast_hash": "d62cda9d61049155dec3af31a5f83a6d",
     "semantic_hash": ""
   },
   "lib/player/native.dart": {
     "mtime": 1798739102.4239848,
-    "seen": 1798739143.1014915,
+    "seen": 1798839730.14333,
     "ast_hash": "ebf323721199f203ab94c41e568c71c3",
     "semantic_hash": ""
   },
   "lib/player/play.dart": {
     "mtime": 1798739102.4243011,
-    "seen": 1798739143.1014934,
+    "seen": 1798839730.1433313,
     "ast_hash": "f9da14248f084abc5e0ea704eb7b5c9f",
     "semantic_hash": ""
   },
   "lib/player/srt.dart": {
     "mtime": 1798739102.4246886,
-    "seen": 1798739143.101495,
+    "seen": 1798839730.1433327,
     "ast_hash": "f0664caccefa39554cfbf9e34a84b1e4",
     "semantic_hash": ""
   },
   "lib/ui/icons.dart": {
     "mtime": 1798739102.4254346,
-    "seen": 1798739143.1014981,
+    "seen": 1798839730.1433346,
     "ast_hash": "1b688c7adc2070ed8d863f033f43df52",
     "semantic_hash": ""
   },
   "lib/ui/theme.dart": {
     "mtime": 1798739102.4262614,
-    "seen": 1798739143.101503,
+    "seen": 1798839730.1433377,
     "ast_hash": "bca1af2fe1bee78144902e884478dc71",
     "semantic_hash": ""
   },
   "pubspec.yaml": {
-    "mtime": 1798661474.7019956,
-    "seen": 1798722590.0494897,
-    "ast_hash": "a9e014575fdba475f1662b194e977861",
+    "mtime": 1798839669.227936,
+    "seen": 1798839730.1433396,
+    "ast_hash": "56ee69d5c6a6e501112b9399219d14b3",
     "semantic_hash": ""
   },
   "test/cast_test.dart": {
     "mtime": 1798739102.4268064,
-    "seen": 1798739143.1015086,
+    "seen": 1798839730.1433418,
     "ast_hash": "85fe669493e9595bd5e7da38b7ec33a0",
     "semantic_hash": ""
   },
   "test/player_test.dart": {
     "mtime": 1798739102.4273918,
-    "seen": 1798739143.1015162,
+    "seen": 1798839730.1433468,
     "ast_hash": "8e0f03e11ea236df84297aed4c072159",
     "semantic_hash": ""
   },
   "test/tv_crypto_test.dart": {
     "mtime": 1798739102.427705,
-    "seen": 1798739143.1015203,
+    "seen": 1798839730.1433501,
     "ast_hash": "24cb5b90354acce9b1d1747df64b52f3",
     "semantic_hash": ""
   },
   "tool/server.py": {
     "mtime": 1798738594.4577029,
-    "seen": 1798738848.0757668,
+    "seen": 1798839730.1433554,
     "ast_hash": "fcac536060ad9b80c8e3f9f06e2ad3bf",
     "semantic_hash": ""
   },
-  "tool/testfilme.sh": {
-    "mtime": 1798738194.1233466,
-    "seen": 1798738848.07577,
-    "ast_hash": "fc16e9353363aa9d50071721ef6c43bf",
-    "semantic_hash": ""
-  },
   "README.md": {
-    "mtime": 1798738683.6732206,
-    "seen": 1798738848.0757713,
-    "ast_hash": "a08fba81e0c7ef1d6d00eadb809d8508",
+    "mtime": 1798839669.226607,
+    "seen": 1798839730.1433585,
+    "ast_hash": "5a5b91c18fc33281b3163d50f9024bee",
     "semantic_hash": ""
   },
   "TESTFLIGHT.md": {
     "mtime": 1798737954.0961032,
-    "seen": 1798738848.0757732,
+    "seen": 1798839730.1433592,
     "ast_hash": "f104f831fd496dd065f3c73ed6e0e364",
-    "semantic_hash": ""
-  },
-  "assets/schrift/OFL.txt": {
-    "mtime": 1798661474.6790562,
-    "seen": 1798722590.049515,
-    "ast_hash": "082d8cc7db39783f598b7eda8c911f9d",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-hdpi/ic_launcher.png": {
@@ -257,651 +245,663 @@
     "ast_hash": "bed614dbe03bc6f896e2e59fcdcb5b1a",
     "semantic_hash": ""
   },
-  "assets/bilder/berge.jpg": {
-    "mtime": 1798661474.6789668,
-    "seen": 1798722590.0495207,
-    "ast_hash": "fcb67746c2e168a569d9c5e6d6bbb554",
-    "semantic_hash": ""
-  },
-  "assets/bilder/canyon.jpg": {
-    "mtime": 1798661474.6790562,
-    "seen": 1798722590.0495222,
-    "ast_hash": "1828d03b519c7a69b05b6276149b3ebc",
-    "semantic_hash": ""
-  },
-  "assets/bilder/herbst.jpg": {
-    "mtime": 1798661474.6790562,
-    "seen": 1798722590.049523,
-    "ast_hash": "da33dbb7e6f9323c3e324364c00d3951",
-    "semantic_hash": ""
-  },
-  "assets/bilder/meer.jpg": {
-    "mtime": 1798661474.6790562,
-    "seen": 1798722590.0495243,
-    "ast_hash": "ebb8a98dce8f1eb2004a4bbd58166776",
-    "semantic_hash": ""
-  },
-  "assets/bilder/neon.jpg": {
-    "mtime": 1798661474.6790562,
-    "seen": 1798722590.049525,
-    "ast_hash": "c49bd41c194b11ce69b0b55283410a67",
-    "semantic_hash": ""
-  },
-  "assets/bilder/polarlicht.jpg": {
-    "mtime": 1798661474.6790562,
-    "seen": 1798722590.0495257,
-    "ast_hash": "da5bb986ae8c5772c0e9f9e84d3adeb9",
-    "semantic_hash": ""
-  },
-  "assets/bilder/schnee.jpg": {
-    "mtime": 1798661474.6790562,
-    "seen": 1798722590.0495267,
-    "ast_hash": "a4b0072f7c4520f26a314db2484c134e",
-    "semantic_hash": ""
-  },
-  "assets/bilder/see.jpg": {
-    "mtime": 1798661474.6790562,
-    "seen": 1798722590.0495276,
-    "ast_hash": "ac8045c2c3a3b80f355e29ccb2c8912e",
-    "semantic_hash": ""
-  },
-  "assets/bilder/stadt.jpg": {
-    "mtime": 1798661474.6790562,
-    "seen": 1798722590.0495284,
-    "ast_hash": "cefb6897b6440974955872963570886a",
-    "semantic_hash": ""
-  },
-  "assets/bilder/wald.jpg": {
-    "mtime": 1798661474.6790562,
-    "seen": 1798722590.049529,
-    "ast_hash": "b627f281961254a65ba844779714cfd4",
-    "semantic_hash": ""
-  },
-  "assets/bilder/weltall.jpg": {
-    "mtime": 1798661474.6790562,
-    "seen": 1798722590.0495303,
-    "ast_hash": "ce89e7eea682e4cff7192bf3c169e6be",
-    "semantic_hash": ""
-  },
-  "assets/bilder/wueste.jpg": {
-    "mtime": 1798661474.6790562,
-    "seen": 1798722590.0495312,
-    "ast_hash": "e43de6897d93cdacb8a6c0fe2215403b",
-    "semantic_hash": ""
-  },
-  ".github/workflows/pruefen.yml": {
-    "mtime": 1798737954.0961032,
-    "seen": 1798738848.0755925,
-    "ast_hash": "61349d979ae3a3345059534bf13649a9",
-    "semantic_hash": ""
-  },
   ".github/workflows/testflight.yml": {
     "mtime": 1798738615.3058593,
-    "seen": 1798738848.0755968,
+    "seen": 1798839730.1432047,
     "ast_hash": "c8a8f6cc7f94e5e95bf609704d3b9fb6",
     "semantic_hash": ""
   },
   ".github/workflows/feedback.yml": {
     "mtime": 1798738615.304843,
-    "seen": 1798738848.0755832,
+    "seen": 1798839730.1432018,
     "ast_hash": "12e4d1e4dd8305430eb045617672256e",
     "semantic_hash": ""
   },
   "tool/feedback.py": {
     "mtime": 1798738615.3044136,
-    "seen": 1798738848.0757635,
+    "seen": 1798839730.1433544,
     "ast_hash": "215e666b4f179c0c990a57215af0a5a3",
     "semantic_hash": ""
   },
   "lib/ui/liquid.dart": {
     "mtime": 1798739102.4256139,
-    "seen": 1798739143.1014996,
+    "seen": 1798839730.1433358,
     "ast_hash": "27392f5e232fd86ba75cf3d5bb2cc957",
     "semantic_hash": ""
   },
   "test/airplay_test.dart": {
     "mtime": 1798739102.4265184,
-    "seen": 1798739143.1015072,
+    "seen": 1798839730.1433408,
     "ast_hash": "5b78e87f240a3a535d4e43bd04f4c72b",
-    "semantic_hash": ""
-  },
-  "tool/randvergleich.swift": {
-    "mtime": 1798738194.1212473,
-    "seen": 1798738848.075765,
-    "ast_hash": "037214df2ad09753dfd836c71bcf06d7",
     "semantic_hash": ""
   },
   "lib/core/update.dart": {
     "mtime": 1798739102.419254,
-    "seen": 1798739143.1014605,
+    "seen": 1798839730.143312,
     "ast_hash": "4f16ca9efe9ac61371be106d4ef2e64d",
     "semantic_hash": ""
   },
   "lib/pages/update.dart": {
     "mtime": 1798739102.4236703,
-    "seen": 1798739143.1014903,
+    "seen": 1798839730.143329,
     "ast_hash": "1cebd6e0f0086c7f68e91a982e96c231",
     "semantic_hash": ""
   },
   "test/update_test.dart": {
     "mtime": 1798739102.4279118,
-    "seen": 1798739143.1015217,
+    "seen": 1798839730.1433508,
     "ast_hash": "0053d25561c864415870ef7aeb1c6e0a",
     "semantic_hash": ""
   },
-  "iphone/Bedienung/Bedienung.swift": {
-    "mtime": 1798737954.1043515,
-    "seen": 1798738848.075616,
-    "ast_hash": "3a59cb9e83d79191f762d99885c166ae",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/App/Huelle.swift": {
-    "mtime": 1798737954.1045914,
-    "seen": 1798738848.0756183,
-    "ast_hash": "5cfe720249e4fb65f502e0a369ff8284",
-    "semantic_hash": ""
-  },
   "iphone/Jellydroid/App/Jellydroid.swift": {
-    "mtime": 1798737954.104639,
-    "seen": 1798738848.07562,
-    "ast_hash": "fcd14d1a2aaeceda38d15d0296d936d7",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/App/Vorfuehrung.swift": {
-    "mtime": 1798737954.104639,
-    "seen": 1798738848.0756216,
-    "ast_hash": "a684b66484bfd7371ce0f48b2727a7ba",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/App/Wege.swift": {
-    "mtime": 1798737954.104639,
-    "seen": 1798738848.0756233,
-    "ast_hash": "24144f8b0de8aa8fe4acb4892ce606d3",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Daten/Assets.xcassets/AppIcon.appiconset/Contents.json": {
-    "mtime": 1798737954.1047928,
-    "seen": 1798738848.0756247,
-    "ast_hash": "abb951a6566718e359e69adf54d171e5",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Daten/Assets.xcassets/LaunchImage.imageset/Contents.json": {
-    "mtime": 1798737954.105237,
-    "seen": 1798738848.0756266,
-    "ast_hash": "770f4f65e02ca2fc57f46f4f4148d15d",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/Aktualisierung.swift": {
-    "mtime": 1798737954.106778,
-    "seen": 1798738848.0756278,
-    "ast_hash": "7e7d0d24cb1b42c24e2c30d906c7967a",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/AppModell.swift": {
-    "mtime": 1798737954.107023,
-    "seen": 1798738848.0756292,
-    "ast_hash": "0fef68e7da503867684870c394444677",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/Chromecast.swift": {
-    "mtime": 1798737954.107023,
-    "seen": 1798738848.075631,
-    "ast_hash": "13f0a59a16c6e2cce2f2f3d426c2b963",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/Downloads.swift": {
-    "mtime": 1798737954.107023,
-    "seen": 1798738848.0756323,
-    "ast_hash": "09deed1b3474ff9b074a22f3e4b7ec79",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/Fernseher.swift": {
-    "mtime": 1798737954.107023,
-    "seen": 1798738848.0756338,
-    "ast_hash": "dd6f231bc3cbae6dd570ba53425af618",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/Finder.swift": {
-    "mtime": 1798737954.107023,
-    "seen": 1798738848.0756352,
-    "ast_hash": "256cabd7f0ea6050dd4d6b02641dffe6",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/Jellyfin.swift": {
-    "mtime": 1798737954.107023,
-    "seen": 1798738848.075637,
-    "ast_hash": "e445b004871021c4164f5259aaabacbe",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/Krypto.swift": {
-    "mtime": 1798737954.107023,
-    "seen": 1798738848.0756385,
-    "ast_hash": "94312e5f92ed903eb4f9f28c6f5e716c",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/Mitteilungen.swift": {
-    "mtime": 1798737954.107023,
-    "seen": 1798738848.0756402,
-    "ast_hash": "066ee4dfc8ce61e500c3903eef9f0e17",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/Modelle.swift": {
-    "mtime": 1798737954.107023,
-    "seen": 1798738848.0756419,
-    "ast_hash": "756e7726ed895e8cdd0feda15448e8b4",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/Netz.swift": {
-    "mtime": 1798737954.107023,
-    "seen": 1798738848.075643,
-    "ast_hash": "e6b52dedaaba4f8ed373504485bf8330",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/Seerr.swift": {
-    "mtime": 1798737954.107023,
-    "seen": 1798738848.0756447,
-    "ast_hash": "aaaf8d730f0e83d707d9c48fc63764c8",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/Speicher.swift": {
-    "mtime": 1798737954.107023,
-    "seen": 1798738848.0756462,
-    "ast_hash": "95d060b39108caafe742e28fd535d727",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Player/Spieler.swift": {
-    "mtime": 1798737954.107023,
-    "seen": 1798738848.0756476,
-    "ast_hash": "b1707d33ccbea8c00088f659c2aa29aa",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Player/Untertitel.swift": {
-    "mtime": 1798737954.107895,
-    "seen": 1798738848.075649,
-    "ast_hash": "e0d229f3be4ec9652fe09c0e0d730cb4",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Player/Wiedergabe.swift": {
-    "mtime": 1798737954.107895,
-    "seen": 1798738848.0756505,
-    "ast_hash": "86cdd2383100d5995a946f11552d496a",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/Abspielen.swift": {
-    "mtime": 1798737954.107895,
-    "seen": 1798738848.075652,
-    "ast_hash": "be3e2beaffefe880192a1f4c00e5e6dc",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/Detail.swift": {
-    "mtime": 1798737954.108096,
-    "seen": 1798738848.0756533,
-    "ast_hash": "bc303c00aa1111b85137283162b83523",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/DownloadListe.swift": {
-    "mtime": 1798737954.108096,
-    "seen": 1798738848.0756552,
-    "ast_hash": "c9a7fdee1406bd19b2024f4602f56845",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/Einrichten.swift": {
-    "mtime": 1798737954.108096,
-    "seen": 1798738848.075657,
-    "ast_hash": "e7265047217c181dc39da313cd37b79c",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/Einstellungen.swift": {
-    "mtime": 1798737954.108096,
-    "seen": 1798738848.0756586,
-    "ast_hash": "ffc6631e876b29e4409c4218990eaf32",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/Entdecken.swift": {
-    "mtime": 1798737954.108096,
-    "seen": 1798738848.0756598,
-    "ast_hash": "559438132501a1c3d9d465dbba43ddaa",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/FernseherSeite.swift": {
-    "mtime": 1798737954.108096,
-    "seen": 1798738848.075661,
-    "ast_hash": "7450e91bcce7d779e888099d71cbc30d",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/Laden.swift": {
-    "mtime": 1798737954.108096,
-    "seen": 1798738848.0756624,
-    "ast_hash": "c10123066b5e2252fe9258d666534a63",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/Laeuft.swift": {
-    "mtime": 1798737954.108096,
-    "seen": 1798738848.0756638,
-    "ast_hash": "887c3b0579c42fa982e5143c62808a73",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/Mediathek.swift": {
-    "mtime": 1798737954.108096,
-    "seen": 1798738848.0756652,
-    "ast_hash": "178fb1f01a52fd6026460dfb14eb3b21",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/PlayerSeite.swift": {
-    "mtime": 1798737954.108096,
-    "seen": 1798738848.075667,
-    "ast_hash": "497aa4e06b450b5357d54abeef865457",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/Start.swift": {
-    "mtime": 1798737954.108096,
-    "seen": 1798738848.0756686,
-    "ast_hash": "643227eff57046065e4a28cbfac19b60",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/Update.swift": {
-    "mtime": 1798737954.108096,
-    "seen": 1798738848.0756702,
-    "ast_hash": "756ce270c83d34ca969d00a4abeb211e",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/UI/Anzeigen.swift": {
-    "mtime": 1798737954.108096,
-    "seen": 1798738848.075672,
-    "ast_hash": "4d4e1f43dcb88c912a82ecc22c65ccb3",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/UI/Bild.swift": {
-    "mtime": 1798737954.1089847,
-    "seen": 1798738848.075673,
-    "ast_hash": "070cc55ce8de5ca88b208e3c2b9769ea",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/UI/Blatt.swift": {
-    "mtime": 1798737954.1089847,
-    "seen": 1798738848.0756743,
-    "ast_hash": "f423cafc4062bfd5442c500f12d90aea",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/UI/Farben.swift": {
-    "mtime": 1798737954.1089847,
-    "seen": 1798738848.075676,
-    "ast_hash": "23c34099e8a7a4ead1ab294b0d1e6111",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/UI/Glas.swift": {
-    "mtime": 1798737954.1089847,
-    "seen": 1798738848.0756772,
-    "ast_hash": "e6ba1ad640c95b1e20308ec75792524f",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/UI/Kacheln.swift": {
-    "mtime": 1798737954.1089847,
-    "seen": 1798738848.0756788,
-    "ast_hash": "15cd063170dc0511e980a478926fa445",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/UI/Knoepfe.swift": {
-    "mtime": 1798737954.1089847,
-    "seen": 1798738848.0756798,
-    "ast_hash": "c24a276cbb4eeb7653d1ab6414bf3f2b",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/UI/Liste.swift": {
-    "mtime": 1798737954.1089847,
-    "seen": 1798738848.0756812,
-    "ast_hash": "290c95c206b84d373edcac6e1ed68bc8",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/UI/Meldung.swift": {
-    "mtime": 1798737954.1089847,
-    "seen": 1798738848.0756829,
-    "ast_hash": "a6d4e2ee90da89860cac3f343b62e0a6",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/UI/Seite.swift": {
-    "mtime": 1798737954.1089847,
-    "seen": 1798738848.0756843,
-    "ast_hash": "31e878d14763a77ce96db3f4ed704e68",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/UI/Symbole.swift": {
-    "mtime": 1798737954.1089847,
-    "seen": 1798738848.0756853,
-    "ast_hash": "145282c8c5a8340008fc4d9ca965e916",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/UI/Zeilen.swift": {
-    "mtime": 1798737954.1089847,
-    "seen": 1798738848.0756867,
-    "ast_hash": "4b7a64ced6e9015c46e06bc3dff1adde",
-    "semantic_hash": ""
-  },
-  "iphone/Tests/KernTests.swift": {
-    "mtime": 1798737954.1089847,
-    "seen": 1798738848.0756876,
-    "ast_hash": "f1d47fad947e3b87a185ce7437ce7138",
-    "semantic_hash": ""
-  },
-  "iphone/Tests/SpielerTests.swift": {
-    "mtime": 1798737954.1096284,
-    "seen": 1798738848.075689,
-    "ast_hash": "f9c5fcad52f83fc045c725833a59a7bd",
+    "mtime": 1798839629.7699769,
+    "seen": 1798839730.1432219,
+    "ast_hash": "65557ddb5dd069e782062bdf42365074",
     "semantic_hash": ""
   },
   "tool/demo.py": {
-    "mtime": 1798738594.3988695,
-    "seen": 1798738848.0757613,
-    "ast_hash": "aad3c8990fa34dd0c73cc4442d979d4d",
+    "mtime": 1798839669.230826,
+    "seen": 1798839730.143352,
+    "ast_hash": "618d815d2170e0e5b9d2ae1024f6fca1",
     "semantic_hash": ""
   },
-  "iphone/Jellydroid/Daten/Assets.xcassets/AppIcon.appiconset/Icon-1024.png": {
-    "mtime": 1798737954.105237,
-    "seen": 1798738848.0758178,
+  "iphone/Jellydroid/App/DemoMode.swift": {
+    "mtime": 1798839669.2310727,
+    "seen": 1798839730.1432204,
+    "ast_hash": "6abf350c32bbddd32e14868b2df33c8f",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/App/MainTabs.swift": {
+    "mtime": 1798839629.7699769,
+    "seen": 1798839730.1432233,
+    "ast_hash": "eb4e06b9e7ac218eb943dbcc32486df7",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/App/Router.swift": {
+    "mtime": 1798839629.7699769,
+    "seen": 1798839730.1432245,
+    "ast_hash": "9f9c4b607848c0a117df7562c70fbea7",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/AppModel.swift": {
+    "mtime": 1798839629.7699769,
+    "seen": 1798839730.1432264,
+    "ast_hash": "3256db23382b17cb85f95452d36387d5",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/Chromecast.swift": {
+    "mtime": 1798839629.7748559,
+    "seen": 1798839730.143228,
+    "ast_hash": "270bece1fce2a3fdff806f763c2d844f",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/Crypto.swift": {
+    "mtime": 1798839629.7748559,
+    "seen": 1798839730.1432295,
+    "ast_hash": "b1bd4af51055b6e1d247b155c56a7ed7",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/Downloads.swift": {
+    "mtime": 1798839629.7748559,
+    "seen": 1798839730.1432307,
+    "ast_hash": "e67ffe90efd4a0c0a4ffb13c8c41d936",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/Finder.swift": {
+    "mtime": 1798839629.7748559,
+    "seen": 1798839730.143232,
+    "ast_hash": "c244b898355badcd4212526b40585c5f",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/Jellyfin.swift": {
+    "mtime": 1798839629.7748559,
+    "seen": 1798839730.143233,
+    "ast_hash": "c4da1fdb2ad995cad80dcf166f8d318d",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/Models.swift": {
+    "mtime": 1798839629.7748559,
+    "seen": 1798839730.1432343,
+    "ast_hash": "38516c3969c6a59b10c8d2b2fcf9c3f4",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/Network.swift": {
+    "mtime": 1798839629.7748559,
+    "seen": 1798839730.1432354,
+    "ast_hash": "30b08e1d570f4d7beeeb2516446b7216",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/NewsNotifier.swift": {
+    "mtime": 1798839629.7748559,
+    "seen": 1798839730.1432364,
+    "ast_hash": "6c509e893f997fcdfba9f5ad49fd8a72",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/Seerr.swift": {
+    "mtime": 1798839629.7748559,
+    "seen": 1798839730.1432376,
+    "ast_hash": "6280bf628a87178fd6b69720b32f55b3",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/Store.swift": {
+    "mtime": 1798839629.7748559,
+    "seen": 1798839730.143239,
+    "ast_hash": "ad0c1835c3424fefe718bd8decb52e42",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/Tv.swift": {
+    "mtime": 1798839629.7748559,
+    "seen": 1798839730.14324,
+    "ast_hash": "473224d5e261f520a6739a026ebde422",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/TvUpdate.swift": {
+    "mtime": 1798839629.7748559,
+    "seen": 1798839730.1432414,
+    "ast_hash": "91f21ec297e6d024d15eaf2a4a7d3e6e",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/DetailPage.swift": {
+    "mtime": 1798839629.7748559,
+    "seen": 1798839730.1432428,
+    "ast_hash": "7b812908df7651df126cf3dc9b04dc52",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/DiscoverPage.swift": {
+    "mtime": 1798839669.231535,
+    "seen": 1798839730.143244,
+    "ast_hash": "6b2d98bcc9dce7445d2591044cd4d6f3",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/DownloadList.swift": {
+    "mtime": 1798839629.7756233,
+    "seen": 1798839730.1432452,
+    "ast_hash": "bd87c258684f226297126685f2fef6d6",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/DownloadSheet.swift": {
+    "mtime": 1798839629.7756233,
+    "seen": 1798839730.1432467,
+    "ast_hash": "67f436c64867676372792c8705455c13",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/HomePage.swift": {
+    "mtime": 1798839629.7756233,
+    "seen": 1798839730.143248,
+    "ast_hash": "361f031c5b17cb092686f9296209b821",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/LibraryPage.swift": {
+    "mtime": 1798839629.7756233,
+    "seen": 1798839730.1432498,
+    "ast_hash": "798f78810cc6e9c9d152f9995b4072e5",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/NowPlayingPage.swift": {
+    "mtime": 1798839629.7756233,
+    "seen": 1798839730.1432507,
+    "ast_hash": "df0115b2cbff1aaab39101e68dafaa7b",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/PlayerPage.swift": {
+    "mtime": 1798839629.7756233,
+    "seen": 1798839730.1432514,
+    "ast_hash": "62f1d0b185afa84480def7d4e360e00e",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/SettingsPage.swift": {
+    "mtime": 1798839629.7756233,
+    "seen": 1798839730.1432521,
+    "ast_hash": "4c81559b5d32168ee793821d4e0f4193",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/SetupPage.swift": {
+    "mtime": 1798839669.2321064,
+    "seen": 1798839730.1432533,
+    "ast_hash": "db334e3e00789c9c5543ba7b85c42f25",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/StartPlayback.swift": {
+    "mtime": 1798839629.7756233,
+    "seen": 1798839730.143254,
+    "ast_hash": "fd99c96382230e9c140796604a9e80d9",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/TvPage.swift": {
+    "mtime": 1798839629.7756233,
+    "seen": 1798839730.143255,
+    "ast_hash": "bbdf5556509198f26a84e0b943aeac5b",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/UpdatePage.swift": {
+    "mtime": 1798839629.7756233,
+    "seen": 1798839730.143256,
+    "ast_hash": "b97f43d96cc1c670f3af57fc95f4571b",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Player/Play.swift": {
+    "mtime": 1798839629.7756233,
+    "seen": 1798839730.1432571,
+    "ast_hash": "9094b4b919a3250adbeaa26b0ce28018",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Player/Subtitles.swift": {
+    "mtime": 1798839629.776628,
+    "seen": 1798839730.1432588,
+    "ast_hash": "32311a23250cd308aaed39a7e1cc42b0",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Player/VideoPlayer.swift": {
+    "mtime": 1798839629.776628,
+    "seen": 1798839730.14326,
+    "ast_hash": "cbc3899151b26563f49733b8b4916699",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json": {
+    "mtime": 1798839629.7767296,
+    "seen": 1798839730.1432614,
+    "ast_hash": "abb951a6566718e359e69adf54d171e5",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Resources/Assets.xcassets/LaunchImage.imageset/Contents.json": {
+    "mtime": 1798839629.7767596,
+    "seen": 1798839730.1432626,
+    "ast_hash": "770f4f65e02ca2fc57f46f4f4148d15d",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/UI/BottomSheet.swift": {
+    "mtime": 1798839629.7788162,
+    "seen": 1798839730.143264,
+    "ast_hash": "464552b045097039f036abe172bb0660",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/UI/Buttons.swift": {
+    "mtime": 1798839629.779264,
+    "seen": 1798839730.1432652,
+    "ast_hash": "363ece61ad66f3b72f32327b7adf3bdf",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/UI/Dropdown.swift": {
+    "mtime": 1798839629.779264,
+    "seen": 1798839730.1432662,
+    "ast_hash": "dedd3f337126e40e740e40a378cfab68",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/UI/Glass.swift": {
+    "mtime": 1798839669.2239482,
+    "seen": 1798839730.1432676,
+    "ast_hash": "5ecded2d8e7126c51a78c76482dc3b38",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/UI/Icons.swift": {
+    "mtime": 1798839629.779264,
+    "seen": 1798839730.1432686,
+    "ast_hash": "0a8d93277983c9d2695f903ef9263d2a",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/UI/Indicators.swift": {
+    "mtime": 1798839629.779264,
+    "seen": 1798839730.1432695,
+    "ast_hash": "733ef674e83e926ee4192f47b942801f",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/UI/RemoteImage.swift": {
+    "mtime": 1798839629.779264,
+    "seen": 1798839730.1432707,
+    "ast_hash": "34504490cbec08ef1830cb938e85f172",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/UI/Rows.swift": {
+    "mtime": 1798839629.779264,
+    "seen": 1798839730.143272,
+    "ast_hash": "7b0fbf9d4e5a995ab9e81ed5bead28ff",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/UI/ScrollPage.swift": {
+    "mtime": 1798839629.779264,
+    "seen": 1798839730.143273,
+    "ast_hash": "3bced8e762edcdb932089d7ef8b2214a",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/UI/Theme.swift": {
+    "mtime": 1798839629.779264,
+    "seen": 1798839730.1432743,
+    "ast_hash": "a581eec2979efb845f740315b39c787d",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/UI/Tiles.swift": {
+    "mtime": 1798839629.779264,
+    "seen": 1798839730.1432755,
+    "ast_hash": "71de80cc10502e2e278595665cc4c369",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/UI/Toast.swift": {
+    "mtime": 1798839629.779264,
+    "seen": 1798839730.1432765,
+    "ast_hash": "f3fc18b6059bc17a265eefdc487b43d9",
+    "semantic_hash": ""
+  },
+  "iphone/Tests/CoreTests.swift": {
+    "mtime": 1798839629.779264,
+    "seen": 1798839730.1432781,
+    "ast_hash": "659950beefa33ac057b0867350e5d964",
+    "semantic_hash": ""
+  },
+  "iphone/Tests/PlayerTests.swift": {
+    "mtime": 1798839669.2242365,
+    "seen": 1798839730.143279,
+    "ast_hash": "a5d3b0435ea8f1a8860e18667d6a63c9",
+    "semantic_hash": ""
+  },
+  "iphone/UITests/UITests.swift": {
+    "mtime": 1798839629.7800086,
+    "seen": 1798839730.14328,
+    "ast_hash": "d597bc204d925eca37d1f02e8b2651bd",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Resources/Assets.xcassets/AppIcon.appiconset/Icon-1024.png": {
+    "mtime": 1798839629.7767596,
+    "seen": 1798839730.1433856,
     "ast_hash": "e2b9c260bfa83d44234c5e3bd0e56f50",
     "semantic_hash": ""
   },
-  "iphone/Jellydroid/Daten/Assets.xcassets/LaunchImage.imageset/LaunchImage.png": {
-    "mtime": 1798737954.106778,
-    "seen": 1798738848.075819,
+  "iphone/Jellydroid/Resources/Assets.xcassets/LaunchImage.imageset/LaunchImage.png": {
+    "mtime": 1798839629.7788162,
+    "seen": 1798839730.143387,
     "ast_hash": "d8b0355a4bcf580064331d31c95fc0f8",
     "semantic_hash": ""
   },
-  "iphone/Jellydroid/Daten/Assets.xcassets/LaunchImage.imageset/LaunchImage@2x.png": {
-    "mtime": 1798737954.106778,
-    "seen": 1798738848.0758204,
+  "iphone/Jellydroid/Resources/Assets.xcassets/LaunchImage.imageset/LaunchImage@2x.png": {
+    "mtime": 1798839629.7788162,
+    "seen": 1798839730.1433878,
     "ast_hash": "61f43cc9ab3c52911bc206ed10736fa2",
     "semantic_hash": ""
   },
-  "iphone/Jellydroid/Daten/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png": {
-    "mtime": 1798737954.106778,
-    "seen": 1798738848.0758226,
+  "iphone/Jellydroid/Resources/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png": {
+    "mtime": 1798839629.7788162,
+    "seen": 1798839730.143389,
     "ast_hash": "2ec36ffde7b46faf3c62079f409d2df3",
     "semantic_hash": ""
   },
+  ".github/workflows/check.yml": {
+    "mtime": 1798839669.2419264,
+    "seen": 1798839730.143195,
+    "ast_hash": "097fa3a9c19c95243f31106ffad56800",
+    "semantic_hash": ""
+  },
   "lib/pages/discover.dart": {
-    "mtime": 1798739102.4202774,
-    "seen": 1798739143.1014652,
-    "ast_hash": "6b1a7766b23d8bcb2bb08ab1a83a9cd9",
+    "mtime": 1798839669.2289886,
+    "seen": 1798839730.1433156,
+    "ast_hash": "7c6f16420ee18dba738480f8bfcc7a96",
     "semantic_hash": ""
   },
   "lib/pages/home.dart": {
     "mtime": 1798739102.420928,
-    "seen": 1798739143.1014683,
+    "seen": 1798839730.1433182,
     "ast_hash": "c253b94d38f4307b5cdd909d2aa35ab7",
     "semantic_hash": ""
   },
   "lib/pages/library.dart": {
     "mtime": 1798739102.4210777,
-    "seen": 1798739143.1014748,
+    "seen": 1798839730.1433191,
     "ast_hash": "c1f5232575d936c3e735fd5d919f80c6",
     "semantic_hash": ""
   },
   "lib/pages/now_playing.dart": {
     "mtime": 1798739102.4212925,
-    "seen": 1798739143.1014767,
+    "seen": 1798839730.14332,
     "ast_hash": "4185574156f5b02d8a65eb36a7df9f11",
     "semantic_hash": ""
   },
   "lib/pages/requests.dart": {
     "mtime": 1798739102.4216466,
-    "seen": 1798739143.1014798,
+    "seen": 1798839730.1433222,
     "ast_hash": "b675c87aa5e6ecba90c9d678c63215a9",
     "semantic_hash": ""
   },
   "lib/pages/routes.dart": {
     "mtime": 1798739102.4217522,
-    "seen": 1798739143.1014812,
+    "seen": 1798839730.1433232,
     "ast_hash": "c245363b97e6c2e201e129a26deb6a9d",
     "semantic_hash": ""
   },
   "lib/pages/settings.dart": {
     "mtime": 1798739102.4218736,
-    "seen": 1798739143.1014829,
+    "seen": 1798839730.1433241,
     "ast_hash": "62c78b50c95882977e1e077425f56e26",
     "semantic_hash": ""
   },
   "lib/pages/setup.dart": {
-    "mtime": 1798739120.7015302,
-    "seen": 1798739143.101484,
-    "ast_hash": "029832937c97f9e69d816e0b33fe983e",
+    "mtime": 1798839669.230069,
+    "seen": 1798839730.1433246,
+    "ast_hash": "cd31fd3bcf7f318880cb662e8a38eb97",
     "semantic_hash": ""
   },
   "lib/pages/start_playback.dart": {
     "mtime": 1798739102.42286,
-    "seen": 1798739143.1014872,
+    "seen": 1798839730.1433268,
     "ast_hash": "b6870470834f392323c85e12ee352e77",
     "semantic_hash": ""
   },
   "lib/pages/tv.dart": {
     "mtime": 1798739102.4232423,
-    "seen": 1798739143.1014886,
+    "seen": 1798839730.1433277,
     "ast_hash": "36282c5f4000e14be383c60521769b07",
     "semantic_hash": ""
   },
   "lib/ui/components.dart": {
-    "mtime": 1798739102.425127,
-    "seen": 1798739143.1014965,
-    "ast_hash": "e38292bfe1ee0958f6b084235372c5b5",
+    "mtime": 1798839669.2255726,
+    "seen": 1798839730.1433337,
+    "ast_hash": "0244c0ef3ea26bfe52d59c5111983905",
     "semantic_hash": ""
   },
   "lib/ui/platform.dart": {
     "mtime": 1798739102.425939,
-    "seen": 1798739143.1015015,
+    "seen": 1798839730.1433368,
     "ast_hash": "7df341c1a479c40c03c1f72a62d85f86",
     "semantic_hash": ""
   },
   "lib/ui/tiles.dart": {
     "mtime": 1798739102.4264007,
-    "seen": 1798739143.1015043,
+    "seen": 1798839730.1433387,
     "ast_hash": "0451913c9b4542782252e582ae00e781",
     "semantic_hash": ""
   },
   "test/detail_loading_test.dart": {
-    "mtime": 1798739102.4269662,
-    "seen": 1798739143.1015098,
-    "ast_hash": "20a9fedf29843cbd28662078fe9d9549",
+    "mtime": 1798839669.226993,
+    "seen": 1798839730.1433425,
+    "ast_hash": "1b2a6e00d7a74026d9d33d9ea5cbbe09",
     "semantic_hash": ""
   },
   "test/glass_group_test.dart": {
     "mtime": 1798739102.4270823,
-    "seen": 1798739143.1015117,
+    "seen": 1798839730.1433442,
     "ast_hash": "6eb359d5a379e3422247af82117e3e3d",
     "semantic_hash": ""
   },
   "test/interface_test.dart": {
-    "mtime": 1798739102.4272587,
-    "seen": 1798739143.1015131,
-    "ast_hash": "ad8a28c8553015b17377240d36be644f",
+    "mtime": 1798839669.2272418,
+    "seen": 1798839730.1433449,
+    "ast_hash": "58fda85b511358cb03f0593bbeb0d740",
     "semantic_hash": ""
   },
   "test/migration_test.dart": {
     "mtime": 1798739102.4282463,
-    "seen": 1798739143.1015148,
+    "seen": 1798839730.1433456,
     "ast_hash": "2b56593e2f989dd1ebe3061ad6738238",
     "semantic_hash": ""
   },
   "test/series_download_test.dart": {
-    "mtime": 1798739102.4275312,
-    "seen": 1798739143.1015177,
-    "ast_hash": "475cbfae0c95b20de87a91675f337a5d",
+    "mtime": 1798839669.2275043,
+    "seen": 1798839730.143348,
+    "ast_hash": "c717c368379c74f3e7faef199db4f507",
     "semantic_hash": ""
   },
   "test/status_bar_test.dart": {
     "mtime": 1798739102.4276214,
-    "seen": 1798739143.1015189,
+    "seen": 1798839730.1433487,
     "ast_hash": "d0c70dcc00adf949a3d7116ce87295c3",
+    "semantic_hash": ""
+  },
+  "tool/edge_comparison.swift": {
+    "mtime": 1798839669.2323303,
+    "seen": 1798839730.143353,
+    "ast_hash": "dcd76cde023f9423d21c234b38146cba",
     "semantic_hash": ""
   },
   "tool/sign.py": {
     "mtime": 1798738594.591009,
-    "seen": 1798738848.0757678,
+    "seen": 1798839730.1433563,
     "ast_hash": "43c5a92a5323e48ce101b270c1cfe420",
+    "semantic_hash": ""
+  },
+  "tool/test_films.sh": {
+    "mtime": 1798738194.1233466,
+    "seen": 1798839730.1433573,
+    "ast_hash": "fc16e9353363aa9d50071721ef6c43bf",
+    "semantic_hash": ""
+  },
+  "assets/fonts/OFL.txt": {
+    "mtime": 1798661474.6790562,
+    "seen": 1798839730.1433601,
+    "ast_hash": "082d8cc7db39783f598b7eda8c911f9d",
+    "semantic_hash": ""
+  },
+  "assets/images/aurora.jpg": {
+    "mtime": 1798661474.6790562,
+    "seen": 1798839730.1433675,
+    "ast_hash": "da5bb986ae8c5772c0e9f9e84d3adeb9",
+    "semantic_hash": ""
+  },
+  "assets/images/autumn.jpg": {
+    "mtime": 1798661474.6790562,
+    "seen": 1798839730.1433685,
+    "ast_hash": "da33dbb7e6f9323c3e324364c00d3951",
+    "semantic_hash": ""
+  },
+  "assets/images/canyon.jpg": {
+    "mtime": 1798661474.6790562,
+    "seen": 1798839730.1433694,
+    "ast_hash": "1828d03b519c7a69b05b6276149b3ebc",
+    "semantic_hash": ""
+  },
+  "assets/images/city.jpg": {
+    "mtime": 1798661474.6790562,
+    "seen": 1798839730.1433702,
+    "ast_hash": "cefb6897b6440974955872963570886a",
+    "semantic_hash": ""
+  },
+  "assets/images/desert.jpg": {
+    "mtime": 1798661474.6790562,
+    "seen": 1798839730.143371,
+    "ast_hash": "e43de6897d93cdacb8a6c0fe2215403b",
+    "semantic_hash": ""
+  },
+  "assets/images/forest.jpg": {
+    "mtime": 1798661474.6790562,
+    "seen": 1798839730.1433718,
+    "ast_hash": "b627f281961254a65ba844779714cfd4",
+    "semantic_hash": ""
+  },
+  "assets/images/lake.jpg": {
+    "mtime": 1798661474.6790562,
+    "seen": 1798839730.1433725,
+    "ast_hash": "ac8045c2c3a3b80f355e29ccb2c8912e",
+    "semantic_hash": ""
+  },
+  "assets/images/mountains.jpg": {
+    "mtime": 1798661474.6789668,
+    "seen": 1798839730.1433733,
+    "ast_hash": "fcb67746c2e168a569d9c5e6d6bbb554",
+    "semantic_hash": ""
+  },
+  "assets/images/neon.jpg": {
+    "mtime": 1798661474.6790562,
+    "seen": 1798839730.143374,
+    "ast_hash": "c49bd41c194b11ce69b0b55283410a67",
+    "semantic_hash": ""
+  },
+  "assets/images/sea.jpg": {
+    "mtime": 1798661474.6790562,
+    "seen": 1798839730.143375,
+    "ast_hash": "ebb8a98dce8f1eb2004a4bbd58166776",
+    "semantic_hash": ""
+  },
+  "assets/images/snow.jpg": {
+    "mtime": 1798661474.6790562,
+    "seen": 1798839730.1433756,
+    "ast_hash": "a4b0072f7c4520f26a314db2484c134e",
+    "semantic_hash": ""
+  },
+  "assets/images/space.jpg": {
+    "mtime": 1798661474.6790562,
+    "seen": 1798839730.1433764,
+    "ast_hash": "ce89e7eea682e4cff7192bf3c169e6be",
     "semantic_hash": ""
   },
   "docs/images/detail.webp": {
     "mtime": 1798736572.9170783,
-    "seen": 1798738848.0758014,
+    "seen": 1798839730.1433768,
     "ast_hash": "95d28ffb25659d021451abee190ffc58",
     "semantic_hash": ""
   },
   "docs/images/discover.webp": {
     "mtime": 1798736572.9170783,
-    "seen": 1798738848.0758028,
+    "seen": 1798839730.1433778,
     "ast_hash": "00dae4fa829c12701b0c1d1f6cbdbfbc",
     "semantic_hash": ""
   },
   "docs/images/downloads.webp": {
     "mtime": 1798736572.9170783,
-    "seen": 1798738848.075804,
+    "seen": 1798839730.1433785,
     "ast_hash": "6d6dab16ccc43e9f5b90dc1d1a78a064",
     "semantic_hash": ""
   },
   "docs/images/home.webp": {
     "mtime": 1798736572.9170783,
-    "seen": 1798738848.0758052,
+    "seen": 1798839730.1433792,
     "ast_hash": "52353bf7ad913e61b5be8668ae13a209",
     "semantic_hash": ""
   },
   "docs/images/library.webp": {
     "mtime": 1798736572.9170783,
-    "seen": 1798738848.0758064,
+    "seen": 1798839730.14338,
     "ast_hash": "44121e11d1098f13324f9708668abbac",
     "semantic_hash": ""
   },
   "docs/images/now-playing.webp": {
     "mtime": 1798736572.9170783,
-    "seen": 1798738848.0758078,
+    "seen": 1798839730.1433806,
     "ast_hash": "27896caf9424efbc743ac52ce13c9d4f",
     "semantic_hash": ""
   },
   "docs/images/play-on.webp": {
     "mtime": 1798736572.9169312,
-    "seen": 1798738848.0758097,
+    "seen": 1798839730.1433816,
     "ast_hash": "d7be849730b7f030d13094aa56044b5b",
     "semantic_hash": ""
   },
   "docs/images/player.webp": {
     "mtime": 1798736572.9170783,
-    "seen": 1798738848.0758114,
+    "seen": 1798839730.1433825,
     "ast_hash": "007aaebea5155143cf215cc43e1972ed",
     "semantic_hash": ""
   },
   "docs/images/requests.webp": {
     "mtime": 1798736572.9170783,
-    "seen": 1798738848.075813,
+    "seen": 1798839730.1433833,
     "ast_hash": "0e5e70d4d08fcaa54d625202f5f3c156",
     "semantic_hash": ""
   },
   "docs/images/search.webp": {
     "mtime": 1798736572.9170783,
-    "seen": 1798738848.0758147,
+    "seen": 1798839730.143384,
     "ast_hash": "e5ebf2fad7030499b21b44d817acdf0c",
     "semantic_hash": ""
   },
   "docs/images/tv.webp": {
     "mtime": 1798736572.9170783,
-    "seen": 1798738848.0758157,
+    "seen": 1798839730.1433847,
     "ast_hash": "7ccf07795ba9ba3816cba79efe49ee4e",
     "semantic_hash": ""
   }

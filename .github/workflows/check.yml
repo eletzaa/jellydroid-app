@@ -1,0 +1,195 @@
+# Analysis, tests and the player test in the Android emulator on every pull request.
+# The iPhone app is built and operated in the simulator, small pictures of it are in the log.
+name: Check
+
+on:
+  pull_request:
+    paths-ignore: ['**.md', 'graphify-out/**']
+  workflow_dispatch:
+    inputs:
+      iphone_only:
+        description: Only the iPhone app
+        type: boolean
+        default: false
+      test:
+        description: Only these tests, separated by spaces, one per Mac, for example UITests/PageUITests. "package" only builds the package for TestFlight
+        type: string
+        default: ''
+
+concurrency:
+  group: check-${{ github.ref }}-${{ inputs.test }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER: 3.50.4
+
+jobs:
+  check:
+    name: Analysis and tests
+    if: ${{ !inputs.iphone_only }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: git clone --depth 1 -b $FLUTTER https://github.com/flutter/flutter.git $RUNNER_TEMP/flutter && echo $RUNNER_TEMP/flutter/bin >> $GITHUB_PATH
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  android:
+    name: Android
+    if: ${{ !inputs.iphone_only }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ANDROID_AVD_HOME: /home/runner/.android/avd
+    steps:
+      - uses: actions/checkout@v7
+      - run: git clone --depth 1 -b $FLUTTER https://github.com/flutter/flutter.git $RUNNER_TEMP/flutter && echo $RUNNER_TEMP/flutter/bin >> $GITHUB_PATH
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - name: Test films
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq ffmpeg > /dev/null
+          tool/test_films.sh $RUNNER_TEMP/films
+      - name: Build
+        # Private runs only have 7 GB of memory, the emulator needs two of them
+        run: |
+          mkdir -p ~/.gradle && printf 'org.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g\nkotlin.compiler.execution.strategy=in-process\n' > ~/.gradle/gradle.properties
+          flutter build apk --debug --target integration_test/player_test.dart
+      - name: Start the emulator
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          mkdir -p $ANDROID_AVD_HOME
+          S=$ANDROID_HOME/cmdline-tools/latest/bin
+          yes | $S/sdkmanager --install "emulator" "platform-tools" "system-images;android-35;google_apis;x86_64" > /dev/null
+          echo no | $S/avdmanager create avd -n test -k "system-images;android-35;google_apis;x86_64" -d pixel_6
+          nohup $ANDROID_HOME/emulator/emulator -avd test -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 2048 > $RUNNER_TEMP/emulator.log 2>&1 &
+          timeout 300 $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { cat $RUNNER_TEMP/emulator.log; exit 1; }
+          $ANDROID_HOME/platform-tools/adb reverse tcp:9123 tcp:9123
+      - name: Test the player
+        run: |
+          nohup python3 tool/server.py $RUNNER_TEMP/films 9123 > /dev/null 2>&1 &
+          timeout 900 flutter test integration_test/player_test.dart -d emulator-5554
+      - name: Start the app
+        if: ${{ !cancelled() }}
+        run: |
+          flutter build apk --debug
+          A=$ANDROID_HOME/platform-tools/adb
+          $A install -r build/app/outputs/flutter-apk/app-debug.apk && $A shell am start -W -n de.jellydroid.app/.MainActivity
+          sleep 12 && $A exec-out screencap -p > $RUNNER_TEMP/android.png
+          $A logcat -d > $RUNNER_TEMP/logcat.txt
+          ffmpeg -loglevel error -i $RUNNER_TEMP/android.png -vf scale=300:-1 -q:v 6 $RUNNER_TEMP/small.jpg && echo "IMAGE $(base64 < $RUNNER_TEMP/small.jpg | tr -d '\n')"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: android
+          path: |
+            ${{ runner.temp }}/android.png
+            ${{ runner.temp }}/logcat.txt
+            ${{ runner.temp }}/emulator.log
+
+  ios:
+    name: Build iPhone
+    if: ${{ inputs.test != 'package' }}
+    runs-on: macos-26
+    timeout-minutes: 30
+    outputs:
+      parts: ${{ steps.parts.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        run: |
+          xcodebuild -version
+          cd iphone && xcodebuild build-for-testing -project Jellydroid.xcodeproj -scheme Jellydroid -destination 'generic/platform=iOS Simulator' -derivedDataPath $RUNNER_TEMP/build ARCHS=arm64 CODE_SIGN_IDENTITY=- OTHER_SWIFT_FLAGS=-continue-building-after-errors > $RUNNER_TEMP/build.log 2>&1 \
+            || { grep -E "error:|BUILD FAILED" $RUNNER_TEMP/build.log | grep -v "^@__swiftmacro" | sort -u | sed "s|$PWD/||" | head -150; exit 1; }
+          grep -E "warning:" $RUNNER_TEMP/build.log | grep "/iphone/" | sort -u | sed "s|$PWD/||" | head -40 || true
+          tar -czf $RUNNER_TEMP/build.tgz -C $RUNNER_TEMP/build/Build Products
+      - uses: actions/upload-artifact@v7
+        with:
+          name: iphone-build
+          path: ${{ runner.temp }}/build.tgz
+          retention-days: 1
+      - id: parts
+        env:
+          TEST: ${{ inputs.test }}
+        run: echo "parts=$(python3 -c 'import json,os; t=os.environ["TEST"]; print(json.dumps(t.split() if t else ["Tests UITests/PlaybackUITests", "UITests/PageUITests", "UITests/TransitionUITests"]))')" >> $GITHUB_OUTPUT
+
+  iosPackage:
+    name: iPhone package
+    if: ${{ !inputs.test || inputs.test == 'package' }}
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Archive as for TestFlight
+        run: |
+          xcodebuild archive -project iphone/Jellydroid.xcodeproj -scheme Jellydroid -configuration Release -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/Jellydroid.xcarchive CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=1 > $RUNNER_TEMP/archive.log 2>&1 \
+            || { grep -E "error:|FAILED" $RUNNER_TEMP/archive.log | sort -u | head -50; tail -40 $RUNNER_TEMP/archive.log | cut -c1-600; exit 1; }
+          A=$RUNNER_TEMP/Jellydroid.xcarchive/Products/Applications/Jellydroid.app
+          plutil -p $A/Info.plist; ls $A; du -sh $A
+
+  iosTest:
+    name: iPhone ${{ matrix.part }}
+    needs: ios
+    runs-on: macos-26
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJson(needs.ios.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: iphone-build
+          path: ${{ runner.temp }}/build
+      - name: Simulator and test film
+        run: |
+          tar -xzf $RUNNER_TEMP/build/build.tgz -C $RUNNER_TEMP/build
+          ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; a=[x for r in sorted(d) for x in d[r] if "iOS" in r and x["name"].startswith("iPhone")]; x=([x for x in a if x["name"].endswith("Pro")] or a)[-1]; print(x["udid"]); print(x["name"], file=sys.stderr)')
+          echo "SIM=$ID" >> $GITHUB_ENV
+          xcrun simctl boot $ID
+          mkdir -p $RUNNER_TEMP/screenshots
+          brew list ffmpeg > /dev/null 2>&1 || brew install -q ffmpeg
+          ffmpeg -loglevel error -loop 1 -framerate 2 -i assets/images/aurora.jpg -f lavfi -i anullsrc=r=44100:cl=mono -t 3120 -vf scale=1280:720 -c:v libx264 -preset ultrafast -tune stillimage -g 20 -pix_fmt yuv420p -c:a aac -b:a 16k -movflags +faststart $RUNNER_TEMP/film.mp4
+          xcrun simctl bootstatus $ID
+          xcrun simctl status_bar $ID override --time 20:15 --batteryState discharging --batteryLevel 100 --wifiBars 3 --cellularBars 4 --operatorName ''
+      - name: Test
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          set -o pipefail
+          tool/test_films.sh $RUNNER_TEMP/films > /dev/null
+          nohup python3 tool/server.py $RUNNER_TEMP/films 9123 > /dev/null 2>&1 &
+          nohup python3 tool/demo.py 9124 $RUNNER_TEMP/film.mp4 > $RUNNER_TEMP/demo.log 2>&1 &
+          export TEST_RUNNER_SCREENSHOTS=$RUNNER_TEMP/screenshots
+          if [[ $PART == *TransitionUITests* ]]; then
+            xcrun simctl io $SIM recordVideo --codec h264 $RUNNER_TEMP/run.mp4 2> $RUNNER_TEMP/film.log & F=$!
+            until grep -q started $RUNNER_TEMP/film.log; do sleep 0.05; done
+            python3 -c 'import time; print(time.time())' > $RUNNER_TEMP/start
+            trap "kill -INT $F; wait $F" EXIT
+          fi
+          run_tests() {
+            xcodebuild test-without-building -xctestrun $RUNNER_TEMP/build/Products/*.xctestrun -destination "id=$SIM" -parallel-testing-enabled NO $(printf -- '-only-testing:%s ' $PART) 2>&1 | tee $RUNNER_TEMP/test.log | grep -E "Test (Case|case|run|Suite)|error:|✘|✔|EXECUTE|Fatal|TRACE" | head -200
+          }
+          # Sometimes the simulator does not start the test run, then a second attempt helps
+          run_tests || { grep -qE "Test Case|Test run with" $RUNNER_TEMP/test.log && exit 1; tail -30 $RUNNER_TEMP/test.log; run_tests; }
+      - name: Pictures into the log
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f $RUNNER_TEMP/screenshots/markers.txt ]; then
+            while read n t; do
+              ffmpeg -nostdin -y -loglevel error -ss $(python3 -c "print(max(0, $t - $(cat $RUNNER_TEMP/start)))") -t 1.8 -i $RUNNER_TEMP/run.mp4 -vf "fps=20,scale=200:-1,tile=9x4" -frames:v 1 -q:v 4 $RUNNER_TEMP/small.jpg && echo "IMAGE film-$n $(base64 < $RUNNER_TEMP/small.jpg | tr -d '\n')"
+            done < $RUNNER_TEMP/screenshots/markers.txt
+          fi
+          for f in $RUNNER_TEMP/screenshots/*.png; do
+            [ -f "$f" ] || continue
+            ffmpeg -y -loglevel error -i "$f" -vf scale=420:-1 -q:v 4 $RUNNER_TEMP/small.jpg && echo "IMAGE $(basename "$f" .png) $(base64 < $RUNNER_TEMP/small.jpg | tr -d '\n')"
+          done
+          tail -20 $RUNNER_TEMP/demo.log

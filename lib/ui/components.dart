@@ -119,7 +119,7 @@ class BarGlass extends StatelessWidget {
 }
 
 /// Top edge as on iOS 26: what scrolls under the clock and Dynamic Island gets soft and fades out downwards.
-/// Height and curve are measured on the original (tool/randvergleich.swift). Only there once the page is scrolled.
+/// Height and curve are measured on the original (tool/edge_comparison.swift). Only there once the page is scrolled.
 class EdgeBlur extends StatefulWidget {
   const EdgeBlur({super.key, required this.child});
   final Widget child;

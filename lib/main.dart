@@ -28,7 +28,7 @@ Future<void> main() async {
   await app.init();
   await downloads.init();
   LicenseRegistry.addLicense(() async* {
-    yield LicenseEntryWithLineBreaks(const ['Inter'], await rootBundle.loadString('assets/schrift/OFL.txt'));
+    yield LicenseEntryWithLineBreaks(const ['Inter'], await rootBundle.loadString('assets/fonts/OFL.txt'));
   });
   runApp(const Jellydroid());
 }
