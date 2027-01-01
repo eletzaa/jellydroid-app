@@ -12,7 +12,7 @@ on:
         type: boolean
         default: false
       test:
-        description: Nur diese Tests, mit Leerzeichen getrennt, je einer pro Mac, zum Beispiel Bedienung/Seiten. „Paket“ baut nur das Paket für TestFlight
+        description: Nur diese Tests, mit Leerzeichen getrennt, je einer pro Mac, zum Beispiel UITests/PageUITests. „Paket“ baut nur das Paket für TestFlight
         type: string
         default: ''
 
@@ -118,7 +118,7 @@ jobs:
       - id: teile
         env:
           TEST: ${{ inputs.test }}
-        run: echo "teile=$(python3 -c 'import json,os; t=os.environ["TEST"]; print(json.dumps(t.split() if t else ["Tests Bedienung/Abspielen", "Bedienung/Seiten", "Bedienung/Uebergang"]))')" >> $GITHUB_OUTPUT
+        run: echo "teile=$(python3 -c 'import json,os; t=os.environ["TEST"]; print(json.dumps(t.split() if t else ["Tests UITests/PlaybackUITests", "UITests/PageUITests", "UITests/TransitionUITests"]))')" >> $GITHUB_OUTPUT
 
   iosPaket:
     name: iPhone Paket
@@ -168,25 +168,25 @@ jobs:
           tool/testfilme.sh $RUNNER_TEMP/filme > /dev/null
           nohup python3 tool/server.py $RUNNER_TEMP/filme 9123 > /dev/null 2>&1 &
           nohup python3 tool/demo.py 9124 $RUNNER_TEMP/film.mp4 > $RUNNER_TEMP/demo.log 2>&1 &
-          export TEST_RUNNER_BILDER=$RUNNER_TEMP/bilder
-          if [[ $TEIL == *Uebergang* ]]; then
+          export TEST_RUNNER_SCREENSHOTS=$RUNNER_TEMP/bilder
+          if [[ $TEIL == *TransitionUITests* ]]; then
             xcrun simctl io $SIM recordVideo --codec h264 $RUNNER_TEMP/lauf.mp4 2> $RUNNER_TEMP/film.log & F=$!
             until grep -q started $RUNNER_TEMP/film.log; do sleep 0.05; done
             python3 -c 'import time; print(time.time())' > $RUNNER_TEMP/anfang
             trap "kill -INT $F; wait $F" EXIT
           fi
           teste() {
-            xcodebuild test-without-building -xctestrun $RUNNER_TEMP/bau/Products/*.xctestrun -destination "id=$SIM" -parallel-testing-enabled NO $(printf -- '-only-testing:%s ' $TEIL) 2>&1 | tee $RUNNER_TEMP/test.log | grep -E "Test (Case|case|run|Suite)|error:|✘|✔|EXECUTE|Fatal|LADER" | head -200
+            xcodebuild test-without-building -xctestrun $RUNNER_TEMP/bau/Products/*.xctestrun -destination "id=$SIM" -parallel-testing-enabled NO $(printf -- '-only-testing:%s ' $TEIL) 2>&1 | tee $RUNNER_TEMP/test.log | grep -E "Test (Case|case|run|Suite)|error:|✘|✔|EXECUTE|Fatal|TRACE" | head -200
           }
           # Manchmal startet der Simulator den Testlauf nicht, dann hilft ein zweiter Versuch
           teste || { grep -qE "Test Case|Test run with" $RUNNER_TEMP/test.log && exit 1; tail -30 $RUNNER_TEMP/test.log; teste; }
       - name: Bilder ins Log
         if: ${{ !cancelled() }}
         run: |
-          if [ -f $RUNNER_TEMP/bilder/marken.txt ]; then
+          if [ -f $RUNNER_TEMP/bilder/markers.txt ]; then
             while read n t; do
               ffmpeg -nostdin -y -loglevel error -ss $(python3 -c "print(max(0, $t - $(cat $RUNNER_TEMP/anfang)))") -t 1.8 -i $RUNNER_TEMP/lauf.mp4 -vf "fps=20,scale=200:-1,tile=9x4" -frames:v 1 -q:v 4 $RUNNER_TEMP/klein.jpg && echo "BILD film-$n $(base64 < $RUNNER_TEMP/klein.jpg | tr -d '\n')"
-            done < $RUNNER_TEMP/bilder/marken.txt
+            done < $RUNNER_TEMP/bilder/markers.txt
           fi
           for f in $RUNNER_TEMP/bilder/*.png; do
             [ -f "$f" ] || continue

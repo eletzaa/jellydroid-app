@@ -414,9 +414,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/pruefen.yml": {
-    "mtime": 1798724383.1677265,
-    "seen": 1798724949.7012942,
-    "ast_hash": "61349d979ae3a3345059534bf13649a9",
+    "mtime": 1798737195.2442727,
+    "seen": 1798737200.616077,
+    "ast_hash": "178616b8664f1075f66a960ac6d3b1c0",
     "semantic_hash": ""
   },
   ".github/workflows/testflight.yml": {
@@ -462,9 +462,9 @@
     "semantic_hash": ""
   },
   "tool/randvergleich.swift": {
-    "mtime": 1798721987.4700823,
-    "seen": 1798722590.0495086,
-    "ast_hash": "037214df2ad09753dfd836c71bcf06d7",
+    "mtime": 1798737195.2445848,
+    "seen": 1798737200.6161838,
+    "ast_hash": "561a0c046e5b978aa46c80d05e34d6b0",
     "semantic_hash": ""
   },
   "lib/core/update.dart": {
@@ -569,304 +569,10 @@
     "ast_hash": "fb61bc83d25805e34709f53ab537f150",
     "semantic_hash": ""
   },
-  "iphone/Bedienung/Bedienung.swift": {
-    "mtime": 1798724749.6954684,
-    "seen": 1798724949.70132,
-    "ast_hash": "44c7c42ccc5829b71b4a64b3495eb992",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/App/Huelle.swift": {
-    "mtime": 1798717746.3740673,
-    "seen": 1798722590.0493932,
-    "ast_hash": "5cfe720249e4fb65f502e0a369ff8284",
-    "semantic_hash": ""
-  },
   "iphone/Jellydroid/App/Jellydroid.swift": {
-    "mtime": 1798720409.130609,
-    "seen": 1798722590.049394,
-    "ast_hash": "fcd14d1a2aaeceda38d15d0296d936d7",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/App/Vorfuehrung.swift": {
-    "mtime": 1798722858.308068,
-    "seen": 1798723117.087535,
-    "ast_hash": "a684b66484bfd7371ce0f48b2727a7ba",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/App/Wege.swift": {
-    "mtime": 1798720409.130181,
-    "seen": 1798722590.0493958,
-    "ast_hash": "24144f8b0de8aa8fe4acb4892ce606d3",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Daten/Assets.xcassets/AppIcon.appiconset/Contents.json": {
-    "mtime": 1798718346.2166667,
-    "seen": 1798722590.049397,
-    "ast_hash": "abb951a6566718e359e69adf54d171e5",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Daten/Assets.xcassets/LaunchImage.imageset/Contents.json": {
-    "mtime": 1798718346.2172306,
-    "seen": 1798722590.0493982,
-    "ast_hash": "770f4f65e02ca2fc57f46f4f4148d15d",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/Aktualisierung.swift": {
-    "mtime": 1798724505.794827,
-    "seen": 1798724949.7013352,
-    "ast_hash": "7e7d0d24cb1b42c24e2c30d906c7967a",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/AppModell.swift": {
-    "mtime": 1798724505.7954102,
-    "seen": 1798724949.7013378,
-    "ast_hash": "0fef68e7da503867684870c394444677",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/Chromecast.swift": {
-    "mtime": 1798724505.7959878,
-    "seen": 1798724949.70134,
-    "ast_hash": "13f0a59a16c6e2cce2f2f3d426c2b963",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/Downloads.swift": {
-    "mtime": 1798724505.7966652,
-    "seen": 1798724949.7013419,
-    "ast_hash": "09deed1b3474ff9b074a22f3e4b7ec79",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/Fernseher.swift": {
-    "mtime": 1798724505.7972887,
-    "seen": 1798724949.7013438,
-    "ast_hash": "dd6f231bc3cbae6dd570ba53425af618",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/Finder.swift": {
-    "mtime": 1798724505.7988796,
-    "seen": 1798724949.7013454,
-    "ast_hash": "256cabd7f0ea6050dd4d6b02641dffe6",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/Jellyfin.swift": {
-    "mtime": 1798724505.7992868,
-    "seen": 1798724949.7013478,
-    "ast_hash": "e445b004871021c4164f5259aaabacbe",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/Krypto.swift": {
-    "mtime": 1798724505.7996833,
-    "seen": 1798724949.7013493,
-    "ast_hash": "94312e5f92ed903eb4f9f28c6f5e716c",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/Mitteilungen.swift": {
-    "mtime": 1798724505.7998953,
-    "seen": 1798724949.7013516,
-    "ast_hash": "066ee4dfc8ce61e500c3903eef9f0e17",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/Modelle.swift": {
-    "mtime": 1798724505.8002853,
-    "seen": 1798724949.7013547,
-    "ast_hash": "756e7726ed895e8cdd0feda15448e8b4",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/Netz.swift": {
-    "mtime": 1798724511.9796875,
-    "seen": 1798724949.701357,
-    "ast_hash": "e6b52dedaaba4f8ed373504485bf8330",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/Seerr.swift": {
-    "mtime": 1798724505.8010044,
-    "seen": 1798724949.701359,
-    "ast_hash": "aaaf8d730f0e83d707d9c48fc63764c8",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Kern/Speicher.swift": {
-    "mtime": 1798724505.801546,
-    "seen": 1798724949.701361,
-    "ast_hash": "95d060b39108caafe742e28fd535d727",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Player/Spieler.swift": {
-    "mtime": 1798717295.7295609,
-    "seen": 1798722590.0494106,
-    "ast_hash": "b1707d33ccbea8c00088f659c2aa29aa",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Player/Untertitel.swift": {
-    "mtime": 1798717295.7357588,
-    "seen": 1798722590.0494113,
-    "ast_hash": "e0d229f3be4ec9652fe09c0e0d730cb4",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Player/Wiedergabe.swift": {
-    "mtime": 1798717308.4582083,
-    "seen": 1798722590.049412,
-    "ast_hash": "86cdd2383100d5995a946f11552d496a",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/Abspielen.swift": {
-    "mtime": 1798717901.5862284,
-    "seen": 1798722590.0494132,
-    "ast_hash": "be3e2beaffefe880192a1f4c00e5e6dc",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/Detail.swift": {
-    "mtime": 1798720409.128832,
-    "seen": 1798722590.049414,
-    "ast_hash": "bc303c00aa1111b85137283162b83523",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/DownloadListe.swift": {
-    "mtime": 1798718133.9186847,
-    "seen": 1798722590.0494149,
-    "ast_hash": "c9a7fdee1406bd19b2024f4602f56845",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/Einrichten.swift": {
-    "mtime": 1798721147.0570323,
-    "seen": 1798722590.0494156,
-    "ast_hash": "e7265047217c181dc39da313cd37b79c",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/Einstellungen.swift": {
-    "mtime": 1798721147.0574882,
-    "seen": 1798722590.0494168,
-    "ast_hash": "ffc6631e876b29e4409c4218990eaf32",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/Entdecken.swift": {
-    "mtime": 1798721147.0580068,
-    "seen": 1798722590.0494173,
-    "ast_hash": "559438132501a1c3d9d465dbba43ddaa",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/FernseherSeite.swift": {
-    "mtime": 1798719340.8807511,
-    "seen": 1798722590.0494187,
-    "ast_hash": "7450e91bcce7d779e888099d71cbc30d",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/Laden.swift": {
-    "mtime": 1798717901.5903935,
-    "seen": 1798722590.0494199,
-    "ast_hash": "c10123066b5e2252fe9258d666534a63",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/Laeuft.swift": {
-    "mtime": 1798718133.9142368,
-    "seen": 1798722590.0494206,
-    "ast_hash": "887c3b0579c42fa982e5143c62808a73",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/Mediathek.swift": {
-    "mtime": 1798717901.5945694,
-    "seen": 1798722590.0494215,
-    "ast_hash": "178fb1f01a52fd6026460dfb14eb3b21",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/PlayerSeite.swift": {
-    "mtime": 1798722858.307633,
-    "seen": 1798723117.0875745,
-    "ast_hash": "497aa4e06b450b5357d54abeef865457",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/Start.swift": {
-    "mtime": 1798720409.1285746,
-    "seen": 1798722590.0494235,
-    "ast_hash": "643227eff57046065e4a28cbfac19b60",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/Seiten/Update.swift": {
-    "mtime": 1798721147.0583754,
-    "seen": 1798722590.0494244,
-    "ast_hash": "756ce270c83d34ca969d00a4abeb211e",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/UI/Anzeigen.swift": {
-    "mtime": 1798718675.2611232,
-    "seen": 1798722590.049425,
-    "ast_hash": "4d4e1f43dcb88c912a82ecc22c65ccb3",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/UI/Bild.swift": {
-    "mtime": 1798718346.1670468,
-    "seen": 1798722590.0494258,
-    "ast_hash": "070cc55ce8de5ca88b208e3c2b9769ea",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/UI/Blatt.swift": {
-    "mtime": 1798720409.1276197,
-    "seen": 1798722590.0494268,
-    "ast_hash": "f423cafc4062bfd5442c500f12d90aea",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/UI/Farben.swift": {
-    "mtime": 1798717613.614218,
-    "seen": 1798722590.0494275,
-    "ast_hash": "23c34099e8a7a4ead1ab294b0d1e6111",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/UI/Glas.swift": {
-    "mtime": 1798720409.128268,
-    "seen": 1798722590.0494287,
-    "ast_hash": "e6ba1ad640c95b1e20308ec75792524f",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/UI/Kacheln.swift": {
-    "mtime": 1798720409.1299136,
-    "seen": 1798722590.0494297,
-    "ast_hash": "15cd063170dc0511e980a478926fa445",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/UI/Knoepfe.swift": {
-    "mtime": 1798723306.3024216,
-    "seen": 1798724949.7014098,
-    "ast_hash": "c24a276cbb4eeb7653d1ab6414bf3f2b",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/UI/Liste.swift": {
-    "mtime": 1798717746.3542228,
-    "seen": 1798722590.0494313,
-    "ast_hash": "290c95c206b84d373edcac6e1ed68bc8",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/UI/Meldung.swift": {
-    "mtime": 1798717746.370602,
-    "seen": 1798722590.049432,
-    "ast_hash": "a6d4e2ee90da89860cac3f343b62e0a6",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/UI/Seite.swift": {
-    "mtime": 1798718675.2674387,
-    "seen": 1798722590.0494328,
-    "ast_hash": "31e878d14763a77ce96db3f4ed704e68",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/UI/Symbole.swift": {
-    "mtime": 1798720409.127014,
-    "seen": 1798722590.049434,
-    "ast_hash": "145282c8c5a8340008fc4d9ca965e916",
-    "semantic_hash": ""
-  },
-  "iphone/Jellydroid/UI/Zeilen.swift": {
-    "mtime": 1798720409.1296225,
-    "seen": 1798722590.0494347,
-    "ast_hash": "4b7a64ced6e9015c46e06bc3dff1adde",
-    "semantic_hash": ""
-  },
-  "iphone/Tests/KernTests.swift": {
-    "mtime": 1798718457.5967474,
-    "seen": 1798722590.0494356,
-    "ast_hash": "f1d47fad947e3b87a185ce7437ce7138",
-    "semantic_hash": ""
-  },
-  "iphone/Tests/SpielerTests.swift": {
-    "mtime": 1798722858.307119,
-    "seen": 1798723117.0875978,
-    "ast_hash": "f9c5fcad52f83fc045c725833a59a7bd",
+    "mtime": 1798745890.7408013,
+    "seen": 1798745892.3925385,
+    "ast_hash": "65557ddb5dd069e782062bdf42365074",
     "semantic_hash": ""
   },
   "tool/demo.py": {
@@ -875,27 +581,321 @@
     "ast_hash": "ccd52fb6e732cfb9a6381625f1102656",
     "semantic_hash": ""
   },
-  "iphone/Jellydroid/Daten/Assets.xcassets/AppIcon.appiconset/Icon-1024.png": {
+  "iphone/Jellydroid/App/DemoMode.swift": {
+    "mtime": 1798738540.4549015,
+    "seen": 1798738806.9093163,
+    "ast_hash": "4db30cfd2151d8f08f9c58b53c7901df",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/App/MainTabs.swift": {
+    "mtime": 1798738540.4751022,
+    "seen": 1798738806.9093225,
+    "ast_hash": "eb4e06b9e7ac218eb943dbcc32486df7",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/App/Router.swift": {
+    "mtime": 1798738540.452747,
+    "seen": 1798738806.9093237,
+    "ast_hash": "9f9c4b607848c0a117df7562c70fbea7",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/AppModel.swift": {
+    "mtime": 1798738798.485246,
+    "seen": 1798738806.9093256,
+    "ast_hash": "3256db23382b17cb85f95452d36387d5",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/Chromecast.swift": {
+    "mtime": 1798738540.4401042,
+    "seen": 1798738806.9093273,
+    "ast_hash": "270bece1fce2a3fdff806f763c2d844f",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/Crypto.swift": {
+    "mtime": 1798738540.4294677,
+    "seen": 1798738806.9093285,
+    "ast_hash": "b1bd4af51055b6e1d247b155c56a7ed7",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/Downloads.swift": {
+    "mtime": 1798738540.4286711,
+    "seen": 1798738806.9093297,
+    "ast_hash": "e67ffe90efd4a0c0a4ffb13c8c41d936",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/Finder.swift": {
+    "mtime": 1798738540.4300976,
+    "seen": 1798738806.9093308,
+    "ast_hash": "c244b898355badcd4212526b40585c5f",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/Jellyfin.swift": {
+    "mtime": 1798738540.4509044,
+    "seen": 1798738806.909332,
+    "ast_hash": "c4da1fdb2ad995cad80dcf166f8d318d",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/Models.swift": {
+    "mtime": 1798738540.4325333,
+    "seen": 1798738806.909333,
+    "ast_hash": "38516c3969c6a59b10c8d2b2fcf9c3f4",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/Network.swift": {
+    "mtime": 1798738540.436888,
+    "seen": 1798738806.909334,
+    "ast_hash": "30b08e1d570f4d7beeeb2516446b7216",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/NewsNotifier.swift": {
+    "mtime": 1798738540.4310746,
+    "seen": 1798738806.9093354,
+    "ast_hash": "6c509e893f997fcdfba9f5ad49fd8a72",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/Seerr.swift": {
+    "mtime": 1798738540.446611,
+    "seen": 1798738806.9093363,
+    "ast_hash": "6280bf628a87178fd6b69720b32f55b3",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/Store.swift": {
+    "mtime": 1798738540.4443011,
+    "seen": 1798738806.909338,
+    "ast_hash": "ad0c1835c3424fefe718bd8decb52e42",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/Tv.swift": {
+    "mtime": 1798738540.4431334,
+    "seen": 1798738806.9093392,
+    "ast_hash": "473224d5e261f520a6739a026ebde422",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Core/TvUpdate.swift": {
+    "mtime": 1798738540.4848752,
+    "seen": 1798738806.9093404,
+    "ast_hash": "91f21ec297e6d024d15eaf2a4a7d3e6e",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/DetailPage.swift": {
+    "mtime": 1798738570.192695,
+    "seen": 1798738806.9093413,
+    "ast_hash": "7b812908df7651df126cf3dc9b04dc52",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/DiscoverPage.swift": {
+    "mtime": 1798738798.487912,
+    "seen": 1798738806.9093428,
+    "ast_hash": "3c6f8c959c4be44f27f6e90614915e40",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/DownloadList.swift": {
+    "mtime": 1798738570.1938715,
+    "seen": 1798738806.909344,
+    "ast_hash": "bd87c258684f226297126685f2fef6d6",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/DownloadSheet.swift": {
+    "mtime": 1798738570.1943023,
+    "seen": 1798738806.909345,
+    "ast_hash": "67f436c64867676372792c8705455c13",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/HomePage.swift": {
+    "mtime": 1798738570.1948109,
+    "seen": 1798738806.9093459,
+    "ast_hash": "361f031c5b17cb092686f9296209b821",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/LibraryPage.swift": {
+    "mtime": 1798738570.1951907,
+    "seen": 1798738806.9093468,
+    "ast_hash": "798f78810cc6e9c9d152f9995b4072e5",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/NowPlayingPage.swift": {
+    "mtime": 1798738570.1956077,
+    "seen": 1798738806.909348,
+    "ast_hash": "df0115b2cbff1aaab39101e68dafaa7b",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/PlayerPage.swift": {
+    "mtime": 1798738766.0849273,
+    "seen": 1798738806.9093492,
+    "ast_hash": "62f1d0b185afa84480def7d4e360e00e",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/SettingsPage.swift": {
+    "mtime": 1798738570.196773,
+    "seen": 1798738806.9093502,
+    "ast_hash": "4c81559b5d32168ee793821d4e0f4193",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/SetupPage.swift": {
+    "mtime": 1798738570.197086,
+    "seen": 1798738806.909351,
+    "ast_hash": "6d4cb29a227e18bad2f5598c8d8f6027",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/StartPlayback.swift": {
+    "mtime": 1798738570.1974037,
+    "seen": 1798738806.9093518,
+    "ast_hash": "fd99c96382230e9c140796604a9e80d9",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/TvPage.swift": {
+    "mtime": 1798738570.197927,
+    "seen": 1798738806.9093528,
+    "ast_hash": "bbdf5556509198f26a84e0b943aeac5b",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Pages/UpdatePage.swift": {
+    "mtime": 1798738570.19836,
+    "seen": 1798738806.9093535,
+    "ast_hash": "b97f43d96cc1c670f3af57fc95f4571b",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Player/Play.swift": {
+    "mtime": 1798738540.424118,
+    "seen": 1798738806.9093544,
+    "ast_hash": "9094b4b919a3250adbeaa26b0ce28018",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Player/Subtitles.swift": {
+    "mtime": 1798738540.4247208,
+    "seen": 1798738806.9093554,
+    "ast_hash": "32311a23250cd308aaed39a7e1cc42b0",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Player/VideoPlayer.swift": {
+    "mtime": 1798738540.4200332,
+    "seen": 1798738806.9093566,
+    "ast_hash": "cbc3899151b26563f49733b8b4916699",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json": {
+    "mtime": 1798718346.2166667,
+    "seen": 1798737200.6161218,
+    "ast_hash": "abb951a6566718e359e69adf54d171e5",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Resources/Assets.xcassets/LaunchImage.imageset/Contents.json": {
+    "mtime": 1798718346.2172306,
+    "seen": 1798737200.6161227,
+    "ast_hash": "770f4f65e02ca2fc57f46f4f4148d15d",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/UI/BottomSheet.swift": {
+    "mtime": 1798738540.374616,
+    "seen": 1798738806.9093602,
+    "ast_hash": "464552b045097039f036abe172bb0660",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/UI/Buttons.swift": {
+    "mtime": 1798738540.37968,
+    "seen": 1798738806.9093611,
+    "ast_hash": "363ece61ad66f3b72f32327b7adf3bdf",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/UI/Dropdown.swift": {
+    "mtime": 1798738540.3736732,
+    "seen": 1798738806.909362,
+    "ast_hash": "dedd3f337126e40e740e40a378cfab68",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/UI/Glass.swift": {
+    "mtime": 1798738540.4829903,
+    "seen": 1798738806.909363,
+    "ast_hash": "693cdfc1199c18a09ff5fa9ddde78dcf",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/UI/Icons.swift": {
+    "mtime": 1798738540.366621,
+    "seen": 1798738806.9093637,
+    "ast_hash": "0a8d93277983c9d2695f903ef9263d2a",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/UI/Indicators.swift": {
+    "mtime": 1798738540.464493,
+    "seen": 1798738806.9093647,
+    "ast_hash": "733ef674e83e926ee4192f47b942801f",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/UI/RemoteImage.swift": {
+    "mtime": 1798738540.462959,
+    "seen": 1798738806.9093654,
+    "ast_hash": "34504490cbec08ef1830cb938e85f172",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/UI/Rows.swift": {
+    "mtime": 1798738540.4588375,
+    "seen": 1798738806.9093666,
+    "ast_hash": "7b0fbf9d4e5a995ab9e81ed5bead28ff",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/UI/ScrollPage.swift": {
+    "mtime": 1798738540.4790902,
+    "seen": 1798738806.9093673,
+    "ast_hash": "3bced8e762edcdb932089d7ef8b2214a",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/UI/Theme.swift": {
+    "mtime": 1798738540.4559414,
+    "seen": 1798738806.909368,
+    "ast_hash": "a581eec2979efb845f740315b39c787d",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/UI/Tiles.swift": {
+    "mtime": 1798738540.4619856,
+    "seen": 1798738806.909369,
+    "ast_hash": "71de80cc10502e2e278595665cc4c369",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/UI/Toast.swift": {
+    "mtime": 1798738540.4835339,
+    "seen": 1798738806.90937,
+    "ast_hash": "f3fc18b6059bc17a265eefdc487b43d9",
+    "semantic_hash": ""
+  },
+  "iphone/Tests/CoreTests.swift": {
+    "mtime": 1798738540.4859965,
+    "seen": 1798738806.909371,
+    "ast_hash": "659950beefa33ac057b0867350e5d964",
+    "semantic_hash": ""
+  },
+  "iphone/Tests/PlayerTests.swift": {
+    "mtime": 1798738540.486859,
+    "seen": 1798738806.9093719,
+    "ast_hash": "8961124b209b74982ee3f0b041d1e1af",
+    "semantic_hash": ""
+  },
+  "iphone/UITests/UITests.swift": {
+    "mtime": 1798745890.756367,
+    "seen": 1798745892.3925874,
+    "ast_hash": "d597bc204d925eca37d1f02e8b2651bd",
+    "semantic_hash": ""
+  },
+  "iphone/Jellydroid/Resources/Assets.xcassets/AppIcon.appiconset/Icon-1024.png": {
     "mtime": 1798718346.2168376,
-    "seen": 1798722590.0495439,
+    "seen": 1798737200.6162152,
     "ast_hash": "e2b9c260bfa83d44234c5e3bd0e56f50",
     "semantic_hash": ""
   },
-  "iphone/Jellydroid/Daten/Assets.xcassets/LaunchImage.imageset/LaunchImage.png": {
+  "iphone/Jellydroid/Resources/Assets.xcassets/LaunchImage.imageset/LaunchImage.png": {
     "mtime": 1798718346.217378,
-    "seen": 1798722590.0495448,
+    "seen": 1798737200.6162164,
     "ast_hash": "d8b0355a4bcf580064331d31c95fc0f8",
     "semantic_hash": ""
   },
-  "iphone/Jellydroid/Daten/Assets.xcassets/LaunchImage.imageset/LaunchImage@2x.png": {
+  "iphone/Jellydroid/Resources/Assets.xcassets/LaunchImage.imageset/LaunchImage@2x.png": {
     "mtime": 1798718346.217443,
-    "seen": 1798722590.0495458,
+    "seen": 1798737200.6162174,
     "ast_hash": "61f43cc9ab3c52911bc206ed10736fa2",
     "semantic_hash": ""
   },
-  "iphone/Jellydroid/Daten/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png": {
+  "iphone/Jellydroid/Resources/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png": {
     "mtime": 1798718346.217571,
-    "seen": 1798722590.0495465,
+    "seen": 1798737200.616218,
     "ast_hash": "2ec36ffde7b46faf3c62079f409d2df3",
     "semantic_hash": ""
   }
