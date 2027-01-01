@@ -22,7 +22,7 @@
       Store.setSecret("jf.token", "demo")
       Store.setSecret("sr.cookie", "connect.sid=demo")
       Store.setJson("tv", ["id": "demo", "name": "Wohnzimmer", "host": "127.0.0.1", "port": 1])
-      for b in ["herbst", "wald", "canyon", "schnee"] {
+      for b in ["autumn", "forest", "canyon", "snow"] {
         guard let p = Bundle.main.path(forResource: b, ofType: "jpg"), let i = UIImage(contentsOfFile: p) else { continue }
         for g in ["w780", "w1280"] { ImageLoader.remember("https://image.tmdb.org/t/p/\(g)/\(b).jpg", i) }
       }
@@ -34,7 +34,7 @@
       Task {
         await app.refresh(force: true)
         let jf = app.jf
-        guard let sea = try? await jf.item("meer"), let mountains = try? await jf.item("berge"), let episodeItem = try? await jf.item("f26") else { return print("Vorführung: Server fehlt") }
+        guard let sea = try? await jf.item("sea"), let mountains = try? await jf.item("mountains"), let episodeItem = try? await jf.item("f26") else { return print("Vorführung: Server fehlt") }
         downloads.total = 128_000_000_000
         downloads.free = 47_300_000_000
         let a = Download(sea, 1, size: 4_100_000_000), b = Download(episodeItem, 1, size: 1_900_000_000), c = Download(mountains, 2, size: 1_400_000_000)
@@ -49,7 +49,7 @@
       tvApps.present([TvApp("plezy", "Plezy", true), TvApp("mediathek", "Mediathek", true), TvApp("youtube", "YouTube", true)])
       if ProcessInfo.processInfo.environment["JD_TV"] != nil {
         tv.player = TvPlayer(j: J([
-          "itemId": "meer", "title": "Der Leuchtturm", "line": "2023 · 118 Min · Drama", "type": "Movie", "dur": 118 * 60000, "pos": 76 * 60000, "playing": true, "qualities": ["Original · 1080p · 12 Mbit/s"],
+          "itemId": "sea", "title": "Der Leuchtturm", "line": "2023 · 118 Min · Drama", "type": "Movie", "dur": 118 * 60000, "pos": 76 * 60000, "playing": true, "qualities": ["Original · 1080p · 12 Mbit/s"],
           "audios": [["i": 1, "label": "Deutsch - Dolby Digital+ - 5.1"]], "audio": 1, "subs": [["i": 2, "label": "Deutsch"]], "sub": -1,
         ]))
       }

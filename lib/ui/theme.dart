@@ -1,77 +1,77 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 
-/// Farben von Jellydroid, dieselben Werte wie am Fernseher.
-class Farben {
-  const Farben._({required this.dark, required this.ink, required this.inv, required this.dim, required this.bg, required this.ph, required this.glas, required this.rand,
-    required this.blatt, required this.warm, required this.okText, required this.erText, required this.schatten, required this.schein});
+/// Colours of Jellydroid, the same values as on the TV.
+class Palette {
+  const Palette._({required this.dark, required this.ink, required this.inv, required this.dim, required this.bg, required this.ph, required this.glass, required this.border,
+    required this.sheet, required this.warm, required this.okText, required this.errText, required this.shadow, required this.glow});
 
   final bool dark;
-  final Color ink, inv, dim, bg, ph, glas, rand, blatt, warm, okText, erText, schatten, schein;
+  final Color ink, inv, dim, bg, ph, glass, border, sheet, warm, okText, errText, shadow, glow;
 
-  static const ok = Color(0xFF5FD39A), okInk = Color(0xFF0D1220), schalter = Color(0xFF2FA66F), wisch = Color(0xFF7AA7FF), weiss = Color(0xFFFFFFFF), schwarz = Color(0xFF000000);
-  static const okFlaeche = Color(0x295FD39A), erFlaeche = Color(0x29FF6E64);
+  static const ok = Color(0xFF5FD39A), okInk = Color(0xFF0D1220), toggle = Color(0xFF2FA66F), swipe = Color(0xFF7AA7FF), white = Color(0xFFFFFFFF), black = Color(0xFF000000);
+  static const okFill = Color(0x295FD39A), errFill = Color(0x29FF6E64);
 
-  /// Dunkles Glas auf Bildern, in beiden Designs gleich.
-  static const bildglas = Color(0x8C141821), bildrand = Color(0x2EFFFFFF), abdunkeln = Color(0x9404060A), feld = Color(0xF7161A24), meldung = Color(0xF2282A2E);
-  static const avatare = [Color(0xFF0B6B68), Color(0xFF1D3B63), Color(0xFF8A3A16), Color(0xFF3C5217), Color(0xFF6F4A12), Color(0xFF4A4D57), Color(0xFF14506E), Color(0xFF7A2146)];
+  /// Dark glass on pictures, the same in both designs.
+  static const imageGlass = Color(0x8C141821), imageBorder = Color(0x2EFFFFFF), scrim = Color(0x9404060A), panel = Color(0xF7161A24), notice = Color(0xF2282A2E);
+  static const avatars = [Color(0xFF0B6B68), Color(0xFF1D3B63), Color(0xFF8A3A16), Color(0xFF3C5217), Color(0xFF6F4A12), Color(0xFF4A4D57), Color(0xFF14506E), Color(0xFF7A2146)];
 
   Color a(double alpha) => ink.withValues(alpha: alpha);
 
-  static const nacht = Farben._(
-    dark: true, ink: weiss, inv: Color(0xFF0D1220), dim: Color(0xC7FFFFFF), bg: Color(0xFF0D151D), ph: Color(0xFF1E2330), glas: Color(0xFF1C1F26), rand: Color(0x38FFFFFF),
-    blatt: Color(0xFF1A1E29), warm: Color(0xFFFFD08A), okText: Color(0xFF9BE8AC), erText: Color(0xFFFFB4A8), schatten: schwarz, schein: Color(0x21D2C8B8),
+  static const night = Palette._(
+    dark: true, ink: white, inv: Color(0xFF0D1220), dim: Color(0xC7FFFFFF), bg: Color(0xFF0D151D), ph: Color(0xFF1E2330), glass: Color(0xFF1C1F26), border: Color(0x38FFFFFF),
+    sheet: Color(0xFF1A1E29), warm: Color(0xFFFFD08A), okText: Color(0xFF9BE8AC), errText: Color(0xFFFFB4A8), shadow: black, glow: Color(0x21D2C8B8),
   );
-  static const tag = Farben._(
-    dark: false, ink: Color(0xFF14171C), inv: weiss, dim: Color(0xB314171C), bg: Color(0xFFE4E8EC), ph: Color(0xFFC6CCD4), glas: Color(0xFFF4F6F8), rand: Color(0x1F000000),
-    blatt: Color(0xFFEEF1F4), warm: Color(0xFF7A4700), okText: Color(0xFF1E6B35), erText: Color(0xFFB3261E), schatten: Color(0x40000000), schein: Color(0xBFFFFAF0),
+  static const day = Palette._(
+    dark: false, ink: Color(0xFF14171C), inv: white, dim: Color(0xB314171C), bg: Color(0xFFE4E8EC), ph: Color(0xFFC6CCD4), glass: Color(0xFFF4F6F8), border: Color(0x1F000000),
+    sheet: Color(0xFFEEF1F4), warm: Color(0xFF7A4700), okText: Color(0xFF1E6B35), errText: Color(0xFFB3261E), shadow: Color(0x40000000), glow: Color(0xBFFFFAF0),
   );
 
-  static Farben of(BuildContext c) => c.dependOnInheritedWidgetOfExactType<Design>()!.farben;
+  static Palette of(BuildContext c) => c.dependOnInheritedWidgetOfExactType<Design>()!.colors;
 }
 
-/// Gibt die Farben nach unten.
+/// Passes the colours down.
 class Design extends InheritedWidget {
-  const Design({super.key, required this.farben, required super.child});
-  final Farben farben;
+  const Design({super.key, required this.colors, required super.child});
+  final Palette colors;
 
   @override
-  bool updateShouldNotify(Design o) => o.farben != farben;
+  bool updateShouldNotify(Design o) => o.colors != colors;
 }
 
-/// Uhr und Akku am oberen Rand, passend zu dem, was dahinter liegt.
-class Statusleiste extends StatelessWidget {
-  const Statusleiste({super.key, required this.hell, required this.child});
+/// Clock and battery at the top edge, matching what is behind them.
+class StatusBarStyle extends StatelessWidget {
+  const StatusBarStyle({super.key, required this.light, required this.child});
 
-  /// Helle Schrift auf dunklem Grund.
-  final bool hell;
+  /// Light text on a dark background.
+  final bool light;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: (hell ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(statusBarColor: const Color(0x00000000), systemNavigationBarColor: const Color(0x00000000), systemNavigationBarIconBrightness: hell ? Brightness.light : Brightness.dark, systemNavigationBarContrastEnforced: false),
+        value: (light ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(statusBarColor: const Color(0x00000000), systemNavigationBarColor: const Color(0x00000000), systemNavigationBarIconBrightness: light ? Brightness.light : Brightness.dark, systemNavigationBarContrastEnforced: false),
         child: child,
       );
 }
 
-/// Seite, die immer dunkel ist.
-class Nacht extends StatelessWidget {
-  const Nacht({super.key, required this.child});
+/// Page that is always dark.
+class DarkPage extends StatelessWidget {
+  const DarkPage({super.key, required this.child});
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Statusleiste(hell: true, child: Design(farben: Farben.nacht, child: child));
+  Widget build(BuildContext context) => StatusBarStyle(light: true, child: Design(colors: Palette.night, child: child));
 }
 
-/// Maße, die in mehreren Bausteinen vorkommen.
-class Mass {
-  static const rand = 20.0, luecke = 12.0, kasten = 26.0, bild = 16.0, zeile = 54.0;
+/// Sizes used in several components.
+class Sizes {
+  static const margin = 20.0, gap = 12.0, box = 26.0, image = 16.0, row = 54.0;
 
-  /// Kleinste Tippfläche und größte Breite von Formularen auf Tablets.
-  static const tipp = 48.0, schmal = 600.0;
+  /// Smallest tap area and largest width of forms on tablets.
+  static const tapArea = 48.0, formWidth = 600.0;
 
-  /// Radius der Bildschirmecken am iPhone. iOS verrät ihn nicht, deshalb nach der Größe des Bildschirms. Neue Größen bekommen den Wert der neuesten Geräte.
-  static double ecke(Size s) => switch ((s.shortestSide.round(), s.longestSide.round())) {
+  /// Radius of the screen corners on the iPhone. iOS does not tell, so it goes by the screen size. New sizes get the value of the latest devices.
+  static double screenCorner(Size s) => switch ((s.shortestSide.round(), s.longestSide.round())) {
         (375, 812) || (414, 896) => 40,
         (390, 844) => 47,
         (428, 926) => 53,
@@ -81,18 +81,18 @@ class Mass {
       };
 }
 
-class Zeit {
-  static const druck = Duration(milliseconds: 140), raus = Duration(milliseconds: 180), kurz = Duration(milliseconds: 240), feder = Duration(milliseconds: 400);
-  static const weich = Cubic(.23, 1, .32, 1);
-  static const federn = _Feder();
+class Motion {
+  static const press = Duration(milliseconds: 140), exit = Duration(milliseconds: 180), short = Duration(milliseconds: 240), spring = Duration(milliseconds: 400);
+  static const ease = Cubic(.23, 1, .32, 1);
+  static const springCurve = _SpringCurve();
 
-  static bool ruhig(BuildContext c) => MediaQuery.maybeDisableAnimationsOf(c) ?? false;
-  static Duration von(BuildContext c, Duration d) => ruhig(c) ? Duration.zero : d;
+  static bool reduced(BuildContext c) => MediaQuery.maybeDisableAnimationsOf(c) ?? false;
+  static Duration of(BuildContext c, Duration d) => reduced(c) ? Duration.zero : d;
 }
 
-/// Feder mit Steifigkeit 400 und Dämpfung 28 auf 400 ms.
-class _Feder extends Curve {
-  const _Feder();
+/// Spring with stiffness 400 and damping 28 over 400 ms.
+class _SpringCurve extends Curve {
+  const _SpringCurve();
   static const _w = [0.0, .066, .217, .397, .574, .726, .846, .933, .991, 1.025, 1.042, 1.046, 1.043, 1.036, 1.028, 1.02, 1.013, 1.007, 1.003, 1.0, 1.0];
   @override
   double transformInternal(double t) {
@@ -101,14 +101,14 @@ class _Feder extends Curve {
   }
 }
 
-/// Überschriften und Knöpfe.
-TextStyle disp(double size, {FontWeight w = FontWeight.w600, double? line, double spacing = 0, Color? color, bool ziffern = false}) => TextStyle(
+/// Headings and buttons.
+TextStyle disp(double size, {FontWeight w = FontWeight.w600, double? line, double spacing = 0, Color? color, bool tabular = false}) => TextStyle(
       fontFamily: 'Display', fontSize: size, fontWeight: w, height: line == null ? null : line / size, letterSpacing: spacing * size, color: color,
-      fontFeatures: ziffern ? const [FontFeature.tabularFigures()] : null, decoration: TextDecoration.none,
+      fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null, decoration: TextDecoration.none,
     );
 
-/// Fließtext.
-TextStyle txt(double size, {FontWeight w = FontWeight.w400, double? line, Color? color, bool ziffern = false}) => TextStyle(
+/// Body text.
+TextStyle txt(double size, {FontWeight w = FontWeight.w400, double? line, Color? color, bool tabular = false}) => TextStyle(
       fontFamily: 'Text', fontSize: size, fontWeight: w, height: line == null ? null : line / size, color: color, letterSpacing: 0,
-      fontFeatures: ziffern ? const [FontFeature.tabularFigures()] : null, decoration: TextDecoration.none,
+      fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null, decoration: TextDecoration.none,
     );

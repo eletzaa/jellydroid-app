@@ -139,7 +139,7 @@ struct SearchPage: View {
   private struct Genre: View {
     let name: String, i: Int
     let onTap: () -> Void
-    private static let b = ["wald", "neon", "weltall", "meer", "schnee", "canyon", "stadt", "polarlicht"]
+    private static let b = ["forest", "neon", "space", "sea", "snow", "canyon", "city", "aurora"]
     var body: some View {
       Pressing(label: name, onTap: onTap) {
         Color.clear.aspectRatio(2.2, contentMode: .fit)

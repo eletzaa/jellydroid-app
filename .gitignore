@@ -46,10 +46,10 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Nur für Bildschirmfotos ohne Handy: flutter create --platforms linux .
+# Only for screenshots without a phone: flutter create --platforms linux .
 /linux/
 
-# Schlüssel und Pakete
+# Keys and packages
 *.keystore
 *.jks
 *.p8
@@ -58,7 +58,7 @@ app.*.map.json
 *.aab
 .env
 
-# Graphify: nur Graph und Bericht
+# Graphify: only graph and report
 graphify-out/cache/
 graphify-out/graph.html
 graphify-out/.graphify_build_state.json

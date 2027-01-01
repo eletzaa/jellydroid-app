@@ -10,7 +10,7 @@ class Found {
   final Map<String, String> attrs;
 }
 
-/// Sucht einen Dienst im Heimnetz (Bonjour), solange [start] läuft.
+/// Looks for a service on the home network (Bonjour) as long as [start] runs.
 class Finder extends ChangeNotifier {
   Finder(this.type);
   final String type;
@@ -42,7 +42,7 @@ class Finder extends ChangeNotifier {
       });
       await d.start();
     } catch (e) {
-      debugPrint('Suche $type: $e');
+      debugPrint('Search $type: $e');
       _d = null;
     }
   }
@@ -56,7 +56,7 @@ class Finder extends ChangeNotifier {
     } catch (_) {}
   }
 
-  /// Neu suchen, z. B. nach einem Netzwechsel.
+  /// Search again, e.g. after a network change.
   Future<void> restart() async {
     await stop();
     _all.clear();

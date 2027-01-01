@@ -24,7 +24,7 @@ android {
         versionName = flutter.versionName
     }
 
-    // Derselbe Schlüssel wie beim Launcher, siehe BAUEN.md › Signatur in eletzaa/jellydroidtv
+    // The same key as for the launcher, see the signing section of BUILDING.md in eletzaa/jellydroidtv
     val b64 = System.getenv("JELLYDROID_KEYSTORE_B64")?.trim()?.ifEmpty { null }
     val file = System.getenv("JELLYDROID_KEYSTORE")?.let { File(it) }
         ?: b64?.let { File(layout.buildDirectory.get().asFile, "jellydroid.keystore").apply { parentFile.mkdirs(); writeBytes(Base64.getMimeDecoder().decode(it)) } }
@@ -52,7 +52,7 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:$media3")
     implementation("androidx.media3:media3-exoplayer-hls:$media3")
     implementation("androidx.media3:media3-session:$media3")
-    // AC-3, DTS und TrueHD, die die meisten Handys nicht selbst dekodieren
+    // AC-3, DTS and TrueHD, which most phones cannot decode themselves
     implementation("org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }

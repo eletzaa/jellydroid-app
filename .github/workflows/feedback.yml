@@ -1,5 +1,5 @@
-# Holt alle drei Stunden Abstürze und Rückmeldungen aus TestFlight und legt sie als Issues an.
-# Sofort abrufen: Actions, "TestFlight-Feedback", Run workflow.
+# Fetches crashes and feedback from TestFlight every three hours and files them as issues.
+# Fetch right away: Actions, "TestFlight-Feedback", Run workflow.
 name: TestFlight-Feedback
 
 on:
@@ -7,8 +7,8 @@ on:
     - cron: '17 */3 * * *'
   workflow_dispatch:
     inputs:
-      schluessel:
-        description: Öffentlicher RSA-Schlüssel (PEM in Base64). Texte und Bilder kommen damit verschlüsselt ins Log
+      public_key:
+        description: Public RSA key (PEM in Base64). Texts and pictures then go into the log encrypted
         default: ''
 
 concurrency:
@@ -19,20 +19,20 @@ permissions:
   issues: write
 
 jobs:
-  abrufen:
-    name: Abrufen
+  fetch:
+    name: Fetch
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
-      - name: Abrufen
+      - name: Fetch
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           GH_TOKEN: ${{ github.token }}
-          SCHLUESSEL: ${{ inputs.schluessel }}
+          PUBLIC_KEY: ${{ inputs.public_key }}
         run: |
           trap 'rm -f "$RUNNER_TEMP/key.p8"' EXIT
           (umask 077 && printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/key.p8")

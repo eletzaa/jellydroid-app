@@ -5,11 +5,11 @@ import 'package:jellydroid/core/cast.dart';
 import 'package:jellydroid/core/tv.dart';
 import 'package:jellydroid/core/tv_crypto.dart';
 
-Uint8List un(String s) => Uint8List.fromList([for (var i = 0; i < s.length; i += 2) int.parse(s.substring(i, i + 2), radix: 16)]);
+Uint8List unhex(String s) => Uint8List.fromList([for (var i = 0; i < s.length; i += 2) int.parse(s.substring(i, i + 2), radix: 16)]);
 String hex(List<int> b) => b.map((x) => x.toRadixString(16).padLeft(2, '0')).join();
 
 void main() {
-  test('Prüfwerte der Schnittstelle', () {
+  test('test vectors of the interface', () {
     final p = PairKey.of(List.filled(32, 1)), t = PairKey.of(List.filled(32, 2));
     expect(hex(p.public), '046ff03b949241ce1dadd43519e6960e0a85b41a69a05c328103aa2bce1594ca163c4f753a55bf01dc53f6c0b0c7eee78b40c6ff7d25a96e2282b989cef71c144a');
     expect(hex(p.shared(t.public)), 'eb459a6b30d70eb4c0ddcd34ea96ed59e8f8d1843c22dd895ab603aa13d9a81d');
@@ -24,22 +24,22 @@ void main() {
     final s = Sealer(up);
     expect(hex(s.seal('{"id":1,"m":"state"}')), 'c2a2f3cd3472fda61c18e0946ad56db5fec9d669dd616f3248f6ce448c6dbe2fa9e0899e');
     expect(hex(s.seal('{"id":1,"m":"state"}')), 'c95956ce422902ce7708d47e877680939ae34b17ea5ef396a4cd724509a728fa24186306');
-    expect(Sealer(up).open(un('c2a2f3cd3472fda61c18e0946ad56db5fec9d669dd616f3248f6ce448c6dbe2fa9e0899e')), '{"id":1,"m":"state"}');
+    expect(Sealer(up).open(unhex('c2a2f3cd3472fda61c18e0946ad56db5fec9d669dd616f3248f6ce448c6dbe2fa9e0899e')), '{"id":1,"m":"state"}');
   });
 
-  test('fremde Schlüssel werden abgelehnt', () {
+  test('rejects foreign keys', () {
     final p = PairKey.random(), bad = PairKey.random().public;
     bad[64] ^= 1;
     expect(() => p.shared(bad), throwsA(anything));
   });
 
-  test('QR-Link', () {
+  test('QR link', () {
     final l = PairLink.parse('jellydroid://pair?v=1&h=192.0.2.4&p=8975&i=tv-1&n=Wohn%20zimmer&s=abc_-')!;
     expect((l.host, l.port, l.id, l.name, l.secret), ('192.0.2.4', 8975, 'tv-1', 'Wohn zimmer', 'abc_-'));
     expect(PairLink.parse('https://example.org'), isNull);
   });
 
-  test('Cast-Rahmen hin und zurück', () {
+  test('cast frame round trip', () {
     final long = 'ä' * 400, f = CastFrame('sender-0', 'receiver-0', 'urn:x', long), b = f.encode();
     expect(ByteData.sublistView(b).getUint32(0), b.length - 4);
     final r = CastFrame.decode(b.sublist(4));

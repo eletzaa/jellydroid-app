@@ -46,7 +46,7 @@ Future<Reply> send(String method, String url, {Map<String, String> headers = con
   return run().timeout(timeout);
 }
 
-/// Ergänzt https://, entfernt Schrägstriche am Ende. Im Heimnetz (IP, .local, Port 8096) gilt http://.
+/// Adds https://, removes trailing slashes. On the home network (IP, .local, port 8096) it is http://.
 String cleanUrl(String s) {
   var u = s.trim();
   while (u.endsWith('/')) {

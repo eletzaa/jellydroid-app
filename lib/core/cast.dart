@@ -7,8 +7,8 @@ import 'package:flutter/foundation.dart';
 
 import 'discovery.dart';
 
-/// Chromecast über das offene Cast-Protokoll (TLS auf Port 8009, Protobuf-Rahmen mit JSON darin)
-/// und Googles Standard-Empfänger. Dafür braucht die App kein Google-SDK.
+/// Chromecast over the open cast protocol (TLS on port 8009, protobuf frames with JSON inside)
+/// and Google's default receiver. The app needs no Google SDK for it.
 class CastFrame {
   CastFrame(this.source, this.dest, this.ns, this.payload);
   final String source, dest, ns, payload;
@@ -62,7 +62,7 @@ class CastFrame {
         f[tag >> 3] = utf8.decode(d.sublist(i, i + n), allowMalformed: true);
         i += n;
       } else {
-        throw const FormatException('Cast-Rahmen');
+        throw const FormatException('cast frame');
       }
     }
     return CastFrame(f[2] ?? '', f[3] ?? '', f[4] ?? '', f[6] ?? '');
@@ -95,7 +95,7 @@ class Cast extends ChangeNotifier {
   DateTime _at = DateTime.now();
   double volume = .5;
 
-  /// Wiedergabe zu Ende (true) oder von außen beendet (false).
+  /// Playback finished (true) or stopped from outside (false).
   void Function(bool finished)? onEnd;
 
   bool get active => device != null;
@@ -106,11 +106,11 @@ class Cast extends ChangeNotifier {
 
   static String nameOf(Found f) => f.attrs['fn'] ?? f.name;
 
-  /// Geräte mit Bildschirm. Bit 0 der Fähigkeiten steht für Videoausgabe.
+  /// Devices with a screen. Bit 0 of the capabilities stands for video output.
   List<Found> get devices => finder.found.where((f) => (int.tryParse(f.attrs['ca'] ?? '') ?? 1) & 1 == 1).toList();
 
   Future<void> _connect(Found f) async {
-    // Chromecasts haben selbst signierte Zertifikate, wie bei allen Sendern ohne Google-SDK
+    // Chromecasts have self-signed certificates, as for every sender without the Google SDK
     final s = await SecureSocket.connect(f.host, f.port, onBadCertificate: (_) => true, timeout: const Duration(seconds: 6));
     _s = s;
     _buf = BytesBuilder(copy: false);
@@ -136,7 +136,7 @@ class Cast extends ChangeNotifier {
     _fail();
     final d = device;
     if (d == null || _again) return;
-    // Nach dem Aufwecken des Handys läuft der Film am Chromecast weiter: wieder anhängen
+    // After the phone wakes up the film is still running on the Chromecast: attach again
     _again = true;
     for (var i = 0; i < 3 && device != null; i++) {
       try {
@@ -155,7 +155,7 @@ class Cast extends ChangeNotifier {
     _end(false);
   }
 
-  /// App wieder im Vordergrund.
+  /// App in the foreground again.
   void resume() {
     if (device != null && _s != null && DateTime.now().difference(_lastSeen) > const Duration(seconds: 8)) {
       final s = _s!;
@@ -219,7 +219,7 @@ class Cast extends ChangeNotifier {
     if (j['type'] == 'RECEIVER_STATUS') {
       final v = j['status']?['volume']?['level'] as num?;
       if (v != null) volume = v.toDouble();
-      // Eine andere App hat übernommen
+      // Another app has taken over
       final apps = j['status']?['applications'] as List? ?? [];
       if (_session != null && !_again && !apps.any((a) => a['sessionId'] == _session)) {
         _session = null;
@@ -281,7 +281,7 @@ class Cast extends ChangeNotifier {
     _pos = duration = Duration.zero;
   }
 
-  /// Startet [url] (HLS) auf [f]. Untertitel gehen als WebVTT mit.
+  /// Starts [url] (HLS) on [f]. Subtitles go along as WebVTT.
   Future<void> load(Found f, {required String url, required String title, String? line, String? image, Duration start = Duration.zero, Duration total = Duration.zero, String? subtitle, bool play = true}) async {
     if (device != null && device!.name != f.name) await stop();
     final fresh = device == null || _s == null;

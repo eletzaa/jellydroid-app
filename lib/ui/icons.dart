@@ -1,4 +1,4 @@
-// Symbole aus dem Launcher und der UI-Werkstatt, 24er-Raster, nur Linien.
+// Icons from the launcher and the UI workshop, 24 grid, lines only.
 import 'dart:typed_data';
 import 'dart:ui' show ImageByteFormat, PictureRecorder;
 
@@ -60,7 +60,7 @@ const _p = <String, String>{
   'sun': '<circle cx="12" cy="12" r="4" stroke-width="2.2"/><path d="M12 2.8V4.6M12 19.4V21.2M2.8 12H4.6M19.4 12H21.2M5.5 5.5L6.8 6.8M17.2 17.2L18.5 18.5M18.5 5.5L17.2 6.8M6.8 17.2L5.5 18.5" stroke-width="2.2"/>',
 };
 
-/// Symbol in der Textfarbe der Umgebung. Dreiecke sitzen nach dem Schwerpunkt.
+/// Icon in the text colour of its surroundings. Triangles sit by their centre of gravity.
 class Ic extends StatelessWidget {
   const Ic(this.name, {super.key, this.size = 21, this.color});
   final String name;
@@ -70,22 +70,22 @@ class Ic extends StatelessWidget {
   static String _svg(String name, String hex) => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="$hex" stroke-linecap="round" stroke-linejoin="round">'
       '${_p[name]!.replaceAll('currentColor', hex)}</svg>';
 
-  static final _bilder = <(String, double, double), Uint8List>{};
-  static Uint8List? fertig(String n, double size, double dpr) => _bilder[(n, size, dpr)];
+  static final _images = <(String, double, double), Uint8List>{};
+  static Uint8List? cachedPng(String n, double size, double dpr) => _images[(n, size, dpr)];
 
-  /// Das Symbol als Bild, für Bedienelemente von iOS.
+  /// The icon as an image, for controls of iOS.
   static Future<Uint8List> png(String n, double size, double dpr) async {
-    final da = fertig(n, size, dpr);
-    if (da != null) return da;
+    final cached = cachedPng(n, size, dpr);
+    if (cached != null) return cached;
     final p = await vg.loadPicture(SvgStringLoader(_svg(n, '#ffffff')), null), px = (size * dpr).round(), rec = PictureRecorder();
     Canvas(rec)
       ..scale(px / 24)
       ..translate(n == 'play' ? .96 : 0, 0)
       ..drawPicture(p.picture);
-    final bild = await rec.endRecording().toImage(px, px), daten = await bild.toByteData(format: ImageByteFormat.png);
+    final image = await rec.endRecording().toImage(px, px), data = await image.toByteData(format: ImageByteFormat.png);
     p.picture.dispose();
-    bild.dispose();
-    return _bilder[(n, size, dpr)] = daten!.buffer.asUint8List();
+    image.dispose();
+    return _images[(n, size, dpr)] = data!.buffer.asUint8List();
   }
 
   static bool has(String n) => _p.containsKey(n);

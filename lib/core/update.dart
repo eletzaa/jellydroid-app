@@ -8,25 +8,25 @@ import 'tv.dart';
 
 final update = Update();
 
-/// Neue Versionen von Jellydroid für den Fernseher. Gesucht wird, solange die App offen ist,
-/// laden und installieren macht der Fernseher selbst (docs/HANDY-SCHNITTSTELLE.md, Methoden update und setup).
+/// New versions of Jellydroid for the TV. The app searches as long as it is open,
+/// the TV downloads and installs by itself (docs/PHONE-INTERFACE.md, methods update and setup).
 class Update extends ChangeNotifier {
   static const _repo = 'eletzaa/jellydroidtv';
 
-  /// Ab dieser Version kann sich der Fernseher selbst aktualisieren.
-  static const ab = '1.31';
+  /// From this version on the TV can update itself.
+  static const minVersion = '1.31';
 
   Update() {
     tv.addListener(_tv);
   }
 
   String? _latest;
-  List<List<String>> _zeilen = [];
+  List<List<String>> _rows = [];
   DateTime _at = DateTime(0);
   Timer? _timer;
-  bool _sucht = false;
+  bool _checking = false;
 
-  /// Version am Fernseher, auch wenn er gerade aus ist.
+  /// Version on the TV, even if it is off right now.
   String? get installed {
     final j = Store.json('tvver') as Map?;
     return tv.state?['tv']?['ver'] ?? (tv.paired && j?['id'] == tv.id ? j!['ver'] as String? : null);
@@ -34,64 +34,65 @@ class Update extends ChangeNotifier {
 
   String? get version {
     final i = installed, l = _latest;
-    return tv.paired && i != null && l != null && vergleiche(l, i) > 0 ? l : null;
+    return tv.paired && i != null && l != null && compare(l, i) > 0 ? l : null;
   }
 
-  bool get kann => installed != null && vergleiche(installed!, ab) >= 0;
+  bool get supported => installed != null && compare(installed!, minVersion) >= 0;
 
-  /// Namen der Funktionen, die mit der neuen Version dazukommen.
-  List<String> get neu => version == null ? [] : neuerungen(_zeilen, installed!, version!);
+  /// Names of the features that come with the new version.
+  List<String> get newFeatures => version == null ? [] : featuresBetween(_rows, installed!, version!);
 
   Map? get _st => tv.connected ? (tv.state?['update'] as Map?) : null;
   String get phase => _st?['phase'] ?? 'idle';
-  int get prozent => (_st?['pct'] as num? ?? 0).toInt();
-  String? get fehler => _st?['error'];
+  int get percent => (_st?['pct'] as num? ?? 0).toInt();
+  String? get error => _st?['error'];
 
-  /// Funktionen am Fernseher, die noch nicht eingerichtet sind.
-  int get offen => tv.connected ? (tv.state?['todo'] as num? ?? 0).toInt() : 0;
+  /// Features on the TV that are not set up yet.
+  int get pending => tv.connected ? (tv.state?['todo'] as num? ?? 0).toInt() : 0;
 
-  /// Version, die von hier aus gerade installiert wird. Der Fernseher ist dabei kurz weg.
-  String? ziel;
-  String? fertig;
+  /// Version being installed from here right now. The TV is away for a moment meanwhile.
+  String? targetVersion;
+  String? finished;
 
   void _tv() {
     final v = tv.state?['tv']?['ver'] as String?;
     if (v != null && (Store.json('tvver') as Map?)?['ver'] != v) Store.setJson('tvver', {'id': tv.id, 'ver': v});
-    final z = ziel;
+    final z = targetVersion;
     if (z != null && tv.connected) {
-      if (v != null && vergleiche(v, z) >= 0) {
-        fertig = v;
-        ziel = null;
-      } else if (phase == 'idle' && _gestartet) {
-        ziel = null; // abgebrochen oder fehlgeschlagen
+      if (v != null && compare(v, z) >= 0) {
+        finished = v;
+        targetVersion = null;
+      } else if (phase == 'idle' && _started) {
+        targetVersion = null; // cancelled or failed
       } else if (phase != 'idle') {
-        _gestartet = true;
+        _started = true;
       }
     }
     notifyListeners();
   }
 
-  bool _gestartet = false;
+  bool _started = false;
 
-  /// App im Vordergrund: sofort suchen, danach alle 15 Minuten.
+  /// App in the foreground: search right away, then every 15 minutes.
   void resume() {
     _timer?.cancel();
-    _timer = Timer.periodic(const Duration(minutes: 15), (_) => suche());
-    suche();
+    _timer = Timer.periodic(const Duration(minutes: 15), (_) => check());
+    check();
   }
 
   void pause() => _timer?.cancel();
 
-  /// GitHub erlaubt ohne Anmeldung 60 Abfragen je Stunde.
-  Future<bool> suche({bool sofort = false}) async {
-    if (_sucht || !tv.paired || !sofort && DateTime.now().difference(_at) < const Duration(minutes: 2)) return true;
-    _sucht = true;
+  /// GitHub allows 60 requests per hour without signing in.
+  Future<bool> check({bool force = false}) async {
+    if (_checking || !tv.paired || !force && DateTime.now().difference(_at) < const Duration(minutes: 2)) return true;
+    _checking = true;
     try {
       final l = (await send('GET', 'https://api.github.com/repos/$_repo/contents/launcher/ausgabe')).json as List;
-      final v = hoechste([for (final e in l) '${e['name']}']);
+      final v = newest([for (final e in l) '${e['name']}']);
       try {
-        _zeilen = zeilen((await send('GET', 'https://raw.githubusercontent.com/$_repo/main/installer/daten/funktionen.tsv')).body);
-      } catch (_) {} // ohne Neuerungen geht es auch
+        // The old path stays, installed versions read it too
+        _rows = rows((await send('GET', 'https://raw.githubusercontent.com/$_repo/main/installer/daten/funktionen.tsv')).body);
+      } catch (_) {} // it works without the news too
       _latest = v;
       _at = DateTime.now();
       notifyListeners();
@@ -100,28 +101,28 @@ class Update extends ChangeNotifier {
       debugPrint('Update: $e');
       return false;
     } finally {
-      _sucht = false;
+      _checking = false;
     }
   }
 
-  Future<void> starte() async {
-    ziel = version;
-    fertig = null;
-    _gestartet = false;
+  Future<void> install() async {
+    targetVersion = version;
+    finished = null;
+    _started = false;
     notifyListeners();
     try {
       final r = await tv.call('update', {'do': 'install'}) as Map;
-      if (r['phase'] == 'idle') ziel = null;
+      if (r['phase'] == 'idle') targetVersion = null;
       tv.state?['update'] = r;
     } catch (_) {
-      ziel = null;
+      targetVersion = null;
       rethrow;
     } finally {
       notifyListeners();
     }
   }
 
-  static int vergleiche(String a, String b) {
+  static int compare(String a, String b) {
     final x = a.split('.').map((s) => int.tryParse(s) ?? 0).toList(), y = b.split('.').map((s) => int.tryParse(s) ?? 0).toList();
     for (var i = 0; i < x.length || i < y.length; i++) {
       final c = (i < x.length ? x[i] : 0).compareTo(i < y.length ? y[i] : 0);
@@ -130,12 +131,12 @@ class Update extends ChangeNotifier {
     return 0;
   }
 
-  static String? hoechste(List<String> dateien) {
-    final v = [for (final d in dateien) ?RegExp(r'^Jellydroid-V(\d+(\.\d+)+)\.apk$').firstMatch(d)?[1]]..sort(vergleiche);
+  static String? newest(List<String> files) {
+    final v = [for (final d in files) ?RegExp(r'^Jellydroid-V(\d+(\.\d+)+)\.apk$').firstMatch(d)?[1]]..sort(compare);
     return v.lastOrNull;
   }
 
-  static List<List<String>> zeilen(String tsv) => [for (final l in tsv.split('\n')) if (l.trim().isNotEmpty && !l.startsWith('#') && l.split('\t').length > 3) l.trim().split('\t')];
+  static List<List<String>> rows(String tsv) => [for (final l in tsv.split('\n')) if (l.trim().isNotEmpty && !l.startsWith('#') && l.split('\t').length > 3) l.trim().split('\t')];
 
-  static List<String> neuerungen(List<List<String>> zeilen, String von, String bis) => [for (final z in zeilen) if (vergleiche(z[1], von) > 0 && vergleiche(z[1], bis) <= 0) z[2]];
+  static List<String> featuresBetween(List<List<String>> rows, String from, String until) => [for (final z in rows) if (compare(z[1], from) > 0 && compare(z[1], until) <= 0) z[2]];
 }

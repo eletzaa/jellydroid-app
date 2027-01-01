@@ -10,121 +10,121 @@ import 'package:jellydroid/core/store.dart';
 import 'package:jellydroid/player/native.dart';
 import 'package:path_provider/path_provider.dart';
 
-/// Prüft den Player des Systems mit echten Dateien von einem Server auf dem Rechner (tool/testfilme.sh).
+/// Checks the system's player with real files from a server on the computer (tool/test_films.sh).
 const server = String.fromEnvironment('SERVER', defaultValue: 'http://127.0.0.1:9123');
 
-Map stand = {};
-final arten = <String>[];
-String? fehler;
+Map state = {};
+final kinds = <String>[];
+String? error;
 
-Future<void> warte(bool Function() ok, String was, {int s = 25}) async {
-  final bis = DateTime.now().add(Duration(seconds: s));
+Future<void> waitFor(bool Function() ok, String what, {int s = 25}) async {
+  final until = DateTime.now().add(Duration(seconds: s));
   while (!ok()) {
-    if (DateTime.now().isAfter(bis)) fail('$was nicht erreicht. Stand $stand, Ereignisse ${arten.toSet()}, Fehler $fehler');
+    if (DateTime.now().isAfter(until)) fail('$what not reached. State $state, events ${kinds.toSet()}, error $error');
     await Future<void>.delayed(const Duration(milliseconds: 100));
   }
 }
 
-int get pos => (stand['pos'] as num? ?? 0).toInt();
+int get pos => (state['pos'] as num? ?? 0).toInt();
 
-Future<void> oeffne(String url, {bool hls = false, int start = 0, int audio = -1}) async {
-  stand = {};
-  arten.clear();
-  fehler = null;
+Future<void> open(String url, {bool hls = false, int start = 0, int audio = -1}) async {
+  state = {};
+  kinds.clear();
+  error = null;
   await Native.open(url: url.startsWith('/') ? url : '$server/$url', start: Duration(milliseconds: start), playing: true, title: 'Test', hls: hls, audio: audio);
 }
 
 void main() {
-  // Bilder laufen wie in der echten App, sonst bekommt Android nie eine Videofläche
+  // Frames run as in the real app, otherwise Android never gets a video surface
   IntegrationTestWidgetsFlutterBinding.ensureInitialized().framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
 
   setUpAll(() {
     Native.events.listen((e) {
-      arten.add(e['ev']);
-      if (e['ev'] == 'state') stand = e;
-      if (e['ev'] == 'error') fehler = '${e['text']}';
+      kinds.add(e['ev']);
+      if (e['ev'] == 'state') state = e;
+      if (e['ev'] == 'error') error = '${e['text']}';
     });
   });
 
-  Future<void> bild(WidgetTester t) => t.pumpWidget(const Directionality(textDirection: TextDirection.ltr, child: Videobild()));
+  Future<void> showVideo(WidgetTester t) => t.pumpWidget(const Directionality(textDirection: TextDirection.ltr, child: VideoSurface()));
 
-  for (final (name, datei, hls) in [('MP4 direkt', 'film.mp4', false), ('HLS', 'ts.m3u8', true), ('HLS mit HEVC', 'fmp4.m3u8', true), if (Platform.isAndroid) ('MKV direkt', 'film.mkv', false)]) {
+  for (final (name, file, hls) in [('MP4 direct', 'film.mp4', false), ('HLS', 'ts.m3u8', true), ('HLS with HEVC', 'fmp4.m3u8', true), if (Platform.isAndroid) ('MKV direct', 'film.mkv', false)]) {
     testWidgets(name, (t) async {
       await t.runAsync(() async {
-        await bild(t);
-        await oeffne(datei, hls: hls, start: 3000);
-        await warte(() => pos > 3800 && stand['playing'] == true && stand['loading'] == false, 'Wiedergabe ab 3 s');
-        expect(stand['dur'], closeTo(20000, 400));
-        await warte(() => arten.contains('size'), 'Bildformat');
+        await showVideo(t);
+        await open(file, hls: hls, start: 3000);
+        await waitFor(() => pos > 3800 && state['playing'] == true && state['loading'] == false, 'playback from 3 s');
+        expect(state['dur'], closeTo(20000, 400));
+        await waitFor(() => kinds.contains('size'), 'aspect ratio');
         await Native.pause();
-        await warte(() => stand['playing'] == false, 'Pause');
-        // Auf langsamen Emulatoren meldet der Player die genaue Stelle erst kurz nach der Pause
+        await waitFor(() => state['playing'] == false, 'pause');
+        // On slow emulators the player reports the exact position only shortly after pausing
         await Future<void>.delayed(const Duration(seconds: 2));
         final p = pos;
         await Future<void>.delayed(const Duration(milliseconds: 900));
         expect(pos, closeTo(p, 250));
         await Native.seek(const Duration(seconds: 12));
-        await warte(() => pos > 11500 && pos < 12600, 'Sprung auf 12 s');
+        await waitFor(() => pos > 11500 && pos < 12600, 'jump to 12 s');
         await Native.speed(2);
         await Native.play();
-        await warte(() => pos > 14000 && stand['playing'] == true, 'Weiter nach dem Sprung');
+        await waitFor(() => pos > 14000 && state['playing'] == true, 'playing after the jump');
         await Native.speed(1);
         await Native.seek(const Duration(milliseconds: 18500));
-        await warte(() => arten.contains('ended'), 'Ende');
+        await waitFor(() => kinds.contains('ended'), 'end');
         await Native.close();
-        expect(fehler, null);
+        expect(error, null);
       });
     });
   }
 
-  testWidgets('Tonspur wechseln', (t) async {
+  testWidgets('switches the audio track', (t) async {
     await t.runAsync(() async {
-      await bild(t);
-      await oeffne('film.mp4', audio: 1);
-      await warte(() => pos > 800, 'Wiedergabe');
+      await showVideo(t);
+      await open('film.mp4', audio: 1);
+      await waitFor(() => pos > 800, 'playback');
       await Native.audio(0);
       final p = pos;
-      await warte(() => pos > p + 1000 && stand['playing'] == true, 'Weiter nach dem Wechsel');
+      await waitFor(() => pos > p + 1000 && state['playing'] == true, 'playing after the switch');
       await Native.close();
-      expect(fehler, null);
+      expect(error, null);
     });
   });
 
-  testWidgets('Fehlende Datei meldet einen Fehler', (t) async {
+  testWidgets('reports an error for a missing file', (t) async {
     await t.runAsync(() async {
-      await bild(t);
-      await oeffne('gibtesnicht.mp4');
-      await warte(() => arten.contains('error'), 'Fehlermeldung');
+      await showVideo(t);
+      await open('missing.mp4');
+      await waitFor(() => kinds.contains('error'), 'error message');
       await Native.close();
     });
   });
 
-  testWidgets('Heruntergeladener HEVC-Film', (t) async {
+  testWidgets('downloaded HEVC film', (t) async {
     await t.runAsync(() async {
-      await bild(t);
+      await showVideo(t);
       final dir = (await getApplicationSupportDirectory()).path, f = File('$dir/fragment.mp4');
       final r = await (await HttpClient().getUrl(Uri.parse('$server/fragment.mp4'))).close();
       await r.pipe(f.openWrite());
-      var pfad = f.path;
+      var path = f.path;
       if (Platform.isIOS) {
         await Downloads.hvc1(f);
-        pfad = '$dir/neu.mp4';
-        expect(await Native.remux(f.path, pfad), true);
-        await Native.noBackup(pfad);
+        path = '$dir/new.mp4';
+        expect(await Native.remux(f.path, path), true);
+        await Native.noBackup(path);
       }
-      await oeffne(pfad, start: 10000);
-      await warte(() => pos > 10800 && stand['playing'] == true, 'Wiedergabe ab 10 s');
+      await open(path, start: 10000);
+      await waitFor(() => pos > 10800 && state['playing'] == true, 'playback from 10 s');
       await Native.close();
-      expect(fehler, null);
-      final (gesamt, frei) = await Native.space();
-      expect(gesamt, greaterThan(frei));
-      expect(frei, greaterThan(0));
+      expect(error, null);
+      final (total, free) = await Native.space();
+      expect(total, greaterThan(free));
+      expect(free, greaterThan(0));
     });
   });
 
-  testWidgets('Film laden und ohne Server abspielen', (t) async {
+  testWidgets('downloads a film and plays it without a server', (t) async {
     await t.runAsync(() async {
-      await bild(t);
+      await showVideo(t);
       await Store.init();
       app.jf.url = '$server/jf';
       await Store.setSecret('jf.token', 'test');
@@ -133,14 +133,14 @@ void main() {
       await downloads.removeAll();
       await downloads.add(Media(id: 'film', type: 'Movie', name: 'Test', runtime: const Duration(seconds: 20)), 1);
       final d = downloads.of('film')!;
-      await warte(() => d.done || d.state == 'fehler', 'Download (${d.state})', s: 60);
-      expect(d.state, 'fertig');
+      await waitFor(() => d.done || d.state == 'failed', 'Download (${d.state})', s: 60);
+      expect(d.state, 'done');
       expect((d.subs.length, d.audios.length), (1, 1));
       expect(d.size, greaterThan(100000));
-      await oeffne(downloads.path(d), start: 10000);
-      await warte(() => pos > 10800 && stand['playing'] == true, 'Wiedergabe ab 10 s');
+      await open(downloads.path(d), start: 10000);
+      await waitFor(() => pos > 10800 && state['playing'] == true, 'playback from 10 s');
       await Native.close();
-      expect(fehler, null);
+      expect(error, null);
       await downloads.remove(d);
       expect(File(downloads.path(d)).existsSync(), false);
     });

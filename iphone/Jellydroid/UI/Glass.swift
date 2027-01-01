@@ -186,7 +186,7 @@ private struct PressStyle: ButtonStyle {
 }
 
 /// Soft top edge as in Apple Maps: what scrolls under the clock and Dynamic Island blurs and fades out downwards.
-/// Height and gradient are measured from the original (tool/randvergleich.swift).
+/// Height and gradient are measured from the original (tool/edge_comparison.swift).
 struct EdgeBlur: UIViewRepresentable {
   /// 0 = page is at the top, 1 = scrolled.
   let t: Double

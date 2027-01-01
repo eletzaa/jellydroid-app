@@ -11,586 +11,586 @@ import 'package:flutter/services.dart';
 import 'icons.dart';
 import 'theme.dart';
 
-// Bedienelemente von iOS 26 selbst: Glas, runde Knöpfe und die Leiste mit der wandernden Linse.
-// Nur benutzen, wenn Native.glas gesetzt ist.
+// Controls of iOS 26 itself: glass, round buttons and the bar with the moving lens.
+// Use only if Native.glass is set.
 
 const _codec = StandardMessageCodec();
-final _tippen = {Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new)};
-// Nach 300 ms gehört die Berührung dem Knopf, davor kann sie noch zum Rollen werden (gleiche Grenzen in Glas.swift)
-final _halten = {Factory<OneSequenceGestureRecognizer>(() => LongPressGestureRecognizer(duration: const Duration(milliseconds: 300)))};
+final _tapRecognizers = {Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new)};
+// After 300 ms the touch belongs to the button, before that it can still turn into scrolling (same limits on the iOS side)
+final _holdRecognizers = {Factory<OneSequenceGestureRecognizer>(() => LongPressGestureRecognizer(duration: const Duration(milliseconds: 300)))};
 
-/// Zahl der Vollbilder über den Hauptseiten, einschließlich der gerade verschwindenden.
-final vollbilder = ValueNotifier(0);
+/// Number of full screens above the main pages, including those just disappearing.
+final fullScreens = ValueNotifier(0);
 
-/// Gemeinsamer Teil von Knopf und Leiste: Symbole als Bild laden, Zustand schicken, Tippen melden.
-abstract class _NativState<T extends StatefulWidget> extends State<T> {
-  MethodChannel? _kanal;
-  Map<String, Uint8List>? _bilder;
-  Map<String, Object?>? _zuletzt;
+/// Common part of button and bar: load icons as images, send the state, report taps.
+abstract class _NativeState<T extends StatefulWidget> extends State<T> {
+  MethodChannel? _channel;
+  Map<String, Uint8List>? _images;
+  Map<String, Object?>? _lastSent;
   double _dpr = 0;
   Route<dynamic>? _route;
-  Animation<double>? _rein, _raus;
-  bool _drin = false, _unten = false, _sicht = false, _da = false, _steht = false;
+  Animation<double>? _entering, _leaving;
+  bool _entered = false, _below = false, _visible = false, _attached = false, _settled = false;
 
-  /// 2: Ersatz liegt noch darunter, 1: er blendet aus, 0: weg.
+  /// 2: the stand-in is still below, 1: it fades out, 0: gone.
   int _warm = 0;
-  Timer? _uhr;
+  Timer? _timer;
 
-  String get art;
-  bool get tippbar => true;
+  String get viewKind;
+  bool get tappable => true;
 
-  /// Reagiert sofort und lässt die Seite trotzdem rollen.
-  bool get rollbar => false;
+  /// Reacts right away and still lets the page scroll.
+  bool get scrollable => false;
 
-  /// iOS ändert den Zustand beim Tippen selbst, danach gilt wieder der von Flutter.
-  bool get gleicht => rollbar;
+  /// iOS changes the state itself on a tap, after that Flutter's counts again.
+  bool get resyncs => scrollable;
 
-  /// Glas ist beim Erscheinen kurz fast schwarz. So lange zeigt iOS es nicht, und der Ersatz bleibt darunter (Zeiten wie waerme in Glas.swift).
-  /// Knöpfe verdecken es selbst.
-  bool get waermt => false;
-  List<(String, double)> get symbole => const [];
-  Map<String, Object?> zustand(Map<String, Uint8List> bilder);
-  void getippt(int n) {}
-  void gehalten(int n) {}
+  /// Glass is almost black for a moment when it appears. iOS hides it that long and the stand-in stays below.
+  /// Buttons cover it themselves.
+  bool get warmsUp => false;
+  List<(String, double)> get icons => const [];
+  Map<String, Object?> values(Map<String, Uint8List> images);
+  void tapped(int n) {}
+  void held(int n) {}
 
-  /// Dasselbe von Flutter gezeichnet, solange die Seite wechselt.
-  Widget ersatz(BuildContext context);
+  /// The same drawn by Flutter while the page changes.
+  Widget standIn(BuildContext context);
 
-  // Ansichten von iOS unter einer hereinfahrenden Seite zwingen Flutter, für jede eine eigene Ebene in Bildschirmgröße
-  // darüberzulegen. Das ruckelt und lässt Streifen aus. Deshalb sind sie nur auf der ruhenden, obersten Seite zu sehen.
-  void _verfolge() {
+  // iOS views under a page sliding in force Flutter to put a layer the size of the screen
+  // above each of them. That stutters and leaves stripes. So they are only visible on the resting, topmost page.
+  void _track() {
     final r = ModalRoute.of(context);
-    if (r == _route && _da) return;
-    _loese();
-    _da = true;
+    if (r == _route && _attached) return;
+    _detach();
+    _attached = true;
     _route = r;
     if (r is PageRoute) {
-      _unten = r.isFirst || r.navigator != Navigator.maybeOf(context, rootNavigator: true);
-      (_rein = r.animation)?.addStatusListener(_status);
-      (_raus = r.secondaryAnimation)?.addStatusListener(_status);
-      vollbilder.addListener(_pruefe);
+      _below = r.isFirst || r.navigator != Navigator.maybeOf(context, rootNavigator: true);
+      (_entering = r.animation)?.addStatusListener(_status);
+      (_leaving = r.secondaryAnimation)?.addStatusListener(_status);
+      fullScreens.addListener(_check);
     }
-    _sicht = _frei();
+    _visible = _canShow();
   }
 
-  void _loese() {
-    _rein?.removeStatusListener(_status);
-    _raus?.removeStatusListener(_status);
-    vollbilder.removeListener(_pruefe);
-    _rein = _raus = null;
+  void _detach() {
+    _entering?.removeStatusListener(_status);
+    _leaving?.removeStatusListener(_status);
+    fullScreens.removeListener(_check);
+    _entering = _leaving = null;
   }
 
-  bool _frei() {
+  bool _canShow() {
     if (_route is! PageRoute) return true;
-    final s = _rein?.status;
-    _drin = _drin || s == null || s == AnimationStatus.completed || s == AnimationStatus.reverse;
-    return _drin && (_raus?.isDismissed ?? true) && !(_unten && vollbilder.value > 0);
+    final s = _entering?.status;
+    _entered = _entered || s == null || s == AnimationStatus.completed || s == AnimationStatus.reverse;
+    return _entered && (_leaving?.isDismissed ?? true) && !(_below && fullScreens.value > 0);
   }
 
-  void _status(AnimationStatus _) => _pruefe();
+  void _status(AnimationStatus _) => _check();
 
-  void _waerme() {
-    _uhr?.cancel();
-    if (!waermt) return;
+  void _warmUp() {
+    _timer?.cancel();
+    if (!warmsUp) return;
     setState(() => _warm = 2);
-    _uhr = Timer(const Duration(milliseconds: 720), () {
+    _timer = Timer(const Duration(milliseconds: 720), () {
       setState(() => _warm = 1);
-      _uhr = Timer(const Duration(milliseconds: 170), () => setState(() => _warm = 0));
+      _timer = Timer(const Duration(milliseconds: 170), () => setState(() => _warm = 0));
     });
   }
 
-  void _pruefe() {
+  void _check() {
     if (!mounted) return;
     if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
-      SchedulerBinding.instance.addPostFrameCallback((_) => _pruefe());
+      SchedulerBinding.instance.addPostFrameCallback((_) => _check());
       return;
     }
-    final s = _frei();
-    if (s == _sicht) return;
-    setState(() => _sicht = s);
-    if (s && _steht) _waerme();
+    final s = _canShow();
+    if (s == _visible) return;
+    setState(() => _visible = s);
+    if (s && _settled) _warmUp();
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _verfolge();
+    _track();
     final d = MediaQuery.devicePixelRatioOf(context);
     if (d == _dpr) return;
     _dpr = d;
-    _laden();
+    _prepare();
   }
 
   @override
-  void didUpdateWidget(T alt) {
-    super.didUpdateWidget(alt);
-    _laden();
+  void didUpdateWidget(T old) {
+    super.didUpdateWidget(old);
+    _prepare();
   }
 
-  Future<void> _laden() async {
-    final s = symbole;
-    final fertig = {for (final (n, g) in s) n: Ic.fertig(n, g, _dpr)};
-    if (fertig.values.every((b) => b != null)) {
-      _bilder = fertig.cast<String, Uint8List>();
+  Future<void> _prepare() async {
+    final s = icons;
+    final ready = {for (final (n, g) in s) n: Ic.cachedPng(n, g, _dpr)};
+    if (ready.values.every((b) => b != null)) {
+      _images = ready.cast<String, Uint8List>();
     } else {
       final b = {for (final (n, g) in s) n: await Ic.png(n, g, _dpr)};
-      if (!mounted || !listEquals(s, symbole)) return;
-      setState(() => _bilder = b);
+      if (!mounted || !listEquals(s, icons)) return;
+      setState(() => _images = b);
     }
-    _schicken();
+    _push();
   }
 
-  void _schicken() {
-    final w = _werte;
-    if (_kanal == null || _gleich(w, _zuletzt)) return;
-    _zuletzt = w;
-    _kanal!.invokeMethod('set', w).ignore();
+  void _push() {
+    final w = _values;
+    if (_channel == null || _sameMap(w, _lastSent)) return;
+    _lastSent = w;
+    _channel!.invokeMethod('set', w).ignore();
   }
 
-  static bool _gleich(Map<String, Object?> a, Map<String, Object?>? b) =>
-      b != null && a.length == b.length && a.entries.every((e) => _selbe(e.value, b[e.key]));
+  static bool _sameMap(Map<String, Object?> a, Map<String, Object?>? b) =>
+      b != null && a.length == b.length && a.entries.every((e) => _same(e.value, b[e.key]));
 
-  static bool _selbe(Object? a, Object? b) => switch ((a, b)) {
+  static bool _same(Object? a, Object? b) => switch ((a, b)) {
         (final Uint8List x, final Uint8List y) => identical(x, y) || listEquals(x, y),
-        (final List x, final List y) => x.length == y.length && x.indexed.every((e) => _selbe(e.$2, y[e.$1])),
-        (final Map<String, Object?> x, final Map<String, Object?> y) => _gleich(x, y),
+        (final List x, final List y) => x.length == y.length && x.indexed.every((e) => _same(e.$2, y[e.$1])),
+        (final Map<String, Object?> x, final Map<String, Object?> y) => _sameMap(x, y),
         _ => a == b,
       };
 
-  Map<String, Object?> get _werte => {...zustand(_bilder!), 'dpr': _dpr};
+  Map<String, Object?> get _values => {...values(_images!), 'dpr': _dpr};
 
-  bool get _rollt {
+  bool get _scrolling {
     for (var s = context.findAncestorStateOfType<ScrollableState>(); s != null; s = s.context.findAncestorStateOfType<ScrollableState>()) {
       if (s.position.isScrollingNotifier.value) return true;
     }
     return false;
   }
 
-  Widget nativ() => Stack(fit: StackFit.expand, clipBehavior: Clip.none, children: [
-        if (!_sicht || !_steht || _warm > 0) AnimatedOpacity(key: const ValueKey(1), opacity: _sicht && _steht && _warm == 1 ? 0 : 1, duration: Duration(milliseconds: _warm == 1 ? 150 : 0), child: ersatz(context)),
-        // Durchsichtig bleibt die Ansicht bestehen, liegt aber nicht mehr im Bild
-        if (_bilder != null && (_sicht || _kanal != null)) Opacity(key: const ValueKey(0), opacity: _sicht ? 1 : 0, child: _ansicht()),
+  Widget nativeView() => Stack(fit: StackFit.expand, clipBehavior: Clip.none, children: [
+        if (!_visible || !_settled || _warm > 0) AnimatedOpacity(key: const ValueKey(1), opacity: _visible && _settled && _warm == 1 ? 0 : 1, duration: Duration(milliseconds: _warm == 1 ? 150 : 0), child: standIn(context)),
+        // Transparent keeps the view alive, but no longer in the picture
+        if (_images != null && (_visible || _channel != null)) Opacity(key: const ValueKey(0), opacity: _visible ? 1 : 0, child: _platformView()),
       ]);
 
-  Widget _ansicht() => UiKitView(
-          viewType: 'jellydroid/$art', gestureRecognizers: !tippbar ? const {} : rollbar ? _halten : _tippen, gestureBlockingPolicy: rollbar ? UiKitViewGestureBlockingPolicy.doNotBlockGesture : UiKitViewGestureBlockingPolicy.fallbackToPluginDefault, hitTestBehavior: tippbar ? PlatformViewHitTestBehavior.opaque : PlatformViewHitTestBehavior.transparent,
-          creationParams: _kanal == null ? _zuletzt = _werte : _zuletzt, creationParamsCodec: _codec,
+  Widget _platformView() => UiKitView(
+          viewType: 'jellydroid/$viewKind', gestureRecognizers: !tappable ? const {} : scrollable ? _holdRecognizers : _tapRecognizers, gestureBlockingPolicy: scrollable ? UiKitViewGestureBlockingPolicy.doNotBlockGesture : UiKitViewGestureBlockingPolicy.fallbackToPluginDefault, hitTestBehavior: tappable ? PlatformViewHitTestBehavior.opaque : PlatformViewHitTestBehavior.transparent,
+          creationParams: _channel == null ? _lastSent = _values : _lastSent, creationParamsCodec: _codec,
           onPlatformViewCreated: (id) {
-            _kanal = MethodChannel('jellydroid/$art/$id')
+            _channel = MethodChannel('jellydroid/$viewKind/$id')
               ..setMethodCallHandler((c) async {
                 if (!mounted) return;
-                if (c.method == 'lang') return gehalten(c.arguments as int);
-                if (c.method != 'tipp') return;
-                if (!rollbar || !_rollt) getippt(c.arguments as int);
-                if (!gleicht) return;
-                // Erst nach dem Neuzeichnen, sonst springt iOS kurz auf den alten Stand zurück
+                if (c.method == 'long') return held(c.arguments as int);
+                if (c.method != 'tap') return;
+                if (!scrollable || !_scrolling) tapped(c.arguments as int);
+                if (!resyncs) return;
+                // Only after redrawing, otherwise iOS briefly jumps back to the old state
                 await SchedulerBinding.instance.endOfFrame;
                 if (!mounted) return;
-                _zuletzt = null;
-                _schicken();
+                _lastSent = null;
+                _push();
               });
-            _schicken();
+            _push();
             SchedulerBinding.instance.addPostFrameCallback((_) => SchedulerBinding.instance.scheduleFrameCallback((_) {
               if (!mounted) return;
-              setState(() => _steht = true);
-              _waerme();
+              setState(() => _settled = true);
+              _warmUp();
             }));
           },
         );
 
   @override
   void dispose() {
-    _loese();
-    _uhr?.cancel();
-    _kanal?.setMethodCallHandler(null);
+    _detach();
+    _timer?.cancel();
+    _channel?.setMethodCallHandler(null);
     super.dispose();
   }
 }
 
-/// Getöntes Glas ist satter und dunkler als seine Farbe, am iPhone gemessen. Gleich wie glasfarbe in Glas.swift.
-Color glasfarbe(Color c) {
+/// Tinted glass is richer and darker than its colour, measured on the iPhone.
+Color glassColor(Color c) {
   final h = HSVColor.fromColor(c), s = h.saturation;
   return h.withSaturation(math.min(1, s * 1.26)).withValue(h.value * (1 - .32 * s)).toColor();
 }
 
-/// Fläche, die dem Glas im Stand gleicht. Über Bildern ist es fast durchsichtig.
-class _Flach extends StatelessWidget {
-  const _Flach({this.r, required this.dunkel, this.farbe, this.child});
+/// Surface that matches the glass at rest. Over pictures it is almost transparent.
+class _FlatGlass extends StatelessWidget {
+  const _FlatGlass({this.r, required this.dark, this.color, this.child});
   final double? r;
-  final bool dunkel;
-  final Color? farbe;
+  final bool dark;
+  final Color? color;
   final Widget? child;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
         decoration: ShapeDecoration(
-          color: farbe == null ? Farben.weiss.withValues(alpha: dunkel ? .09 : .45) : glasfarbe(farbe!),
+          color: color == null ? Palette.white.withValues(alpha: dark ? .09 : .45) : glassColor(color!),
           shape: r == null
-              ? StadiumBorder(side: BorderSide(color: farbe == null ? (dunkel ? Farben.nacht : Farben.tag).a(.12) : const Color(0x00000000)))
-              : RoundedRectangleBorder(borderRadius: BorderRadius.circular(r!), side: BorderSide(color: farbe == null ? (dunkel ? Farben.nacht : Farben.tag).a(.12) : const Color(0x00000000))),
+              ? StadiumBorder(side: BorderSide(color: color == null ? (dark ? Palette.night : Palette.day).a(.12) : const Color(0x00000000)))
+              : RoundedRectangleBorder(borderRadius: BorderRadius.circular(r!), side: BorderSide(color: color == null ? (dark ? Palette.night : Palette.day).a(.12) : const Color(0x00000000))),
         ),
         child: child,
       );
 }
 
-/// Glas als Fläche, [farbe] tönt es. Berührungen gehen an Flutter.
-class Glasbild extends StatefulWidget {
-  const Glasbild({super.key, required this.r, required this.dunkel, this.farbe, this.klar = false});
+/// Glass as a surface, [color] tints it. Touches go to Flutter.
+class GlassSurface extends StatefulWidget {
+  const GlassSurface({super.key, required this.r, required this.dark, this.color, this.clear = false});
   final double r;
-  final bool dunkel, klar;
-  final Color? farbe;
+  final bool dark, clear;
+  final Color? color;
 
   @override
-  State<Glasbild> createState() => _GlasbildState();
+  State<GlassSurface> createState() => _GlassSurfaceState();
 }
 
-class _GlasbildState extends _NativState<Glasbild> {
+class _GlassSurfaceState extends _NativeState<GlassSurface> {
   @override
-  String get art => 'glas';
+  String get viewKind => 'glass';
   @override
-  bool get tippbar => false;
+  bool get tappable => false;
   @override
-  Map<String, Object?> zustand(Map<String, Uint8List> b) => {'r': widget.r, 'dunkel': widget.dunkel, 'farbe': widget.farbe?.toARGB32(), 'klar': widget.klar};
+  Map<String, Object?> values(Map<String, Uint8List> b) => {'r': widget.r, 'dark': widget.dark, 'color': widget.color?.toARGB32(), 'clear': widget.clear};
   @override
-  Widget ersatz(BuildContext context) => _Flach(r: widget.r, dunkel: widget.dunkel, farbe: widget.farbe);
+  Widget standIn(BuildContext context) => _FlatGlass(r: widget.r, dark: widget.dark, color: widget.color);
 
   @override
-  Widget build(BuildContext context) => nativ();
+  Widget build(BuildContext context) => nativeView();
 }
 
-/// Schalter von iOS. Die ganze Zeile legt ihn auch um.
-class GlasSchalter extends StatefulWidget {
-  const GlasSchalter(this.an, {super.key, required this.dunkel, required this.farbe, required this.onChange});
-  final bool an, dunkel;
+/// Switch of iOS. The whole row toggles it too.
+class GlassSwitch extends StatefulWidget {
+  const GlassSwitch(this.on, {super.key, required this.dark, required this.color, required this.onChange});
+  final bool on, dark;
   final ValueChanged<bool> onChange;
-  final Color farbe;
+  final Color color;
 
   @override
-  State<GlasSchalter> createState() => _GlasSchalterState();
+  State<GlassSwitch> createState() => _GlassSwitchState();
 }
 
-class _GlasSchalterState extends _NativState<GlasSchalter> {
+class _GlassSwitchState extends _NativeState<GlassSwitch> {
   @override
-  String get art => 'glasschalter';
-  // Nicht rollbar: Sonst melden der Schalter und seine Zeile denselben Tipp
+  String get viewKind => 'glass_switch';
+  // Not scrollable: otherwise the switch and its row report the same tap
   @override
-  bool get gleicht => true;
+  bool get resyncs => true;
   @override
-  void getippt(int n) => widget.onChange(n == 1);
+  void tapped(int n) => widget.onChange(n == 1);
   @override
-  Map<String, Object?> zustand(Map<String, Uint8List> b) => {'an': widget.an, 'dunkel': widget.dunkel, 'farbe': widget.farbe.toARGB32()};
+  Map<String, Object?> values(Map<String, Uint8List> b) => {'on': widget.on, 'dark': widget.dark, 'color': widget.color.toARGB32()};
   @override
-  Widget ersatz(BuildContext context) => Padding(
+  Widget standIn(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 2),
         child: DecoratedBox(
-          decoration: ShapeDecoration(shape: const StadiumBorder(), color: widget.an ? widget.farbe : (widget.dunkel ? Farben.nacht : Farben.tag).a(.3)),
-          child: Align(alignment: widget.an ? Alignment.centerRight : Alignment.centerLeft, child: Container(margin: const EdgeInsets.all(2), width: 38, decoration: const ShapeDecoration(shape: StadiumBorder(), color: Farben.weiss))),
+          decoration: ShapeDecoration(shape: const StadiumBorder(), color: widget.on ? widget.color : (widget.dark ? Palette.night : Palette.day).a(.3)),
+          child: Align(alignment: widget.on ? Alignment.centerRight : Alignment.centerLeft, child: Container(margin: const EdgeInsets.all(2), width: 38, decoration: const ShapeDecoration(shape: StadiumBorder(), color: Palette.white))),
         ),
       );
 
   @override
-  Widget build(BuildContext context) => SizedBox(width: 64, height: 32, child: nativ());
+  Widget build(BuildContext context) => SizedBox(width: 64, height: 32, child: nativeView());
 }
 
-/// Umschalter von iOS mit gleitender Glaslinse.
-class GlasWahl extends StatefulWidget {
-  const GlasWahl(this.namen, {super.key, required this.cur, required this.onTap, required this.dunkel});
-  final List<String> namen;
+/// Segment switch of iOS with a sliding glass lens.
+class GlassSegments extends StatefulWidget {
+  const GlassSegments(this.names, {super.key, required this.cur, required this.onTap, required this.dark});
+  final List<String> names;
   final int cur;
   final ValueChanged<int> onTap;
-  final bool dunkel;
+  final bool dark;
 
   @override
-  State<GlasWahl> createState() => _GlasWahlState();
+  State<GlassSegments> createState() => _GlassSegmentsState();
 }
 
-class _GlasWahlState extends _NativState<GlasWahl> {
+class _GlassSegmentsState extends _NativeState<GlassSegments> {
   @override
-  String get art => 'glaswahl';
+  String get viewKind => 'glass_segments';
   @override
-  Map<String, Object?> zustand(Map<String, Uint8List> b) => {'namen': widget.namen, 'cur': widget.cur, 'dunkel': widget.dunkel};
+  Map<String, Object?> values(Map<String, Uint8List> b) => {'names': widget.names, 'cur': widget.cur, 'dark': widget.dark};
   @override
-  void getippt(int n) => widget.onTap(n);
+  void tapped(int n) => widget.onTap(n);
   @override
-  Widget ersatz(BuildContext context) {
-    final f = widget.dunkel ? Farben.nacht : Farben.tag;
+  Widget standIn(BuildContext context) {
+    final f = widget.dark ? Palette.night : Palette.day;
     return DecoratedBox(
       decoration: ShapeDecoration(shape: const StadiumBorder(), color: f.a(.12)),
       child: Row(children: [
-        for (final (i, n) in widget.namen.indexed)
+        for (final (i, n) in widget.names.indexed)
           Expanded(child: Container(margin: const EdgeInsets.all(3), alignment: Alignment.center, decoration: ShapeDecoration(shape: const StadiumBorder(), color: f.a(i == widget.cur ? .22 : 0)), child: Text(n, maxLines: 1, style: disp(14, line: 18, color: f.ink)))),
       ]),
     );
   }
 
   @override
-  Widget build(BuildContext context) => nativ();
+  Widget build(BuildContext context) => nativeView();
 }
 
-/// Weicher Rand oben. BackdropFilter wirkt nicht über Ansichten von iOS, deshalb zeichnet ihn iOS selbst.
-class Glasrand extends StatefulWidget {
-  const Glasrand(this.t, {super.key, required this.farbe, required this.orte, required this.deckung});
+/// Soft edge at the top. BackdropFilter has no effect over iOS views, so iOS draws it itself.
+class GlassEdge extends StatefulWidget {
+  const GlassEdge(this.t, {super.key, required this.color, required this.stops, required this.opacities});
   final double t;
-  final Color farbe;
-  final List<double> orte, deckung;
+  final Color color;
+  final List<double> stops, opacities;
 
   @override
-  State<Glasrand> createState() => _GlasrandState();
+  State<GlassEdge> createState() => _GlassEdgeState();
 }
 
-class _GlasrandState extends _NativState<Glasrand> {
+class _GlassEdgeState extends _NativeState<GlassEdge> {
   @override
-  String get art => 'glasrand';
+  String get viewKind => 'glass_edge';
   @override
-  bool get tippbar => false;
+  bool get tappable => false;
   @override
-  Map<String, Object?> zustand(Map<String, Uint8List> b) => {'t': widget.t, 'farbe': widget.farbe.toARGB32(), 'orte': widget.orte, 'deckung': widget.deckung};
+  Map<String, Object?> values(Map<String, Uint8List> b) => {'t': widget.t, 'color': widget.color.toARGB32(), 'stops': widget.stops, 'opacities': widget.opacities};
   @override
-  Widget ersatz(BuildContext context) => DecoratedBox(
-        decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: widget.orte, colors: [for (final d in widget.deckung) widget.farbe.withValues(alpha: d * widget.t)])),
+  Widget standIn(BuildContext context) => DecoratedBox(
+        decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: widget.stops, colors: [for (final d in widget.opacities) widget.color.withValues(alpha: d * widget.t)])),
       );
 
   @override
-  Widget build(BuildContext context) => nativ();
+  Widget build(BuildContext context) => nativeView();
 }
 
-/// Knöpfe aus Glas, die beieinander liegen. iOS zeichnet sie in einem gemeinsamen Behälter, nur darin fließen sie ineinander, wenn man sie übereinander zieht.
-class GlasGruppe extends StatefulWidget {
-  const GlasGruppe({super.key, required this.child});
+/// Glass buttons that sit next to each other. iOS draws them in a shared container, only there do they merge when dragged over each other.
+class GlassGroup extends StatefulWidget {
+  const GlassGroup({super.key, required this.child});
   final Widget child;
 
-  /// Beim Drücken wächst ein Knopf über seinen Rand, dafür ist die Ansicht etwas größer.
-  static const luft = 10.0;
+  /// A pressed button grows beyond its edge, so the view is a bit larger.
+  static const overflow = 10.0;
 
   @override
-  State<GlasGruppe> createState() => _GlasGruppeState();
+  State<GlassGroup> createState() => _GlassGroupState();
 }
 
-class _InGruppe extends InheritedWidget {
-  const _InGruppe(this.gruppe, this.zeigt, {required super.child});
-  final _GlasGruppeState gruppe;
+class _GroupScope extends InheritedWidget {
+  const _GroupScope(this.group, this.shown, {required super.child});
+  final _GlassGroupState group;
 
-  /// iOS zeigt die Knöpfe, sonst zeichnet sie Flutter.
-  final bool zeigt;
+  /// iOS shows the buttons, otherwise Flutter draws them.
+  final bool shown;
   @override
-  bool updateShouldNotify(_InGruppe o) => o.zeigt != zeigt || o.gruppe != gruppe;
+  bool updateShouldNotify(_GroupScope o) => o.shown != shown || o.group != group;
 }
 
-class _GlasGruppeState extends _NativState<GlasGruppe> {
-  final _tasten = <_TasteState>{};
-  final _inhalt = GlobalKey();
-  Map<int, Rect> _orte = {};
-  bool _misst = false;
+class _GlassGroupState extends _NativeState<GlassGroup> {
+  final _buttons = <_GlassButtonBodyState>{};
+  final _content = GlobalKey();
+  Map<int, Rect> _places = {};
+  bool _measuring = false;
 
   @override
-  String get art => 'glasgruppe';
+  String get viewKind => 'glass_group';
   @override
-  bool get rollbar => true;
+  bool get scrollable => true;
   @override
-  List<(String, double)> get symbole => [
-        for (final t in _tasten)
+  List<(String, double)> get icons => [
+        for (final t in _buttons)
           if (t.widget.t.icon != null) (t.widget.t.icon!, t.widget.t.ic),
       ];
   @override
-  Map<String, Object?> zustand(Map<String, Uint8List> b) => {
-        'dunkel': _tasten.every((t) => t.widget.t.dunkel),
-        'tasten': [
-          for (final t in _tasten)
-            if (_orte[t.id] case final o?) {...t.zustand(b), 'x': o.left + GlasGruppe.luft, 'y': o.top + GlasGruppe.luft, 'w': o.width, 'h': o.height},
+  Map<String, Object?> values(Map<String, Uint8List> b) => {
+        'dark': _buttons.every((t) => t.widget.t.dark),
+        'buttons': [
+          for (final t in _buttons)
+            if (_places[t.id] case final o?) {...t.values(b), 'x': o.left + GlassGroup.overflow, 'y': o.top + GlassGroup.overflow, 'w': o.width, 'h': o.height},
         ],
       };
 
-  _TasteState? _von(int id) => _tasten.where((t) => t.id == id).firstOrNull;
+  _GlassButtonBodyState? _buttonById(int id) => _buttons.where((t) => t.id == id).firstOrNull;
   @override
-  void getippt(int n) => _von(n)?.getippt();
+  void tapped(int n) => _buttonById(n)?.tapped();
   @override
-  void gehalten(int n) => _von(n)?.gehalten();
+  void held(int n) => _buttonById(n)?.held();
   @override
-  Widget ersatz(BuildContext context) => const SizedBox.shrink();
+  Widget standIn(BuildContext context) => const SizedBox.shrink();
 
-  void _dazu(_TasteState t) => _tasten.add(t);
-  void _weg(_TasteState t) {
-    _tasten.remove(t);
-    _messen();
+  void _add(_GlassButtonBodyState t) => _buttons.add(t);
+  void _remove(_GlassButtonBodyState t) {
+    _buttons.remove(t);
+    _measure();
   }
 
-  /// Nach dem Bild nachsehen, wo die Knöpfe liegen und wie sie aussehen.
-  void _messen() {
-    if (_misst) return;
-    _misst = true;
+  /// After the frame, look up where the buttons are and how they look.
+  void _measure() {
+    if (_measuring) return;
+    _measuring = true;
     SchedulerBinding.instance.addPostFrameCallback((_) {
-      _misst = false;
-      final g = mounted ? _inhalt.currentContext?.findRenderObject() : null;
+      _measuring = false;
+      final g = mounted ? _content.currentContext?.findRenderObject() : null;
       if (g is! RenderBox || !g.attached) return;
-      final erste = _orte.isEmpty;
-      _orte = {
-        for (final t in _tasten)
+      final first = _places.isEmpty;
+      _places = {
+        for (final t in _buttons)
           if (t.mounted)
             if (t.context.findRenderObject() case final RenderBox b when b.attached && b.hasSize) t.id: b.localToGlobal(Offset.zero, ancestor: g) & b.size,
       };
-      _laden();
-      if (erste && _orte.isNotEmpty) setState(() {});
+      _prepare();
+      if (first && _places.isNotEmpty) setState(() {});
     });
   }
 
   @override
-  Widget build(BuildContext context) => _InGruppe(
-        this, _sicht && _steht,
+  Widget build(BuildContext context) => _GroupScope(
+        this, _visible && _settled,
         child: Stack(clipBehavior: Clip.none, fit: StackFit.passthrough, children: [
-          KeyedSubtree(key: _inhalt, child: widget.child),
-          if (_orte.isNotEmpty || _kanal != null)
+          KeyedSubtree(key: _content, child: widget.child),
+          if (_places.isNotEmpty || _channel != null)
             Positioned(
-              left: -GlasGruppe.luft, right: -GlasGruppe.luft, top: -GlasGruppe.luft, bottom: -GlasGruppe.luft,
-              // Zwischen den Knöpfen gehört die Berührung dem, was darunter liegt
-              child: _Treffer((p) => _sicht && _steht && _orte.values.any((o) => o.contains(p - const Offset(GlasGruppe.luft, GlasGruppe.luft))), child: nativ()),
+              left: -GlassGroup.overflow, right: -GlassGroup.overflow, top: -GlassGroup.overflow, bottom: -GlassGroup.overflow,
+              // Between the buttons the touch belongs to what is below
+              child: _HitFilter((p) => _visible && _settled && _places.values.any((o) => o.contains(p - const Offset(GlassGroup.overflow, GlassGroup.overflow))), child: nativeView()),
             ),
         ]),
       );
 }
 
-/// Nimmt nur Berührungen an, die [trifft] annimmt.
-class _Treffer extends SingleChildRenderObjectWidget {
-  const _Treffer(this.trifft, {required super.child});
-  final bool Function(Offset) trifft;
+/// Takes only touches that [hits] accepts.
+class _HitFilter extends SingleChildRenderObjectWidget {
+  const _HitFilter(this.hits, {required super.child});
+  final bool Function(Offset) hits;
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderTreffer(trifft);
+  RenderObject createRenderObject(BuildContext context) => _RenderHitFilter(hits);
   @override
-  void updateRenderObject(BuildContext context, _RenderTreffer r) => r.trifft = trifft;
+  void updateRenderObject(BuildContext context, _RenderHitFilter r) => r.hits = hits;
 }
 
-class _RenderTreffer extends RenderProxyBox {
-  _RenderTreffer(this.trifft);
-  bool Function(Offset) trifft;
+class _RenderHitFilter extends RenderProxyBox {
+  _RenderHitFilter(this.hits);
+  bool Function(Offset) hits;
   @override
-  bool hitTest(BoxHitTestResult result, {required Offset position}) => trifft(position) && super.hitTest(result, position: position);
+  bool hitTest(BoxHitTestResult result, {required Offset position}) => hits(position) && super.hitTest(result, position: position);
 }
 
-/// Sagt Bescheid, wenn der Knopf neu gezeichnet wird. Dann kann er auch woanders liegen.
-class _Melder extends SingleChildRenderObjectWidget {
-  const _Melder(this.melde, {required super.child});
-  final VoidCallback melde;
+/// Tells when the button is redrawn. It may have moved then.
+class _PaintListener extends SingleChildRenderObjectWidget {
+  const _PaintListener(this.onPaint, {required super.child});
+  final VoidCallback onPaint;
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderMelder(melde);
+  RenderObject createRenderObject(BuildContext context) => _RenderPaintListener(onPaint);
   @override
-  void updateRenderObject(BuildContext context, _RenderMelder r) => r.melde = melde;
+  void updateRenderObject(BuildContext context, _RenderPaintListener r) => r.onPaint = onPaint;
 }
 
-class _RenderMelder extends RenderProxyBox {
-  _RenderMelder(this.melde);
-  VoidCallback melde;
+class _RenderPaintListener extends RenderProxyBox {
+  _RenderPaintListener(this.onPaint);
+  VoidCallback onPaint;
   @override
   void paint(PaintingContext context, Offset offset) {
-    melde();
+    onPaint();
     super.paint(context, offset);
   }
 }
 
-/// Knopf aus Glas. [child] gibt nur die Größe vor, gezeichnet wird alles von iOS. Ohne [GlasGruppe] darüber bildet er eine eigene.
-class GlasTaste extends StatelessWidget {
-  const GlasTaste(this.label, {
-    super.key, required this.child, required this.dunkel, this.icon, this.ic = 20, this.kreis = 0, this.um = false, this.hinten = false, this.text, this.groesse = 16, this.w = FontWeight.w600,
-    this.links = 0, this.rechts = 0, this.abstand = 0, this.mitte = false, this.anfang = false, this.r, this.farbe, this.schriftfarbe, this.busy = false, this.gewaehlt = false, this.onTap, this.onLong,
+/// Glass button. [child] only sets the size, iOS draws everything. Without a [GlassGroup] above it forms its own.
+class GlassButton extends StatelessWidget {
+  const GlassButton(this.label, {
+    super.key, required this.child, required this.dark, this.icon, this.ic = 20, this.circle = 0, this.turned = false, this.trailing = false, this.text, this.fontSize = 16, this.w = FontWeight.w600,
+    this.left = 0, this.right = 0, this.gap = 0, this.center = false, this.leading = false, this.r, this.color, this.textColor, this.busy = false, this.selected = false, this.onTap, this.onLong,
   });
   final String label;
   final String? icon, text;
 
-  /// [kreis]: Durchmesser der Fläche hinter dem Symbol. [r]: Radius, sonst Kapsel.
-  final double ic, kreis, groesse, links, rechts, abstand;
+  /// [circle]: diameter of the surface behind the icon. [r]: radius, otherwise a capsule.
+  final double ic, circle, fontSize, left, right, gap;
   final double? r;
   final FontWeight w;
 
-  /// [um] dreht das Symbol, [hinten] setzt es hinter den Text, [mitte] zentriert den Text im Rest, [anfang] beginnt links.
-  final bool dunkel, um, hinten, mitte, anfang, busy, gewaehlt;
-  final Color? farbe, schriftfarbe;
+  /// [turned] rotates the icon, [trailing] puts it after the text, [center] centres the text in the rest, [leading] starts on the left.
+  final bool dark, turned, trailing, center, leading, busy, selected;
+  final Color? color, textColor;
   final VoidCallback? onTap, onLong;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final t = _Taste(this);
-    return context.getInheritedWidgetOfExactType<_InGruppe>() == null ? GlasGruppe(child: t) : t;
+    final t = _GlassButtonBody(this);
+    return context.getInheritedWidgetOfExactType<_GroupScope>() == null ? GlassGroup(child: t) : t;
   }
 }
 
-class _Taste extends StatefulWidget {
-  const _Taste(this.t);
-  final GlasTaste t;
+class _GlassButtonBody extends StatefulWidget {
+  const _GlassButtonBody(this.t);
+  final GlassButton t;
   @override
-  State<_Taste> createState() => _TasteState();
+  State<_GlassButtonBody> createState() => _GlassButtonBodyState();
 }
 
-class _TasteState extends State<_Taste> {
-  static int _naechste = 0;
-  final id = _naechste++;
-  _GlasGruppeState? _gruppe;
+class _GlassButtonBodyState extends State<_GlassButtonBody> {
+  static int _nextId = 0;
+  final id = _nextId++;
+  _GlassGroupState? _group;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final g = context.dependOnInheritedWidgetOfExactType<_InGruppe>()!.gruppe;
-    if (g == _gruppe) return;
-    _gruppe?._weg(this);
-    (_gruppe = g)._dazu(this);
+    final g = context.dependOnInheritedWidgetOfExactType<_GroupScope>()!.group;
+    if (g == _group) return;
+    _group?._remove(this);
+    (_group = g)._add(this);
   }
 
   @override
-  void didUpdateWidget(_Taste alt) {
-    super.didUpdateWidget(alt);
-    _gruppe?._messen();
+  void didUpdateWidget(_GlassButtonBody old) {
+    super.didUpdateWidget(old);
+    _group?._measure();
   }
 
   @override
   void dispose() {
-    _gruppe?._weg(this);
+    _group?._remove(this);
     super.dispose();
   }
 
-  Map<String, Object?> zustand(Map<String, Uint8List> b) {
+  Map<String, Object?> values(Map<String, Uint8List> b) {
     final w = widget.t;
     return {
-      'id': id, 'bild': b[w.icon], 'name': '${w.icon}${w.um}', 'label': w.label, 'dunkel': w.dunkel, 'an': w.onTap != null || w.busy, 'kreis': w.kreis, 'um': w.um, 'hinten': w.hinten,
-      'text': w.text, 'schrift': w.w == FontWeight.w500 ? 'inter_display_medium' : 'inter_display_semibold', 'groesse': MediaQuery.textScalerOf(context).scale(w.groesse),
-      'links': w.links, 'rechts': w.rechts, 'abstand': w.abstand, 'mitte': w.mitte, 'anfang': w.anfang, 'r': w.r, 'farbe': w.farbe?.toARGB32(), 'schriftfarbe': (w.schriftfarbe ?? (w.dunkel ? Farben.nacht : Farben.tag).ink).toARGB32(), 'busy': w.busy, 'gewaehlt': w.gewaehlt, 'lang': w.onLong != null,
+      'id': id, 'image': b[w.icon], 'name': '${w.icon}${w.turned}', 'label': w.label, 'dark': w.dark, 'on': w.onTap != null || w.busy, 'circle': w.circle, 'turned': w.turned, 'trailing': w.trailing,
+      'text': w.text, 'font': w.w == FontWeight.w500 ? 'inter_display_medium' : 'inter_display_semibold', 'size': MediaQuery.textScalerOf(context).scale(w.fontSize),
+      'left': w.left, 'right': w.right, 'gap': w.gap, 'center': w.center, 'leading': w.leading, 'r': w.r, 'color': w.color?.toARGB32(), 'textColor': (w.textColor ?? (w.dark ? Palette.night : Palette.day).ink).toARGB32(), 'busy': w.busy, 'selected': w.selected, 'long': w.onLong != null,
     };
   }
 
-  void getippt() {
+  void tapped() {
     if (!mounted || widget.t.busy || widget.t.onTap == null) return;
     HapticFeedback.selectionClick();
     widget.t.onTap!();
   }
 
-  void gehalten() {
+  void held() {
     if (!mounted) return;
     HapticFeedback.mediumImpact();
     widget.t.onLong?.call();
   }
 
-  /// Dasselbe von Flutter gezeichnet, solange die Seite wechselt.
-  Widget _ersatz(BuildContext context) {
-    final w = widget.t, f = w.dunkel ? Farben.nacht : Farben.tag, fg = w.schriftfarbe ?? f.ink;
+  /// The same drawn by Flutter while the page changes.
+  Widget _standIn(BuildContext context) {
+    final w = widget.t, f = w.dark ? Palette.night : Palette.day, fg = w.textColor ?? f.ink;
     Widget? sym = w.icon == null ? null : Ic(w.icon!, size: w.ic, color: fg);
-    if (sym != null && w.kreis > 0) {
+    if (sym != null && w.circle > 0) {
       sym = Container(
-        width: w.kreis, height: w.kreis, alignment: Alignment.center, decoration: ShapeDecoration(shape: const CircleBorder(), color: fg.withValues(alpha: .13)),
-        child: w.um ? RotatedBox(quarterTurns: 2, child: sym) : sym,
+        width: w.circle, height: w.circle, alignment: Alignment.center, decoration: ShapeDecoration(shape: const CircleBorder(), color: fg.withValues(alpha: .13)),
+        child: w.turned ? RotatedBox(quarterTurns: 2, child: sym) : sym,
       );
     }
-    final text = w.text == null ? null : Text(w.text!, maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(w.groesse, w: w.w, color: fg)), mitte = w.mitte && sym != null;
-    return _Wuchs(
-        onTap: w.onTap == null || w.busy ? null : () => getippt(),
+    final text = w.text == null ? null : Text(w.text!, maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(w.fontSize, w: w.w, color: fg)), center = w.center && sym != null;
+    return _PressGrow(
+        onTap: w.onTap == null || w.busy ? null : () => tapped(),
         child: Opacity(
           opacity: w.onTap == null && !w.busy ? .45 : 1,
-          child: _Flach(
-            r: w.r, dunkel: w.dunkel, farbe: w.farbe,
+          child: _FlatGlass(
+            r: w.r, dark: w.dark, color: w.color,
             child: Padding(
-              padding: text == null ? EdgeInsets.zero : EdgeInsets.only(left: w.links, right: math.max(0, w.rechts - 3)),
-              child: Row(mainAxisAlignment: w.anfang ? MainAxisAlignment.start : MainAxisAlignment.center, children: [
-                if (sym != null && !w.hinten) sym,
-                if (text != null && sym != null && !w.hinten) SizedBox(width: w.abstand),
-                if (text != null) mitte ? Expanded(child: Padding(padding: EdgeInsets.only(right: w.kreis * .7), child: Center(child: text))) : Flexible(child: text),
-                if (text != null && sym != null && w.hinten) SizedBox(width: w.abstand),
-                if (sym != null && w.hinten) sym,
+              padding: text == null ? EdgeInsets.zero : EdgeInsets.only(left: w.left, right: math.max(0, w.right - 3)),
+              child: Row(mainAxisAlignment: w.leading ? MainAxisAlignment.start : MainAxisAlignment.center, children: [
+                if (sym != null && !w.trailing) sym,
+                if (text != null && sym != null && !w.trailing) SizedBox(width: w.gap),
+                if (text != null) center ? Expanded(child: Padding(padding: EdgeInsets.only(right: w.circle * .7), child: Center(child: text))) : Flexible(child: text),
+                if (text != null && sym != null && w.trailing) SizedBox(width: w.gap),
+                if (sym != null && w.trailing) sym,
               ]),
             ),
           ),
@@ -600,72 +600,72 @@ class _TasteState extends State<_Taste> {
 
   @override
   Widget build(BuildContext context) {
-    final g = context.dependOnInheritedWidgetOfExactType<_InGruppe>()!;
-    return _Melder(g.gruppe._messen, child: Stack(clipBehavior: Clip.none, fit: StackFit.passthrough, children: [
+    final g = context.dependOnInheritedWidgetOfExactType<_GroupScope>()!;
+    return _PaintListener(g.group._measure, child: Stack(clipBehavior: Clip.none, fit: StackFit.passthrough, children: [
           IgnorePointer(child: ExcludeSemantics(child: Opacity(opacity: 0, child: widget.t.child))),
-          if (!g.zeigt) Positioned.fill(child: _ersatz(context)),
+          if (!g.shown) Positioned.fill(child: _standIn(context)),
         ]));
   }
 }
 
-/// Wächst beim Drücken wie der Knopf von iOS.
-class _Wuchs extends StatefulWidget {
-  const _Wuchs({required this.onTap, required this.child});
+/// Grows when pressed like the button of iOS.
+class _PressGrow extends StatefulWidget {
+  const _PressGrow({required this.onTap, required this.child});
   final VoidCallback? onTap;
   final Widget child;
   @override
-  State<_Wuchs> createState() => _WuchsState();
+  State<_PressGrow> createState() => _PressGrowState();
 }
 
-class _WuchsState extends State<_Wuchs> {
-  bool _unten = false;
-  void _set(bool v) => setState(() => _unten = v);
+class _PressGrowState extends State<_PressGrow> {
+  bool _below = false;
+  void _set(bool v) => setState(() => _below = v);
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
         builder: (context, c) => GestureDetector(
           behavior: HitTestBehavior.opaque, onTap: widget.onTap,
           onTapDown: widget.onTap == null ? null : (_) => _set(true), onTapUp: (_) => _set(false), onTapCancel: () => _set(false),
-          // Rundherum gleich viel, egal wie breit der Knopf ist
-          child: AnimatedScale(scale: _unten ? 1 + 8 / math.max(44, c.maxWidth) : 1, duration: _unten ? Zeit.druck : Zeit.feder, curve: _unten ? Zeit.weich : Zeit.federn, child: widget.child),
+          // The same amount all around, no matter how wide the button is
+          child: AnimatedScale(scale: _below ? 1 + 8 / math.max(44, c.maxWidth) : 1, duration: _below ? Motion.press : Motion.spring, curve: _below ? Motion.ease : Motion.springCurve, child: widget.child),
         ),
       );
 }
 
-/// Leiste unten: die Tableiste von iOS.
-class GlasTabs extends StatefulWidget {
-  const GlasTabs(this.tabs, {super.key, required this.ersatz, required this.cur, required this.onTap, required this.dunkel, required this.farbe});
+/// Bar at the bottom: the tab bar of iOS.
+class GlassTabs extends StatefulWidget {
+  const GlassTabs(this.tabs, {super.key, required this.standIn, required this.cur, required this.onTap, required this.dark, required this.color});
   final List<(String, String)> tabs;
 
-  /// Inhalt der Kapsel, solange iOS die Leiste nicht zeigt.
-  final Widget ersatz;
+  /// Content of the capsule while iOS does not show the bar.
+  final Widget standIn;
   final int cur;
   final ValueChanged<int> onTap;
-  final bool dunkel;
-  final Color farbe;
+  final bool dark;
+  final Color color;
 
   @override
-  State<GlasTabs> createState() => _GlasTabsState();
+  State<GlassTabs> createState() => _GlassTabsState();
 }
 
-class _GlasTabsState extends _NativState<GlasTabs> {
+class _GlassTabsState extends _NativeState<GlassTabs> {
   @override
-  String get art => 'glastabs';
+  String get viewKind => 'glass_tabs';
   @override
-  bool get waermt => true;
+  bool get warmsUp => true;
   @override
-  List<(String, double)> get symbole => [for (final (_, ic) in widget.tabs) (ic, 25)];
+  List<(String, double)> get icons => [for (final (_, ic) in widget.tabs) (ic, 25)];
   @override
-  Map<String, Object?> zustand(Map<String, Uint8List> b) =>
-      {'namen': [for (final (l, _) in widget.tabs) l], 'bilder': [for (final (_, ic) in widget.tabs) b[ic]], 'cur': widget.cur, 'dunkel': widget.dunkel, 'farbe': widget.farbe.toARGB32()};
+  Map<String, Object?> values(Map<String, Uint8List> b) =>
+      {'names': [for (final (l, _) in widget.tabs) l], 'images': [for (final (_, ic) in widget.tabs) b[ic]], 'cur': widget.cur, 'dark': widget.dark, 'color': widget.color.toARGB32()};
   @override
-  void getippt(int n) => widget.onTap(n);
+  void tapped(int n) => widget.onTap(n);
   @override
-  Widget ersatz(BuildContext context) => Align(
+  Widget standIn(BuildContext context) => Align(
         alignment: Alignment.bottomCenter,
-        child: Container(height: 62, margin: const EdgeInsets.fromLTRB(21, 0, 21, 21), child: _Flach(dunkel: widget.dunkel, child: Padding(padding: const EdgeInsets.all(4), child: widget.ersatz))),
+        child: Container(height: 62, margin: const EdgeInsets.fromLTRB(21, 0, 21, 21), child: _FlatGlass(dark: widget.dark, child: Padding(padding: const EdgeInsets.all(4), child: widget.standIn))),
       );
 
   @override
-  Widget build(BuildContext context) => nativ();
+  Widget build(BuildContext context) => nativeView();
 }

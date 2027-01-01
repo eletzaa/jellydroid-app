@@ -378,7 +378,7 @@ private struct Discovery: View {
 }
 
 private struct Mosaic: View {
-  private static let b = ["polarlicht", "neon", "meer", "weltall", "herbst", "berge", "canyon", "wald", "stadt", "see", "schnee", "wueste"]
+  private static let b = ["aurora", "neon", "sea", "space", "autumn", "mountains", "canyon", "forest", "city", "lake", "snow", "desert"]
   var body: some View {
     HStack(alignment: .top, spacing: 12) {
       ForEach(0..<3, id: \.self) { s in

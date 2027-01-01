@@ -8,7 +8,7 @@ import 'store.dart';
 
 const appVersion = '0.1.0';
 
-/// Jellyfin-Zugang: Anmeldung, Mediathek, Wiedergabe-Infos. Adresse und Token bleiben auf dem Gerät.
+/// Access to Jellyfin: sign-in, library, playback info. Address and token stay on the device.
 class Jellyfin {
   String url = Store.prefs.getString('jf.url') ?? '';
   String? get token => Store.secret('jf.token');
@@ -16,7 +16,7 @@ class Jellyfin {
   String get userName => Store.prefs.getString('jf.name') ?? '';
   bool get loggedIn => url.isNotEmpty && token != null && userId != null;
 
-  /// Wird aufgerufen, wenn der Server das Token nicht mehr annimmt.
+  /// Called when the server no longer accepts the token.
   void Function()? onLoggedOut;
 
   String get _device => Platform.isIOS ? 'iPhone' : Platform.isAndroid ? 'Android' : 'Jellydroid';
@@ -41,15 +41,15 @@ class Jellyfin {
     }
   }
 
-  // ---------- Anmeldung ----------
+  // ---------- Sign-in ----------
 
-  /// Prüft die Adresse und gibt den Namen des Servers zurück.
+  /// Checks the address and returns the name of the server.
   Future<String> probe(String address) async {
     final u = cleanUrl(address);
     try {
       return await _probe(u);
     } catch (_) {
-      // Ohne Angabe erst https, dann http versuchen
+      // Without a scheme try https first, then http
       if (address.contains('://')) rethrow;
       final other = u.startsWith('https') ? u.replaceFirst('https', 'http') : u.replaceFirst('http', 'https');
       return _probe(other);
@@ -58,7 +58,7 @@ class Jellyfin {
 
   Future<String> _probe(String u) async {
     final j = await _req('/System/Info/Public', base: u);
-    if (j is! Map || j['Id'] == null) throw const FormatException('kein Jellyfin');
+    if (j is! Map || j['Id'] == null) throw const FormatException('not a Jellyfin server');
     if (u != url) {
       await logout();
       url = u;
@@ -79,7 +79,7 @@ class Jellyfin {
   Future<void> login(String user, String password) async =>
       _signIn(await _req('/Users/AuthenticateByName', method: 'POST', body: {'Username': user, 'Pw': password}));
 
-  /// Bestätigt einen Quick-Connect-Code im Namen des angemeldeten Benutzers (für Seerr).
+  /// Approves a Quick Connect code on behalf of the signed-in user (for Seerr).
   Future<void> quickApprove(String code) => _req('/QuickConnect/Authorize?code=${enc(code)}&userId=$userId', method: 'POST');
 
   Future<void> _signIn(dynamic j) async {
@@ -98,13 +98,13 @@ class Jellyfin {
     await Store.prefs.remove('jf.user');
   }
 
-  /// Weitere Profile des Servers, soweit sie öffentlich sind.
+  /// Other profiles of the server, as far as they are public.
   Future<List<(String id, String name, bool password)>> publicUsers() async {
     final a = await _req('/Users/Public') as List;
     return [for (final u in a) (u['Id'] as String, u['Name'] as String, u['HasPassword'] == true)];
   }
 
-  // ---------- Mediathek ----------
+  // ---------- Library ----------
 
   static const _fields = 'Overview,Genres,ProviderIds,RemoteTrailers,People,ChildCount,RecursiveItemCount';
   static const _img = '&EnableImageTypes=Thumb,Backdrop,Primary&ImageTypeLimit=1';
@@ -115,7 +115,7 @@ class Jellyfin {
     return [for (final o in a) parse(o)];
   }
 
-  /// Weiterschauen: angefangene Titel, danach nächste Folgen. Pro Serie nur die neueste Folge.
+  /// Continue watching: started titles, then next episodes. Only the latest episode per series.
   Future<List<Media>> continueWatching() async {
     final r = await Future.wait([
       _items('/UserItems/Resume?userId=$userId&Limit=24&MediaTypes=Video&Fields=$_fields$_img').catchError((_) => _items('/Users/$userId/Items/Resume?Limit=24&MediaTypes=Video&Fields=$_fields$_img')),
@@ -136,7 +136,7 @@ class Jellyfin {
   Future<List<Media>> latest({int limit = 20}) =>
       _items('/Users/$userId/Items?IncludeItemTypes=Movie,Series&Recursive=true&SortBy=DateCreated&SortOrder=Descending&Limit=$limit&Fields=$_fields$_img');
 
-  /// Zuletzt hinzugefügte Folgen, für Mitteilungen.
+  /// Recently added episodes, for notifications.
   Future<List<Media>> latestEpisodes() => _items('/Users/$userId/Items?IncludeItemTypes=Episode&Recursive=true&SortBy=DateCreated&SortOrder=Descending&Limit=40&IsMissing=false');
 
   static const sorts = ['SortName&SortOrder=Ascending', 'DateCreated,SortName&SortOrder=Descending', 'CommunityRating,SortName&SortOrder=Descending'];
@@ -176,7 +176,7 @@ class Jellyfin {
   Future<List<Media>> episodes(String seriesId) async =>
       (await _items('/Shows/$seriesId/Episodes?UserId=$userId&Fields=Overview&IsMissing=false$_img')).where((e) => (e.season ?? 0) > 0 || true).toList();
 
-  /// Dateien aller Folgen einer Serie, für die Größe beim Laden.
+  /// Files of all episodes of a series, for the download size.
   Future<Map<String, Source>> sources(String seriesId) async {
     final j = await _req('/Shows/$seriesId/Episodes?UserId=$userId&Fields=MediaSources&IsMissing=false');
     return {
@@ -185,7 +185,7 @@ class Jellyfin {
     };
   }
 
-  /// Bei einer Serie die Folge, mit der es weitergeht.
+  /// For a series the episode to continue with.
   Future<Media> playable(Media m) async {
     final id = m.isSeerr ? m.jellyfinId! : m.id;
     if (m.type != 'Series') return m.isSeerr ? item(id) : m;
@@ -234,10 +234,10 @@ class Jellyfin {
     );
   }
 
-  // ---------- Wiedergabe ----------
+  // ---------- Playback ----------
 
-  /// Fragt Jellyfin, wie gestreamt wird. [bitrate] null = Original.
-  /// Bild-Untertitel lassen sich nicht als Text laden und werden vom Server eingebrannt.
+  /// Asks Jellyfin how to stream. [bitrate] null = original.
+  /// Image subtitles cannot be loaded as text and are burned in by the server.
   Future<Source> playback(String id, Map<String, dynamic> profile, {int? bitrate, int? audio, int? burnSub, Duration start = Duration.zero}) async {
     final j = await _req('/Items/$id/PlaybackInfo?userId=$userId', method: 'POST', body: {
       'UserId': userId, 'DeviceProfile': profile, 'MaxStreamingBitrate': bitrate ?? 200000000,
@@ -321,13 +321,13 @@ class Jellyfin {
     }
   }
 
-  /// [event]: '' = gestartet, '/Progress', '/Stopped'
+  /// [event]: '' = started, '/Progress', '/Stopped'
   Future<void> report(String event, String id, Source s, Duration pos, {bool paused = false, int? audio, int? sub}) => _req('/Sessions/Playing$event', method: 'POST', body: {
         'ItemId': id, 'MediaSourceId': s.id, 'PositionTicks': pos.inMicroseconds * 10, 'IsPaused': paused, 'CanSeek': true,
         'PlayMethod': s.direct ? 'DirectPlay' : 'Transcode', 'PlaySessionId': ?s.session, 'AudioStreamIndex': ?audio, 'SubtitleStreamIndex': ?sub,
       });
 
-  /// Beendet eine laufende Umwandlung auf dem Server.
+  /// Ends a running conversion on the server.
   Future<void> stopTranscode(Source s) async {
     if (s.direct || s.session == null) return;
     try {
@@ -335,13 +335,13 @@ class Jellyfin {
     } catch (_) {}
   }
 
-  /// Merkt eine Stelle ohne laufende Sitzung, z. B. nach dem Ansehen eines Downloads ohne Internet.
+  /// Saves a position without a running session, e.g. after watching a download without internet.
   Future<void> savePosition(String id, Duration pos, Duration total) async {
     if (total > Duration.zero && pos.inSeconds > total.inSeconds * .9) return setPlayed(id, true);
     await _req('/UserItems/$id/UserData?userId=$userId', method: 'POST', body: {'PlaybackPositionTicks': pos.inMicroseconds * 10, 'LastPlayedDate': DateTime.now().toUtc().toIso8601String()});
   }
 
-  /// Server im Heimnetz (Jellyfin antwortet auf eine Rundfrage). Auf dem iPhone ist das Apps nicht erlaubt.
+  /// Servers on the home network (Jellyfin answers a broadcast). Apps are not allowed to do that on the iPhone.
   static Future<List<(String name, String address)>> discover() async {
     if (Platform.isIOS) return [];
     final out = <String, (String, String)>{};

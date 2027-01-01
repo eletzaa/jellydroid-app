@@ -5,7 +5,7 @@ import 'dart:math';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Einstellungen in den Preferences, Anmeldungen und Schlüssel im Schlüsselbund.
+/// Settings in the preferences, sign-ins and keys in the keychain.
 class Store {
   static late SharedPreferences prefs;
   static final Map<String, String> _secret = {};
@@ -16,21 +16,42 @@ class Store {
 
   static Future<void> init() async {
     prefs = await SharedPreferences.getInstance();
+    await _migrate();
     if (_mobile) {
-      // Der Schlüsselbund des iPhones überlebt das Löschen der App, die Preferences nicht.
+      // The iPhone's keychain survives deleting the app, the preferences do not.
       if (!prefs.containsKey('device_id')) await _vault.deleteAll();
       try {
         _secret.addAll(await _vault.readAll());
       } catch (_) {
-        // Android: Schlüssel nach einer Wiederherstellung nicht mehr lesbar, dann neu anmelden.
+        // Android: keys are unreadable after a restore, sign in again then.
         await _vault.deleteAll();
       }
     } else {
-      for (final k in prefs.getKeys().where((k) => k.startsWith('geheim.'))) {
+      for (final k in prefs.getKeys().where((k) => k.startsWith('secret.'))) {
         _secret[k.substring(7)] = prefs.getString(k)!;
       }
     }
-    if (!prefs.containsKey('device_id')) await prefs.setString('device_id', 'jellydroid-handy-${randomId(12)}');
+    if (!prefs.containsKey('device_id')) await prefs.setString('device_id', 'jellydroid-phone-${randomId(12)}');
+  }
+
+  /// Keys saved before the code was English.
+  static const _oldKeys = {'fertig': 'setup_done', 'versteckt': 'hidden', 'suchen': 'searches', 'merken': 'marked', 'stellen': 'positions', 'stand.anfragen': 'seen.requests', 'stand.folgen': 'seen.episodes'};
+
+  static Future<void> _migrate() async {
+    for (final MapEntry(key: old, value: key) in _oldKeys.entries) {
+      if (!prefs.containsKey(old)) continue;
+      if (!prefs.containsKey(key)) {
+        switch (prefs.get(old)) {
+          case final bool v:
+            await prefs.setBool(key, v);
+          case final String v:
+            await prefs.setString(key, v);
+          case final List _:
+            await prefs.setStringList(key, prefs.getStringList(old)!);
+        }
+      }
+      await prefs.remove(old);
+    }
   }
 
   static String get deviceId => prefs.getString('device_id')!;
@@ -40,10 +61,10 @@ class Store {
   static Future<void> setSecret(String k, String? v) async {
     if (v == null) {
       _secret.remove(k);
-      _mobile ? await _vault.delete(key: k) : await prefs.remove('geheim.$k');
+      _mobile ? await _vault.delete(key: k) : await prefs.remove('secret.$k');
     } else {
       _secret[k] = v;
-      _mobile ? await _vault.write(key: k, value: v) : await prefs.setString('geheim.$k', v);
+      _mobile ? await _vault.write(key: k, value: v) : await prefs.setString('secret.$k', v);
     }
   }
 

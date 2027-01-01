@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 
-import '../ui/bausteine.dart' show Meldung;
+import '../ui/components.dart' show Notice;
 import 'cast.dart';
 import 'jellyfin.dart';
 import 'models.dart';
@@ -13,14 +13,14 @@ import 'seerr.dart';
 import 'store.dart';
 import 'tv.dart';
 
-/// Einstellungen der App. Reihenfolge der Listen = gespeicherter Wert.
-class Wahlen {
-  static const wege = ['Original', '1080p · 10 Mbit/s', '720p · 4 Mbit/s', '480p · 2 Mbit/s'];
-  static const bitraten = <int?>[null, 10000000, 4000000, 2000000];
-  static const laden = ['Original', '1080p', '720p'];
-  static const ton = ['Deutsch', 'Englisch', 'Original'];
-  static const untertitel = ['Aus', 'Erzwungene', 'Deutsch', 'Englisch'];
-  static const sortierung = ['Titel A bis Z', 'Neueste zuerst', 'Beste Bewertung'];
+/// App settings. The order of the lists is the stored value.
+class Preferences {
+  static const qualities = ['Original', '1080p · 10 Mbit/s', '720p · 4 Mbit/s', '480p · 2 Mbit/s'];
+  static const bitrates = <int?>[null, 10000000, 4000000, 2000000];
+  static const downloadQualities = ['Original', '1080p', '720p'];
+  static const audioLanguages = ['Deutsch', 'Englisch', 'Original'];
+  static const subtitleModes = ['Aus', 'Erzwungene', 'Deutsch', 'Englisch'];
+  static const sortings = ['Titel A bis Z', 'Neueste zuerst', 'Beste Bewertung'];
 
   static const _i = {'wifi': 0, 'cell': 2, 'castq': 0, 'lang': 0, 'sub': 0, 'dlq': 1, 'sort': 0, 'subsize': 1, 'pad': 0};
   static const _b = {'next': true, 'intro': false, 'pip': true, 'dlw': true, 'auto': true, 'del': true, 'pReq': false, 'pEp': false, 'pDl': true, 'unseen': false};
@@ -39,31 +39,31 @@ class Wahlen {
 
 final app = App();
 
-/// Zustand der App: Konten, Listen für die Seiten, Netz und Ziel der Wiedergabe.
+/// State of the app: accounts, lists for the pages, network and playback target.
 class App extends ChangeNotifier {
   final jf = Jellyfin();
   final seerr = Seerr();
-  final wahl = Wahlen();
+  final prefs = Preferences();
 
-  bool get ready => Store.prefs.getBool('fertig') ?? false;
+  bool get ready => Store.prefs.getBool('setup_done') ?? false;
   Future<void> finish() async {
-    await Store.prefs.setBool('fertig', true);
+    await Store.prefs.setBool('setup_done', true);
     changed();
     refresh();
   }
 
   void changed() => notifyListeners();
 
-  /// Auf welchem Gerät "Abspielen" startet: phone, tv oder der Name eines Chromecasts.
+  /// Which device "play" starts on: phone, tv or the name of a Chromecast.
   String target = 'phone';
 
   List<ConnectivityResult> _net = [ConnectivityResult.wifi];
   bool get offline => _net.every((n) => n == ConnectivityResult.none);
   bool get wifi => _net.any((n) => n == ConnectivityResult.wifi || n == ConnectivityResult.ethernet || n == ConnectivityResult.other);
 
-  /// Jellyfin: null = noch nicht gefragt.
+  /// Jellyfin: null = not asked yet.
   bool? jfOk;
-  bool? srOk;
+  bool? seerrOk;
 
   List<Media> resume = [], next = [], latest = [], trending = [], requests = [], movies = [], series = [];
   Map<String, List<Media>> onService = {};
@@ -74,17 +74,17 @@ class App extends ChangeNotifier {
   Set<String> hidden = {};
   List<String> searches = [];
 
-  /// Merkliste für Titel, die noch fehlen. Vorhandene Titel stehen in Jellyfin als Favorit.
+  /// Watchlist for titles that are still missing. Titles in the library are favourites in Jellyfin.
   Map<String, Map<String, dynamic>> marked = {};
 
   Future<void> init() async {
-    hidden = (Store.prefs.getStringList('versteckt') ?? []).toSet();
-    searches = Store.prefs.getStringList('suchen') ?? [];
-    marked = {for (final e in (Store.json('merken') as Map? ?? {}).entries) e.key as String: Map<String, dynamic>.from(e.value)};
+    hidden = (Store.prefs.getStringList('hidden') ?? []).toSet();
+    searches = Store.prefs.getStringList('searches') ?? [];
+    marked = {for (final e in (Store.json('marked') as Map? ?? {}).entries) e.key as String: Map<String, dynamic>.from(e.value)};
     jf.onLoggedOut = () {
       jfOk = false;
       changed();
-      Meldung.zeige('Bitte neu bei Jellyfin anmelden');
+      Notice.show('Bitte neu bei Jellyfin anmelden');
     };
     final c = Connectivity();
     try {
@@ -96,7 +96,7 @@ class App extends ChangeNotifier {
         if (setEquals(before, n.toSet())) return;
         tv.networkChanged();
         if (was && !offline) refresh(force: true);
-      }, onError: (Object e) => debugPrint('Netz: $e'));
+      }, onError: (Object e) => debugPrint('Network: $e'));
     } catch (_) {}
   }
 
@@ -129,7 +129,7 @@ class App extends ChangeNotifier {
     changed();
   }
 
-  /// Nach dem Ansehen nur die Reihen neu holen, die sich ändern.
+  /// After watching, reload only the rows that change.
   void watched() {
     _homeAt = DateTime(0);
     Timer(const Duration(seconds: 1), () => home(force: true));
@@ -140,12 +140,12 @@ class App extends ChangeNotifier {
     loadingDisc = true;
     changed();
     Future<List<Media>> safe(Future<List<Media>> f) => f.catchError((Object e) {
-          debugPrint('Entdecken: $e');
+          debugPrint('Discover: $e');
           return <Media>[];
         });
     if (seerr.loggedIn) {
-      srOk = await seerr.check();
-      if (srOk!) {
+      seerrOk = await seerr.check();
+      if (seerrOk!) {
         final r = await Future.wait([safe(seerr.trending()), safe(seerr.myRequests()), safe(seerr.popularMovies()), safe(seerr.popularSeries()), for (final s in services) safe(seerr.newOn(s))]);
         trending = r[0];
         requests = r[1];
@@ -154,7 +154,7 @@ class App extends ChangeNotifier {
         onService = {for (final (i, s) in services.indexed) s.name: r[4 + i]};
       }
     } else {
-      srOk = false;
+      seerrOk = false;
       trending = requests = movies = series = [];
       onService = {};
     }
@@ -184,7 +184,7 @@ class App extends ChangeNotifier {
 
   void unhideAll() {
     hidden.clear();
-    Store.prefs.remove('versteckt');
+    Store.prefs.remove('hidden');
     changed();
   }
 
@@ -192,7 +192,7 @@ class App extends ChangeNotifier {
     q = q.trim();
     if (q.length < 2) return;
     searches = [q, ...searches.where((s) => s.toLowerCase() != q.toLowerCase())].take(6).toList();
-    Store.prefs.setStringList('suchen', searches);
+    Store.prefs.setStringList('searches', searches);
   }
 
   bool isMarked(Media m) => m.isSeerr && !m.inLibrary ? marked.containsKey(m.id) : m.favorite;
@@ -200,11 +200,11 @@ class App extends ChangeNotifier {
   Future<void> mark(Media m, bool on) async {
     if (m.isSeerr && !m.inLibrary) {
       on ? marked[m.id] = {...m.toJson(), 'seerr': m.seerr} : marked.remove(m.id);
-      Store.setJson('merken', marked);
+      Store.setJson('marked', marked);
       changed();
       try {
         await seerr.setWatchlist(m, on);
-      } catch (_) {} // Merkliste gilt auch ohne Seerr
+      } catch (_) {} // The watchlist works without Seerr too
       return;
     }
     m.favorite = on;
@@ -230,11 +230,11 @@ class App extends ChangeNotifier {
     await tvOff();
     await jf.logout(server: true);
     await seerr.logout();
-    await Store.prefs.setBool('fertig', false);
+    await Store.prefs.setBool('setup_done', false);
     resume = next = latest = trending = requests = movies = series = [];
     genreRows = [];
     onService = {};
-    jfOk = srOk = null;
+    jfOk = seerrOk = null;
     _homeAt = _discAt = DateTime(0);
     changed();
   }
@@ -243,8 +243,8 @@ class App extends ChangeNotifier {
     if (cast.active) await cast.stop();
   }
 
-  /// Verständlicher Text zu einem Fehler.
-  static String fehler(Object e) => switch (e) {
+  /// Readable text for an error.
+  static String errorText(Object e) => switch (e) {
         TvError(code: 'keys_blocked') => 'Diese App lässt sich nur mit der Fernbedienung am Fernseher steuern',
         TvError(code: 'not_found') => 'Der Fernseher findet den Titel nicht',
         TvError(code: 'no_account') => 'Am Fernseher ist kein Konto angemeldet',

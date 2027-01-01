@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Jellydroid
 
-/// Plays real files made by tool/testfilme.sh from tool/server.py on port 9123.
+/// Plays real files made by tool/test_films.sh from tool/server.py on port 9123.
 @Suite(.serialized)
 @MainActor
 final class PlayerTests {
