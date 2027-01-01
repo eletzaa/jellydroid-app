@@ -9,7 +9,7 @@ enum ImageLoader {
   }()
   private static let imageSession: URLSession = {
     let c = URLSessionConfiguration.default
-    c.urlCache = URLCache(memoryCapacity: 8 << 20, diskCapacity: 400 << 20, directory: URL.cachesDirectory.appending(path: "bilder"))
+    c.urlCache = URLCache(memoryCapacity: 8 << 20, diskCapacity: 400 << 20, directory: URL.cachesDirectory.appending(path: "images"))
     c.requestCachePolicy = .returnCacheDataElseLoad
     c.httpMaximumConnectionsPerHost = 8
     return URLSession(configuration: c)
