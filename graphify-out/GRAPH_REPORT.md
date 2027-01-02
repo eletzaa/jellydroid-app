@@ -1,7 +1,7 @@
-# Graph Report - jellydroid-app  (2027-01-01)
+# Graph Report - jellydroid-app  (2027-01-02)
 
 ## Corpus Check
-- 118 files · ~112,415 words
+- 118 files · ~112,434 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 31 file(s) not represented in the graph (top: .xml 12, .ttf 6, (none) 4)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `9496a9b5`
+- Built from commit: `d784c962`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -660,7 +660,7 @@ Cohesion: 0.33
 Nodes (6): TvLink, away, connected, none, searching, unknown
 
 ## Knowledge Gaps
-- **1382 isolated node(s):** `XCTest`, `.id`, `.got`, `_a`, `action` (+1377 more)
+- **1382 isolated node(s):** `XCTest`, `_a`, `action`, `actions`, `address` (+1377 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1943 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **49 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -668,16 +668,16 @@ Nodes (6): TvLink, away, connected, none, searching, unknown
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `PlayerPage` connect `PlayerPage` to `View`, `routes.dart`, `RowBox`, `Ic`, `ImageRow`, `showToast`?**
-  _High betweenness centrality (0.185) - this node is a cross-community bridge._
-- **What connects `XCTest`, `.id`, `.got` to the rest of the system?**
+  _High betweenness centrality (0.186) - this node is a cross-community bridge._
+- **What connects `XCTest`, `_a`, `action` to the rest of the system?**
   _1382 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `components.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.012903225806451613 - nodes in this community are weakly interconnected._
 - **Why does `SubtitleText` connect `routes.dart` to `View`, `PlayerPage`, `ImageRow`?**
-  _High betweenness centrality (0.107) - this node is a cross-community bridge._
+  _High betweenness centrality (0.115) - this node is a cross-community bridge._
 - **Should `tv.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.02631578947368421 - nodes in this community are weakly interconnected._
-- **Why does `_JellydroidState` connect `PlayerTests` to `settings.dart`, `State`?**
-  _High betweenness centrality (0.065) - this node is a cross-community bridge._
+- **Why does `SwiftUI` connect `SearchPage` to `SheetFrame`, `EdgeInsets`, `View`, `Theme.swift`, `VideoView`, `.failureText`, `PillButton`, `RowBox`, `Media`, `.sortControl`, `.rowFor`, `ImageRow`, `showToast`, `TvApp`, `FeaturesPage`, `GlassButton`, `SceneDelegate`, `RootController`, `SetupPage.swift`?**
+  _High betweenness centrality (0.039) - this node is a cross-community bridge._
 - **Should `play.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.0273972602739726 - nodes in this community are weakly interconnected._

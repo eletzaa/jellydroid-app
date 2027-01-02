@@ -171,7 +171,8 @@ final class PlaybackUITests: Demo {
   func testPlayer() {
     launchDemo(["JD_KEEP_CONTROLS": "1"])
     tapButton("Weiterschauen")
-    XCTAssertTrue(buttonNamed("Pause").waitForExistence(timeout: 20))
+    // A busy test Mac can take more than 20 seconds to turn to landscape and show the player
+    XCTAssertTrue(buttonNamed("Pause").waitForExistence(timeout: 60))
     picture("player", afterDelay: 2)
     tapButton("Einstellungen")
     picture("player-settings")
