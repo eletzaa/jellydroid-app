@@ -79,8 +79,8 @@ final class PageUITests: Demo {
     tapButton("Staffel 1")
     expectText("1. Funkstille")
     picture("detail-season1")
-    // Back from the left edge. Slow like a finger, a quick drag got lost on busy test machines
-    app.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)), withVelocity: .slow, thenHoldForDuration: 0.1)
+    // Back from the left edge. Busy test machines stall for up to 0.6 s, iOS then counts only the rest of the way and cancels
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)), withVelocity: XCUIGestureVelocity(150), thenHoldForDuration: 0.1)
     XCTAssertTrue(buttonNamed("Serie").waitForExistence(timeout: 5))
     tapButton("Zurück")
     XCTAssertTrue(buttonNamed("Profil und Einstellungen").waitForExistence(timeout: 5))
@@ -171,7 +171,8 @@ final class PlaybackUITests: Demo {
   func testPlayer() {
     launchDemo(["JD_KEEP_CONTROLS": "1"])
     tapButton("Weiterschauen")
-    XCTAssertTrue(buttonNamed("Pause").waitForExistence(timeout: 20))
+    // A busy test Mac can take more than 20 seconds to turn to landscape and show the player
+    XCTAssertTrue(buttonNamed("Pause").waitForExistence(timeout: 60))
     picture("player", afterDelay: 2)
     tapButton("Einstellungen")
     picture("player-settings")
